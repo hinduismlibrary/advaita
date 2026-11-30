@@ -1,0 +1,19 @@
+/* Match the classic essay heading typography used by the varna-vicara reference. */
+body.article-standard-page.manusmriti-page main#main-content.page > .article-head h1 {
+  font-family: Vollkorn, Georgia, serif;
+  font-size: clamp(32px, 3.5vw, 43px);
+  line-height: 1.22;
+  font-weight: 600;
+}
+
+body.article-standard-page.manusmriti-page #source-content h2.document-group-heading {
+  font-family: Vollkorn, Georgia, serif;
+  font-size: 1.65em;
+  font-weight: 500;
+}
+
+body.article-standard-page.manusmriti-page #source-content h3.document-section-title {
+  font-family: Vollkorn, Georgia, serif;
+  font-size: 1.35em;
+  font-weight: 500;
+}
