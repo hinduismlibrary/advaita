@@ -163,21 +163,28 @@ jobs:
               && grep -Fq 'hinduism-on-women' <<< "$women" \
               && grep -Fq 'varna-vicara-page' <<< "$varna" \
               && grep -Fq 'article-standard.css?v=' <<< "$varna" \
-              && grep -Fq 'varna-vicara-editorial.css?v=' <<< "$varna"; then
+              && grep -Fq 'varna-vicara-editorial.css?v=20261201-georgia-serif-refresh-1' <<< "$varna" \
+              && ! grep -Fq '@fontsource/merriweather' <<< "$varna"; then
               css_path=$(grep -oE 'href="[^"]*article-standard\.css[^"]*"' <<< "$varna" | head -n 1 | cut -d '"' -f 2)
               css_url="${PAGE_URL%/}${css_path#/advaita}"
+              font_css_path=$(grep -oE 'href="[^"]*varna-vicara-editorial\.css[^"]*"' <<< "$varna" | head -n 1 | cut -d '"' -f 2)
+              font_css_url="${PAGE_URL%/}${font_css_path#/advaita}"
               if [ -n "$css_path" ] \
                 && curl --fail --silent --show-error --location --max-time 20 "$css_url" -o /tmp/vd-article-standard.css \
                 && grep -Fq '.scripture-quote-pair > p.manu-original-sanskrit' /tmp/vd-article-standard.css \
                 && grep -Fq '.scripture-quote-pair > p.translation' /tmp/vd-article-standard.css \
                 && grep -Fq 'border-left: 3px solid #a5a9aa;' /tmp/vd-article-standard.css \
                 && grep -Fq 'Join the quote rail across Sanskrit and all translation paragraphs.' /tmp/vd-article-standard.css \
-                && grep -Fq 'font-weight: 700;' /tmp/vd-article-standard.css; then
-                echo "Published Varṇa article loads the joined quote rail and passes the shared article stylesheet checks."
+                && grep -Fq 'font-weight: 700;' /tmp/vd-article-standard.css \
+                && [ -n "$font_css_path" ] \
+                && curl --fail --silent --show-error --location --max-time 20 "$font_css_url" -o /tmp/vd-varna-vicara-editorial.css \
+                && grep -Fq 'font-family: Georgia, "Times New Roman", serif;' /tmp/vd-varna-vicara-editorial.css \
+                && ! grep -Fq 'Merriweather' /tmp/vd-varna-vicara-editorial.css; then
+                echo "Published Varṇa-vicāra serves Georgia in its live editorial stylesheet."
                 exit 0
               fi
             fi
-            echo "Waiting for both published article routes (attempt ${attempt}/12)."
+            echo "Waiting for the latest published article routes and Varṇa-vicāra font stylesheet (attempt ${attempt}/12)."
             sleep 10
           done
           echo "GitHub Pages did not serve both article routes after deployment." >&2
