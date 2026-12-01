@@ -8,7 +8,7 @@ body.article-standard-page.varna-vicara-page {
   --varna-reading-width: 790px;
   --varna-layout-gap: clamp(38px, 4vw, 64px);
   --varna-toc-width: 220px;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
   background: var(--outer);
 }
 body.article-standard-page.varna-vicara-page main#main-content.page {
@@ -52,7 +52,7 @@ body.article-standard-page.varna-vicara-page .reader-grid > .side-toc {
   border-right: 0;
 }
 body.article-standard-page.varna-vicara-page .side-toc-title {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
   font-size: 20px;
   font-weight: 400;
   padding-bottom: 12px;
@@ -72,7 +72,7 @@ body.article-standard-page.varna-vicara-page .reader-grid > article.article {
   min-width: 0;
   max-width: var(--varna-reading-width);
   grid-column: 2;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
   font-size: 20px;
   line-height: 1.5;
 }
@@ -92,14 +92,14 @@ body.article-standard-page.varna-vicara-page #source-content .scripture-quote-pa
 }
 body.article-standard-page.varna-vicara-page #source-content {
   color: #242424;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
   font-size: inherit;
   line-height: inherit;
 }
 body.article-standard-page.varna-vicara-page #source-content .document-section > p,
 body.article-standard-page.varna-vicara-page #source-content .document-section li,
 body.article-standard-page.varna-vicara-page #source-content .scripture-quote-pair > p.translation {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
   font-size: inherit;
   line-height: 1.5;
   text-align: left;
@@ -352,18 +352,18 @@ body.article-standard-page.varna-vicara-page #source-content {
   letter-spacing: normal;
 }
 body.article-standard-page.varna-vicara-page main#main-content.page > .article-head h1 {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
   font-size: clamp(32px, 3.5vw, 43px);
   line-height: 1.22;
   font-weight: 600;
 }
 body.article-standard-page.varna-vicara-page #source-content h2.document-group-heading {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
   font-size: 1.65em;
   font-weight: 500;
 }
 body.article-standard-page.varna-vicara-page #source-content h3.document-section-title {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
   font-size: 1.35em;
   font-weight: 500;
 }
@@ -371,5 +371,66 @@ body.article-standard-page.varna-vicara-page #source-content h3.document-section
   body.article-standard-page.varna-vicara-page { --paper: #fff; }
 }
 
-/* Uniform visible text sizing — user request. */
-html body.article-standard-page.varna-vicara-page * { font-size: 20px !important; }
+/* Keep the article close to the requested editorial reference without oversized blocks. */
+html body.article-standard-page.varna-vicara-page {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+}
+html body.article-standard-page.varna-vicara-page .side-toc-title {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-size: 16px;
+}
+html body.article-standard-page.varna-vicara-page .toc {
+  font-size: 13px;
+  line-height: 1.45;
+}
+html body.article-standard-page.varna-vicara-page .toc li {
+  margin-block: 2px;
+}
+html body.article-standard-page.varna-vicara-page .toc a {
+  font-size: inherit;
+  line-height: inherit;
+  padding: 3px 6px;
+}
+html body.article-standard-page.varna-vicara-page .article .mobile-toc > summary {
+  font-size: 16px;
+}
+html body.article-standard-page.varna-vicara-page .reader-grid > article.article,
+html body.article-standard-page.varna-vicara-page #source-content {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-size: 18px;
+  line-height: 1.55;
+}
+html body.article-standard-page.varna-vicara-page #source-content .document-section > p,
+html body.article-standard-page.varna-vicara-page #source-content .document-section li {
+  font-size: 18px;
+  line-height: 1.55;
+}
+html body.article-standard-page.varna-vicara-page main#main-content.page > .article-head h1 {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-size: clamp(28px, 2.8vw, 34px);
+  line-height: 1.22;
+  font-weight: 500;
+}
+html body.article-standard-page.varna-vicara-page #source-content h2.document-group-heading {
+  font-size: 23px;
+  line-height: 1.28;
+  font-weight: 500;
+}
+html body.article-standard-page.varna-vicara-page #source-content h3.document-section-title {
+  font-size: 19px;
+  line-height: 1.35;
+  font-weight: 500;
+}
+html body.article-standard-page.varna-vicara-page #source-content .scripture-quote-pair > p.translation,
+html body.article-standard-page.varna-vicara-page #source-content .scripture-quote-pair > p.translation * {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 400;
+}
+html body.article-standard-page.varna-vicara-page #source-content .scripture-quote-pair > .revealed-sanskrit [lang="sa-Deva"],
+html body.article-standard-page.varna-vicara-page #source-content .scripture-quote-pair > .revealed-sanskrit [lang="sa-Deva"] * {
+  font-family: "Noto Serif Devanagari", serif;
+  font-size: 18px;
+  line-height: 1.6;
+}
