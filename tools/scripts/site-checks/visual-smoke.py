@@ -508,10 +508,15 @@ def run() -> None:
                             proseWidth: prose.getBoundingClientRect().width,
                             quoteWidth: quote.getBoundingClientRect().width,
                             proseWeight: getComputedStyle(prose).fontWeight,
+                            proseSize: getComputedStyle(prose).fontSize,
                             translationWeight: getComputedStyle(translation).fontWeight,
+                            translationSize: getComputedStyle(translation).fontSize,
                             translationColor: getComputedStyle(translation).color,
                             sourceWeight: getComputedStyle(source).fontWeight,
+                            sourceSize: getComputedStyle(source).fontSize,
                             sourceColor: getComputedStyle(source).color,
+                            tocSize: getComputedStyle(document.querySelector(".side-toc .toc a")).fontSize,
+                            tocTitleSize: getComputedStyle(document.querySelector(".side-toc .side-toc-title")).fontSize,
                             outerColor: getComputedStyle(document.body).backgroundColor,
                             paperColor: getComputedStyle(main).backgroundColor
                         };
@@ -519,14 +524,16 @@ def run() -> None:
                 """)
                 assert abs(typography["proseWidth"] - typography["quoteWidth"]) < 1, typography
                 assert typography["proseWeight"] == "400", typography
-                prose_style = page.locator("#source-content .document-section > p:not(.reference)").first.evaluate("node => ({family: getComputedStyle(node).fontFamily, color: getComputedStyle(node).color, hyphens: getComputedStyle(node).hyphens})")
-                assert "Georgia" in prose_style["family"] and prose_style["color"] == "rgb(36, 36, 36)" and prose_style["hyphens"] == "none", prose_style
+                prose_style = page.locator("#source-content .document-section > p:not(.reference)").first.evaluate("node => ({family: getComputedStyle(node).fontFamily, color: getComputedStyle(node).color, hyphens: getComputedStyle(node).hyphens, size: getComputedStyle(node).fontSize})")
+                assert "Merriweather" in prose_style["family"] and prose_style["color"] == "rgb(36, 36, 36)" and prose_style["hyphens"] == "none" and prose_style["size"] == "18px", prose_style
+                assert typography["proseSize"] == "18px" and typography["translationSize"] == "16px" and typography["sourceSize"] == "18px", typography
+                assert typography["tocSize"] == "13px" and typography["tocTitleSize"] == "16px", typography
                 assert page.locator("#source-content .scripture-quote-pair > p.reference").first.inner_text() == "Invocation"
                 assert page.locator("#source-content .document-section > p:not(.reference)").first.evaluate("node => getComputedStyle(node).textAlign") == "left"
                 assert page.locator("#source-content p.translation").first.evaluate("node => getComputedStyle(node).textAlign") == "left"
                 assert page.locator("#source-content .vv-debate > p:not(.vv-debate-label)").first.evaluate("node => getComputedStyle(node).textAlign") == "left"
                 assert page.locator("#source-content [lang='sa-Deva']").first.evaluate("node => getComputedStyle(node).textAlign") == "left"
-                assert typography["translationWeight"] == "700" and typography["translationColor"] == "rgb(0, 0, 0)", typography
+                assert typography["translationWeight"] == "400" and typography["translationColor"] == "rgb(0, 0, 0)", typography
                 assert typography["sourceWeight"] == "700" and typography["sourceColor"] == "rgb(127, 67, 47)", typography
                 assert typography["outerColor"] == "rgb(43, 38, 31)" and typography["paperColor"] == "rgb(255, 255, 255)", typography
                 assert all(
