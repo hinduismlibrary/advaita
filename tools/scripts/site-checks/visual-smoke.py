@@ -533,7 +533,7 @@ def run() -> None:
                 assert page.locator("#source-content p.translation").first.evaluate("node => getComputedStyle(node).textAlign") == "left"
                 assert page.locator("#source-content .vv-debate > p:not(.vv-debate-label)").first.evaluate("node => getComputedStyle(node).textAlign") == "left"
                 assert page.locator("#source-content [lang='sa-Deva']").first.evaluate("node => getComputedStyle(node).textAlign") == "left"
-                assert typography["translationWeight"] == "400" and typography["translationColor"] == "rgb(0, 0, 0)", typography
+                assert typography["translationWeight"] == "700" and typography["translationColor"] == "rgb(0, 0, 0)", typography
                 assert typography["sourceWeight"] == "700" and typography["sourceColor"] == "rgb(127, 67, 47)", typography
                 assert typography["outerColor"] == "rgb(43, 38, 31)" and typography["paperColor"] == "rgb(255, 255, 255)", typography
                 assert all(
