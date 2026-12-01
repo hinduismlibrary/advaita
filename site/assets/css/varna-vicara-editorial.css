@@ -370,3 +370,6 @@ body.article-standard-page.varna-vicara-page #source-content h3.document-section
 @media print {
   body.article-standard-page.varna-vicara-page { --paper: #fff; }
 }
+
+/* Uniform visible text sizing — user request. */
+html body.article-standard-page.varna-vicara-page * { font-size: 20px !important; }
