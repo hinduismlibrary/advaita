@@ -163,7 +163,7 @@ jobs:
               && grep -Fq 'hinduism-on-women' <<< "$women" \
               && grep -Fq 'varna-vicara-page' <<< "$varna" \
               && grep -Fq 'article-standard.css?v=' <<< "$varna" \
-              && grep -Fq 'varna-vicara-editorial.css?v=20261201-georgia-serif-refresh-1' <<< "$varna" \
+              && grep -Fq 'varna-vicara-editorial.css?v=20261201-uniform-text-size-1' <<< "$varna" \
               && ! grep -Fq '@fontsource/merriweather' <<< "$varna"; then
               css_path=$(grep -oE 'href="[^"]*article-standard\.css[^"]*"' <<< "$varna" | head -n 1 | cut -d '"' -f 2)
               css_url="${PAGE_URL%/}${css_path#/advaita}"
@@ -179,8 +179,9 @@ jobs:
                 && [ -n "$font_css_path" ] \
                 && curl --fail --silent --show-error --location --max-time 20 "$font_css_url" -o /tmp/vd-varna-vicara-editorial.css \
                 && grep -Fq 'font-family: Georgia, "Times New Roman", serif;' /tmp/vd-varna-vicara-editorial.css \
+                && grep -Fq 'font-size: 20px !important;' /tmp/vd-varna-vicara-editorial.css \
                 && ! grep -Fq 'Merriweather' /tmp/vd-varna-vicara-editorial.css; then
-                echo "Published Varṇa-vicāra serves Georgia in its live editorial stylesheet."
+                echo "Published Varṇa-vicāra serves uniform 20px text sizing."
                 exit 0
               fi
             fi
