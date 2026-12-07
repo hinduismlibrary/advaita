@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Merriweather:ital,opsz,wght@0,18..144,400..700;1,18..144,400..700&family=Vollkorn:wght@400;500;600;700&display=swap");
 :root {
   --paper:#f4f4f4;
   --ink:#3c362e;
@@ -1138,3 +1139,18 @@ html body :is(
   color: #202122;
   font: 500 clamp(28px, 4vw, 36px)/1.35 Merriweather, Georgia, serif;
 }
+
+/* Shared editorial scale from Varna Vicara, 2026-12-07. */
+:root { --vd-editorial-text: 21.5px; --vd-editorial-leading: 30px; --vd-editorial-paper: #f5f5f5; --vd-editorial-ink: #292824; --vd-editorial-teal: #007976; --vd-editorial-serif: Merriweather, Georgia, "Times New Roman", serif; --vd-editorial-heading: Vollkorn, Georgia, serif; --vd-editorial-measure: 650px; }
+@media (max-width:620px) { :root { --vd-editorial-text: 18px; --vd-editorial-leading: 1.48; } }
+@media print { :root { --vd-editorial-text: 11pt; --vd-editorial-leading: 1.45; --vd-editorial-paper: white; } }
+
+body:not(.varna-vicara-page) { font-family:var(--vd-editorial-serif);font-size:var(--vd-editorial-text);line-height:var(--vd-editorial-leading);--paper:var(--vd-editorial-paper);--ink:var(--vd-editorial-ink);--teal:var(--vd-editorial-teal);--dark:#2b261e; }
+body .site-main :is(.home-content,.article-body,.archive-shell) {font-family:var(--vd-editorial-serif); }
+body .site-main :is(.home-content,.article-body) > p:not([lang^="sa-Deva"]) {font-size:var(--vd-editorial-text);line-height:var(--vd-editorial-leading);}
+body .site-main :is(.home-content,.article-body,.article-heading,.archive-shell) :is(h1,h2,h3):not([lang^="sa-Deva"]) {font-family:var(--vd-editorial-heading);font-weight:600;}
+body .site-main :is(.article-heading,.archive-shell) h1 {font-size:clamp(30px,3vw,40px);line-height:1.2;}
+body .site-main .home-content {max-width:var(--vd-editorial-measure);}
+body.home-page .hp-home-title .hp-home-title-en {font-family:var(--vd-editorial-heading);font-size:clamp(30px,3vw,40px);font-weight:600;}
+body.home-page .hp-section-title .hp-section-en {font-family:var(--vd-editorial-heading);font-size:25px;font-weight:600;}
+body.home-page .hp-link-list a .hp-link-en {font-family:var(--vd-editorial-serif);font-size:18px;line-height:1.5;}
