@@ -103,6 +103,33 @@ def ensure_shared_chrome(content: str) -> str:
     return content
 
 
+
+VARNA_THEME_HREF = "/advaita/assets/css/varna-sitewide.css?v=20261207-published-reference-1"
+
+def ensure_varna_theme(content: str, relative: str) -> str:
+    # The published reference stays exactly as it was. All other full pages
+    # use the same theme, including isolated readers and nested routes.
+    if relative == "articles/varna-vicara/index.html":
+        return content
+    body = BODY_TAG.search(content)
+    head = HEAD_CLOSE.search(content)
+    if not body or not head:
+        return content
+    tag = body.group(0)
+    match = CLASS_ATTR.search(tag)
+    classes = match.group(2).split() if match else []
+    if "vd-varna-theme" not in classes:
+        classes.append("vd-varna-theme")
+    if "article-standard-page" in classes and "docs-quote-format" in classes and "advaita-standard-reader" not in classes and 'id="source-content"' in content and "vd-varna-article" not in classes:
+        classes.append("vd-varna-article")
+    replacement = (tag[:match.start(2)] + " ".join(classes) + tag[match.end(2):]) if match else (tag[:-1] + ' class="' + " ".join(classes) + '">')
+    content = content[:body.start()] + replacement + content[body.end():]
+    if VARNA_THEME_HREF not in content:
+        head = HEAD_CLOSE.search(content)
+        content = content[:head.start()] + f'<link rel="stylesheet" href="{VARNA_THEME_HREF}" data-varna-theme="1">\n' + content[head.start():]
+    return content
+
+
 def prepare(site: Path) -> tuple[int, int]:
     html_files = sorted(site.rglob("*.html"))
     if not html_files:
@@ -161,6 +188,7 @@ def prepare(site: Path) -> tuple[int, int]:
             if "vishnu-purana-chapter-reader.css" in updated:
                 raise RuntimeError(f"Vishnu Purana reader CSS remains on {page}")
 
+        updated = ensure_varna_theme(updated, relative)
         if updated != content:
             page.write_text(updated, encoding="utf-8")
             changed_pages += 1

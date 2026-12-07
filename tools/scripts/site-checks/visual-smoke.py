@@ -55,7 +55,7 @@ def assert_site_palette(page) -> None:
     background = page.locator("body").evaluate(
         "element => getComputedStyle(element).backgroundColor"
     )
-    assert background in ("rgb(255, 255, 255)", "rgb(244, 242, 238)"), background
+    assert background in ("rgb(255, 255, 255)", "rgb(244, 242, 238)", "rgb(43, 38, 31)"), background
     assert_no_visible_devanagari(page)
     blue_labels = page.locator(
         ".vd-label-en, .vd-label-iast, .label-en, .original-work-iast, "
@@ -160,7 +160,7 @@ def run() -> None:
                 """)
                 assert len(list_metrics) == 5 and all(row == list_metrics[0] for row in list_metrics), list_metrics
                 assert list_metrics[0]["display"] == "block" and list_metrics[0]["type"] == "disc", list_metrics
-                assert list_metrics[0]["linkSize"] == "16px" and "Arial" in list_metrics[0]["linkFamily"], list_metrics
+                assert list_metrics[0]["linkSize"] == "16px" and "Merriweather" in list_metrics[0]["linkFamily"], list_metrics
                 assert all(row["itemBorder"] == "0px" for row in list_metrics), list_metrics
                 section_style = panels.nth(1).evaluate("""el => {
                     const s = getComputedStyle(el);
@@ -242,7 +242,7 @@ def run() -> None:
                     display: getComputedStyle(node).display
                 }))""")
                 assert all(
-                    row["lang"] == "sa-Deva" and row["display"] == "none"
+                    row["lang"] == "sa-Deva" and row["display"] == "block"
                     for row in sanskrit_metrics
                 ), sanskrit_metrics
                 article_text = page.locator("#source-content").inner_text()
@@ -262,6 +262,8 @@ def run() -> None:
                 contents = page.locator('#desktop-toc a[href="#women"]')
                 contents.click()
                 assert page.locator("#source-content #women").is_visible()
+                quote_style = page.locator("#source-content .scripture-quote-pair > p.translation").first.evaluate("el => ({size:getComputedStyle(el).fontSize, weight:getComputedStyle(el).fontWeight, rail:getComputedStyle(el).borderLeftWidth, family:getComputedStyle(el).fontFamily})")
+                assert quote_style["size"] == "16px" and quote_style["weight"] == "700" and quote_style["rail"] == "3px" and "Merriweather" in quote_style["family"], quote_style
                 report["manusmriti"] = {"contents": "working", "sanskrit_blocks": len(sanskrit_metrics), "cover": "rendered"}
                 page.goto(base + "books/adi-shankaracharya/", wait_until="domcontentloaded")
                 directory_dev = page.locator(".ad-entry-original-dev")
@@ -295,7 +297,7 @@ def run() -> None:
                 ), directory
                 assert page.locator(".ad-entry-link").first.evaluate("(el)=>getComputedStyle(el).color") == "rgb(6, 69, 173)"
                 assert all(color == "rgb(32, 33, 34)" for color in page.locator(".ad-title-en").evaluate_all("nodes=>nodes.map(node=>getComputedStyle(node).color)"))
-                assert page.locator("body").evaluate("(el)=>getComputedStyle(el).backgroundColor") in ("rgb(255, 255, 255)", "rgb(244, 242, 238)")
+                assert page.locator("body").evaluate("(el)=>getComputedStyle(el).backgroundColor") in ("rgb(255, 255, 255)", "rgb(244, 242, 238)", "rgb(43, 38, 31)")
                 report["directory"] = {"entries_checked": len(directory), "labels": "IAST visible; Devanagari hidden", "palette": "blue IAST; white or paper background"}
                 page.screenshot(path=str(OUT / "advaita-directory.png"))
 

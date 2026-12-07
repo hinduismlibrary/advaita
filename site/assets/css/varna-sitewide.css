@@ -1,0 +1,510 @@
+/* Canonical published Varna Vicara theme. The reference page is intentionally unchanged. */
+@import url("https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Noto+Serif+Devanagari:wght@400;600;700&display=swap");
+/* Varṇa-vicāra: one shared reading column, for both prose and quotations. */
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article {
+  --paper: #fff;
+  --outer: #2b261f;
+  --varna-layout-width: 1104px;
+  --varna-panel-width: calc(100% - clamp(32px, 7vw, 112px));
+  --varna-panel-max: 1320px;
+  --varna-reading-width: 790px;
+  --varna-layout-gap: clamp(38px, 4vw, 64px);
+  --varna-toc-width: 220px;
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  background: var(--outer);
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article main#main-content.page {
+  box-sizing: border-box;
+  width: var(--varna-panel-width);
+  max-width: var(--varna-panel-max);
+  margin: 0 auto;
+  padding: 44px clamp(26px, 4vw, 64px) 80px;
+  background: var(--paper);
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article main#main-content.page > .article-head,
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article main#main-content.page > .reader-grid {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: var(--varna-toc-width) minmax(0, var(--varna-reading-width));
+  justify-content: center;
+  gap: var(--varna-layout-gap);
+  align-items: start;
+  width: 100%;
+  max-width: var(--varna-layout-width);
+  margin-inline: auto;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article main#main-content.page > .article-head {
+  margin-bottom: 22px;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article main#main-content.page > .article-head h1 {
+  grid-column: 2;
+  text-align: center;
+  font-weight: 400;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article .reader-grid > .side-toc {
+  box-sizing: border-box;
+  position: sticky;
+  top: 24px;
+  max-height: calc(100vh - 48px);
+  grid-column: 1;
+  width: 100%;
+  max-width: var(--varna-toc-width);
+  justify-self: end;
+  padding: 0 10px 20px 0;
+  border-right: 0;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article .side-toc-title {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-size: 20px;
+  font-weight: 400;
+  padding-bottom: 12px;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article .toc {
+  font-size: 14px;
+  line-height: 1.6;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article .toc a {
+  padding: 4px 8px;
+  font-weight: 400;
+  overflow-wrap: break-word;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article .reader-grid > article.article {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: var(--varna-reading-width);
+  grid-column: 2;
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-size: 20px;
+  line-height: 1.5;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article .article .mobile-toc { display: none; }
+/* All reading elements inherit the same available width, not separate line measures. */
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content,
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .document-section,
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .document-section > p,
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .scripture-quote-pair,
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .scripture-quote-pair > .revealed-sanskrit,
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .scripture-quote-pair > p.translation {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin-inline: 0;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content {
+  color: #242424;
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-size: inherit;
+  line-height: inherit;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .document-section > p,
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .document-section li,
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .scripture-quote-pair > p.translation {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-size: inherit;
+  line-height: 1.5;
+  text-align: left;
+  hyphens: none;
+  font-weight: 400;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .document-section > p {
+  margin-block: 0 1.15em;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content :is(strong, b, h2, h3, h4, h5, p.reference, .emphasis) {
+  font-weight: 400;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .scripture-quote-pair {
+  margin-block: 1.5em;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .scripture-quote-pair > p.reference {
+  font-size: .82em;
+  margin: 0 0 .45em;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .scripture-quote-pair > .revealed-sanskrit,
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .scripture-quote-pair > p.translation {
+  margin-block: 0;
+  padding: 0 0 0 16px;
+  border-left: 3px solid #a5a9aa;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .scripture-quote-pair > p.translation,
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .scripture-quote-pair > p.translation :is(strong, b, em) {
+  color: #000;
+  font-weight: 700;
+  font-style: normal;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .scripture-quote-pair > .revealed-sanskrit [lang="sa-Deva"] {
+  display: block !important;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: #7f432f;
+  font-size: 1em;
+  font-family: "Noto Serif Devanagari", serif;
+  font-weight: 700;
+  line-height: 1.6;
+  text-align: left;
+}
+
+/* Varṇa-vicāra only: compact Sanskrit with aligned verse-ending dandas. */
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .scripture-quote-pair .revealed-sanskrit [lang="sa-Deva"] {
+  line-height: 1.5;
+  text-align: left;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .vv-stanza {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: .35em;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .vv-stanza + .vv-stanza { margin-top: .22em; }
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .vv-verse-line { display: contents; }
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .vv-verse-words { min-width: 0; overflow-wrap: break-word; }
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .vv-danda { align-self: end; white-space: nowrap; }
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .scripture-quote-pair > .revealed-sanskrit { padding-bottom: .2em !important; }
+@media (max-width: 620px) {
+  #source-content .vv-verse-words { text-wrap: pretty; }
+  #source-content .vv-stanza { column-gap: .25em; }
+}
+
+/* Prioritise the reading measure when a persistent sidebar would squeeze the text. */
+@media (max-width: 1099px) {
+  html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article main#main-content.page { width: 100%; }
+  html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article main#main-content.page > .reader-grid,
+  html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article main#main-content.page > .article-head {
+    display: block;
+  }
+  html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article .reader-grid > .side-toc { display: none; }
+  html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article .reader-grid > article.article { margin-inline: auto; }
+  html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article main#main-content.page > .article-head { max-width: var(--varna-reading-width); }
+  html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article .article .mobile-toc {
+    display: block;
+    margin: 0 0 2em;
+    padding: 12px 16px;
+    border: 1px solid #e5e5e5;
+    border-radius: 4px;
+  }
+  html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article .article .mobile-toc > summary { cursor: pointer; }
+}
+@media (max-width: 620px) {
+  html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article main#main-content.page { padding: 24px 18px 42px; }
+  html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article .reader-grid > article.article { font-size: 18px; }
+  html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .document-section > p,
+  html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .scripture-quote-pair > p.translation,
+  html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .document-section li { text-align: left; }
+}
+@media print {
+  html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article main#main-content.page > .reader-grid,
+  html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article main#main-content.page > .article-head { display: block; }
+  html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article .reader-grid > article.article { font-size: 11pt; }
+  html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article .article .mobile-toc { display: none; }
+}
+
+/* A restrained article outline, with centred main section titles and a short divider. */
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content h2.document-group-heading {
+  text-align: center;
+  font-size: 1.55em;
+  line-height: 1.25;
+  margin: 1.05em 0 .45em;
+  padding: 0;
+  border: 0;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content h2.document-group-heading::after {
+  content: "";
+  display: block;
+  width: min(21rem, 52%);
+  margin: .4em auto 0;
+  border-top: 1px solid #e2e2e2;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content h3.document-section-title {
+  font-size: 1.26em;
+  line-height: 1.35;
+  margin: 1.15em 0 .45em;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article .toc a.is-active {
+  background: transparent;
+  color: #326466;
+  border-left-color: #326466;
+  font-weight: 400;
+}
+@media print {
+  html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article .reader-grid > article.article { max-width: none; }
+}
+
+/* Match the paper column at the footer; leave a modest dark outer margin on desktop. */
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article .article-footer {
+  box-sizing: border-box;
+  width: var(--varna-panel-width);
+  max-width: var(--varna-panel-max);
+  background: var(--paper);
+}
+@media (max-width: 1099px) {
+  html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article .article-footer { width: 100%; }
+}
+@media print {
+  html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article { background: #fff; }
+  html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article main#main-content.page {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+  }
+}
+
+/* Keep the masthead, reading panel and footer on the same vertical edges. */
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article > header.sitebar {
+  box-sizing: border-box;
+  width: var(--varna-panel-width);
+  max-width: var(--varna-panel-max);
+  margin: 0 auto;
+  padding: 12px clamp(20px, 3vw, 40px);
+  min-height: 58px;
+  background: var(--paper);
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article > header.sitebar .site-search {
+  flex: 0 1 280px;
+  min-width: 0;
+  max-width: 280px;
+}
+@media (max-width: 1250px) {
+  html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article > header.sitebar .site-search {
+    flex-basis: 230px;
+    max-width: 230px;
+  }
+  html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article > header.sitebar nav { gap: 10px 15px; }
+}
+@media (max-width: 1099px) {
+  html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article { --varna-panel-width: 100%; }
+}
+@media (max-width: 1000px) {
+  html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article > header.sitebar .site-search {
+    flex: 1 1 100%;
+    max-width: none;
+    width: 100%;
+  }
+}
+@media (max-width: 620px) {
+  html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article > header.sitebar { padding: 12px 18px; }
+}
+
+/* Editorial debate structure: labels stand apart from the argument, without heavy boxes. */
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .vv-debate {
+  margin: 1.4em 0 1.65em;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .vv-debate > p {
+  font-weight: 400;
+  margin: 0 0 .85em;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .vv-debate > p:last-child {
+  margin-bottom: 0;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .vv-debate > .vv-debate-label {
+  margin: 0 0 .3em;
+  color: #171717;
+  line-height: 1.4;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .vv-debate > .vv-debate-label > strong {
+  font-weight: 700;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content :is(.alpha-list, .argument-list) {
+  margin: -.45em 0 1.35em;
+  padding-inline-start: 1.5em;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content :is(.alpha-list, .argument-list) > li {
+  margin: .3em 0;
+}
+
+/* Match the reference essay's natural English wrapping; Sanskrit verse metre is independent. */
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .document-section > p:not(.reference),
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .scripture-quote-pair > p.translation,
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .vv-debate > p:not(.vv-debate-label),
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .document-section li {
+  text-align: left;
+  text-align-last: auto;
+  hyphens: none;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .document-section > h2.document-group-heading + h3.document-section-title {
+  margin-top: .55em;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .document-section > :is(h2, h3) + .scripture-quote-pair {
+  margin-top: .65em;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content > .document-section:first-child > .scripture-quote-pair:first-child {
+  margin-top: 0;
+  margin-bottom: .8em;
+}
+@media (max-width: 620px) {
+  /* Narrow screens need natural wrapping to avoid exaggerated word spacing. */
+  html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .document-section > p:not(.reference),
+  html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .scripture-quote-pair > p.translation,
+  html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .vv-debate > p:not(.vv-debate-label),
+  html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .document-section li {
+    text-align: left;
+    hyphens: none;
+  }
+}
+
+/* Classic essay typography, using the measured palette and rhythm of the reference. */
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article .reader-grid > article.article,
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content {
+  font-optical-sizing: none;
+  letter-spacing: normal;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article main#main-content.page > .article-head h1 {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-size: clamp(32px, 3.5vw, 43px);
+  line-height: 1.22;
+  font-weight: 600;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content h2.document-group-heading {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-size: 1.65em;
+  font-weight: 500;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content h3.document-section-title {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-size: 1.35em;
+  font-weight: 500;
+}
+@media print {
+  html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article { --paper: #fff; }
+}
+
+/* Keep the article close to the requested editorial reference without oversized blocks. */
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article .side-toc-title {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-size: 16px;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article .toc {
+  font-size: 13px;
+  line-height: 1.45;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article .toc li {
+  margin-block: 2px;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article .toc a {
+  font-size: inherit;
+  line-height: inherit;
+  padding: 3px 6px;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article .article .mobile-toc > summary {
+  font-size: 16px;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article .reader-grid > article.article,
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-size: 18px;
+  line-height: 1.55;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .document-section > p,
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .document-section li {
+  font-size: 18px;
+  line-height: 1.55;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article main#main-content.page > .article-head h1 {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-size: clamp(28px, 2.8vw, 34px);
+  line-height: 1.22;
+  font-weight: 500;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content h2.document-group-heading {
+  font-size: 23px;
+  line-height: 1.28;
+  font-weight: 500;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content h3.document-section-title {
+  font-size: 19px;
+  line-height: 1.35;
+  font-weight: 500;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .scripture-quote-pair > p.translation,
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .scripture-quote-pair > p.translation * {
+  font-family: "Merriweather", Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 700;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .scripture-quote-pair > .revealed-sanskrit [lang="sa-Deva"],
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page).vd-varna-article #source-content .scripture-quote-pair > .revealed-sanskrit [lang="sa-Deva"] * {
+  font-family: "Noto Serif Devanagari", serif;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+
+/* Map the same type scale to the other native page families, without replacing their content or reader controls. */
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page) {
+  --paper:#fff; --outer:#2b261f; --ink:#242424; --teal:#496b6c;
+  --vd-paper:#fff; --vd-ink:#242424; --vd-teal:#496b6c;
+  --vd-chrome:#2b261f; --hp-paper:#fff; --hp-ink:#242424;
+  margin:0; background:#2b261f!important; color:#242424!important;
+  font:400 18px/1.55 "Merriweather",Georgia,"Times New Roman",serif!important;
+  font-optical-sizing:none; letter-spacing:normal;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page) > :is(main,.site-main,.ad-page,.page,.shell,header.site-header,header.sitebar,header.ad-topbar,footer.article-footer,footer.site-footer,.topbar) {
+  box-sizing:border-box; background:#fff!important; color:#242424;
+  width:calc(100% - clamp(32px,7vw,112px))!important; max-width:1320px!important; margin-inline:auto!important;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page) :is(.site-main,.ad-page,.page,.article-shell,.article-body,.document-content,.gita-content,.bp-reader,.shankara-content,.search-panel,.hp-home,.archive-shell,.mmk-content) {
+  background-color:#fff!important; color:#242424;
+  font-family:"Merriweather",Georgia,"Times New Roman",serif!important;
+  font-optical-sizing:none; letter-spacing:normal;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page) :is(.document-content,.article-body,.home-content,.mmk-commentary-unit,.bp-reader,.gita-content,.shankara-content,.search-panel) :is(p,li):not(:is([lang^="sa-Deva"],.reference,.source-citation,.citation,.scripture-source,.gita-translation,.bp-en,.translation,.gita-sanskrit,.bp-sa,.reader-inline-iast,.reader-reference,.gita-word-row,.sa-text,.sanskrit-text,.mmk-original-sanskrit,.mmk-root-sanskrit,.gita-word-dev)) {
+  font-family:"Merriweather",Georgia,"Times New Roman",serif!important;
+  font-size:18px!important; line-height:1.55!important; text-align:left; hyphens:none;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page) :is(main,.site-main,.ad-page,.page,.shell) :is(h1,h2,h3,h4,h5):not(:is(.reader-reference,.side-toc-title,[lang^="sa-Deva"])) {
+  font-family:"Merriweather",Georgia,"Times New Roman",serif!important;
+  color:#496b6c!important; font-weight:500!important; letter-spacing:normal!important;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page) :is(main,.site-main,.ad-page,.page,.shell) h1 {font-size:clamp(28px,2.8vw,34px)!important;line-height:1.22!important;}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page) :is(main,.site-main,.ad-page,.page,.shell) h2:not(:is(.side-toc-title,.reader-reference)) {font-size:23px!important;line-height:1.28!important;}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page) :is(main,.site-main,.ad-page,.page,.shell) h3 {font-size:19px!important;line-height:1.35!important;}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page) :is(.hp-home-title-en,.ad-title-en,.purana-title-iast,.hp-section-en,.ad-heading-en) {font-family:"Merriweather",Georgia,"Times New Roman",serif!important;font-size:inherit!important;line-height:inherit!important;font-weight:500!important;}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page) .hp-home-title-en {font-size:clamp(28px,2.8vw,34px)!important;line-height:1.22!important;}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page) :is(.hp-link-list a,.hp-link-en,.hp-original-iast,.ad-entry-link,.ad-entry-original-iast,.ad-index-navigation a,.purana-name-iast,.chapter-grid>a,.chapter-list a,.search-results li,.catalog-iast) {
+  font-family:"Merriweather",Georgia,"Times New Roman",serif!important;
+  font-size:16px!important;line-height:1.5!important;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page) :is(.side-toc-title,.side h2) {font-family:"Merriweather",Georgia,"Times New Roman",serif!important;font-size:16px!important;line-height:1.45!important;font-weight:400!important;}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page) :is(.side-toc .toc,.side-toc .toc a,.reader-toc a,.mmk-reader-toc__links a) {font-family:"Merriweather",Georgia,"Times New Roman",serif!important;font-size:13px!important;line-height:1.45!important;font-weight:400!important;}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page) > :is(header.sitebar,header.site-header,header.ad-topbar,.topbar) {border-bottom:1px solid #d4d0ca!important;box-shadow:none!important;}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page) > :is(header.sitebar,header.site-header,header.ad-topbar,.topbar) :is(a,.brand,button,input):not([lang^="sa-Deva"]) {font-family:"Merriweather",Georgia,"Times New Roman",serif!important;color:#326466!important;}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page) :is(.site-main,.page,.ad-page) :is(.home-content,.article-body):not(:has(.gita-content,.shankara-content,.bp-reader,.hp-home,.mmk-content)) {max-width:790px!important;margin-inline:auto!important;}
+/* Match Varna quotation typography, including the unbroken rail. */
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page) :is(.scripture-quote-pair) {margin-block:1.5em!important;max-width:100%!important;background:transparent!important;}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page) .scripture-quote-pair > :is(p.reference,.reference,.scripture-source,.source-citation) {font:400 14.76px/1.55 "Merriweather",Georgia,"Times New Roman",serif!important;color:#496b6c!important;margin:0 0 .45em!important;padding:0!important;border:0!important;text-align:left!important;}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page) :is(.scripture-quote-pair > .revealed-sanskrit,.scripture-quote-pair > p[lang^="sa-Deva"],.scripture-quote-pair > p.manu-original-sanskrit,.scripture-quote-pair > .translation,.scripture-quote-pair > blockquote,.document-content blockquote:not(.scripture-quote-pair blockquote),.article-body blockquote:not(.scripture-quote-pair blockquote),.gita-verse > .gita-translation,.shankara-verse > p.gita-translation,.bp-verse > .bp-en,.sb-translation) {
+  box-sizing:border-box!important; width:100%!important; max-width:none!important; margin:0!important;
+  padding:0 0 0 16px!important;border:0!important;border-left:3px solid #a5a9aa!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;text-align:left!important;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page) :is(.scripture-quote-pair > .translation,.scripture-quote-pair > blockquote,.document-content blockquote,.article-body blockquote,.gita-verse > .gita-translation,.shankara-verse > p.gita-translation,.bp-verse > .bp-en,.sb-translation),
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page) :is(.scripture-quote-pair > .translation,.scripture-quote-pair > blockquote,.document-content blockquote,.article-body blockquote,.gita-verse > .gita-translation,.bp-verse > .bp-en,.sb-translation) :is(p,span,strong,b,em):not([lang^="sa-Deva"]) {
+  font:700 16px/1.5 "Merriweather",Georgia,"Times New Roman",serif!important;color:#000!important;text-align:left!important;hyphens:none!important;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page) :is(.scripture-quote-pair > .revealed-sanskrit [lang^="sa-Deva"],.scripture-quote-pair > p[lang^="sa-Deva"],.scripture-quote-pair > p.manu-original-sanskrit,.gita-verse > .gita-sanskrit,.bp-verse > .bp-sa) {
+  font:700 18px/1.6 "Noto Serif Devanagari",serif!important;color:#7f432f!important;text-align:left!important;
+}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page) .scripture-quote-pair > .revealed-sanskrit {padding-bottom:.2em!important;}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page) .scripture-quote-pair > .revealed-sanskrit [lang^="sa-Deva"] {margin:0!important;padding:0!important;border:0!important;}
+/* Sanskrit source quotations are visible like Varna; interface labels and closed disclosure panels retain their existing visibility. */
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page) .scripture-quote-pair > :is(.revealed-sanskrit,p[lang^="sa-Deva"],p.manu-original-sanskrit):not([hidden]),
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page) .scripture-quote-pair > .revealed-sanskrit [lang^="sa-Deva"]:not([hidden]) {display:block!important;}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page) .scripture-quote-pair > :is(.revealed-sanskrit,p[lang^="sa-Deva"],p.manu-original-sanskrit) .devanagari-hidden-text {display:inline!important;}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page) :is(.gita-verse,.bp-verse,.shankara-verse) {max-width:790px!important;margin-inline:auto!important;}
+html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page) :is(.gita-verse > .gita-translation,.bp-verse > .bp-en,.shankara-verse > p.gita-translation) {margin-bottom:8px!important;}
+@media(max-width:1099px) {
+ html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page) > :is(main,.site-main,.ad-page,.page,.shell,header.site-header,header.sitebar,header.ad-topbar,footer.article-footer,footer.site-footer,.topbar) {width:100%!important;}
+}
+@media print {
+ html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page) {background:#fff!important;}
+ html body.vd-varna-theme:is(#vd-canonical-theme,.vd-varna-theme):not(.varna-vicara-page) > :is(main,.site-main,.ad-page,.page,.shell) {width:100%!important;max-width:none!important;}
+}
