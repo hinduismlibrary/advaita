@@ -190,7 +190,7 @@ def prepare(site: Path) -> tuple[int, int]:
 
         updated = ensure_varna_theme(updated, relative)
         if HEAD_CLOSE.search(updated) and BODY_TAG.search(updated) and 'reading-layout.css' not in updated:
-            updated = HEAD_CLOSE.sub('<link rel="stylesheet" href="/advaita/assets/css/reading-layout.css?v=20261207-wide-1">\\n</head>', updated, count=1)
+            updated = HEAD_CLOSE.sub('<link rel="stylesheet" href="/advaita/assets/css/reading-layout.css?v=20261207-directory-scale-2">\\n</head>', updated, count=1)
         if updated != content:
             page.write_text(updated, encoding="utf-8")
             changed_pages += 1

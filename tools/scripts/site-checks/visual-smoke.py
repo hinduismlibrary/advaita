@@ -125,7 +125,7 @@ def run() -> None:
                 assert heading_metrics["headingText"] == "Advaita Vedānta", heading_metrics
                 assert heading_metrics["devanagariDisplay"] == "none", heading_metrics
                 home_width = page.locator(".hp-home").evaluate("el => el.getBoundingClientRect().width")
-                assert 1039 <= home_width <= 1041, f"Homepage content width is {home_width}px"
+                assert 1200 <= home_width <= 1282, f"Homepage content width is {home_width}px"
                 panel_titles = [panels.nth(i).locator(".hp-section-en").inner_text() for i in range(5)]
                 assert panel_titles == ["Advaita Vedānta", "Documents", "Śāstras", "Introduction to Eastern Philosophy", "Indology"], panel_titles
                 left_box, right_box = [columns.nth(i).bounding_box() for i in range(2)]
@@ -160,7 +160,7 @@ def run() -> None:
                 """)
                 assert len(list_metrics) == 5 and all(row == list_metrics[0] for row in list_metrics), list_metrics
                 assert list_metrics[0]["display"] == "block" and list_metrics[0]["type"] == "disc", list_metrics
-                assert list_metrics[0]["linkSize"] == "16px" and "Merriweather" in list_metrics[0]["linkFamily"], list_metrics
+                assert list_metrics[0]["linkSize"] == "18px" and "Merriweather" in list_metrics[0]["linkFamily"], list_metrics
                 assert all(row["itemBorder"] == "0px" for row in list_metrics), list_metrics
                 section_style = panels.nth(1).evaluate("""el => {
                     const s = getComputedStyle(el);
@@ -175,7 +175,7 @@ def run() -> None:
                 )
                 assert colors["english"] == "rgb(6, 69, 173)", colors
                 assert colors["dev"] == "rgb(32, 33, 34)", colors
-                assert colors["englishSize"] == "16px" and colors["devSize"] == "16px", colors
+                assert colors["englishSize"] == "18px" and colors["devSize"] == "16px", colors
                 link_formats = page.locator(".hp-link-list a").evaluate_all("""
                     links => links.filter(link => link.querySelector('.hp-link-dev')).map(link => {
                         const [first, second] = Array.from(link.children);
@@ -209,7 +209,7 @@ def run() -> None:
                     and row["firstDisplay"] == "block"
                     and row["secondDisplay"] == "none"
                     and row["firstHeight"] > 0 and row["secondHeight"] == 0
-                    and row["firstFontSize"] == "16px" and row["secondFontSize"] == "16px"
+                    and row["firstFontSize"] == "18px" and row["secondFontSize"] == "16px"
                     for row in link_formats
                 ), link_formats
                 report["home"] = {"columns": 2, "style": "two-column wiki-style lists", "labels": "English only; Devanagari hidden", "links_checked": len(link_formats), "navigation_visible": True, "search_visible": True, **colors}
