@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Merriweather:ital,opsz,wght@0,18..144,400..700;1,18..144,400..700&family=Vollkorn:wght@400;500;600;700&display=swap");
 /* Shared article presentation, based on the Viṣṇu paper. Native HTML is readable
    before JavaScript runs; the script only adds reading conveniences. */:root { color-scheme:light; --paper:#fffdfa; --outer:#f5f3ef; --ink:#3c362e; --teal:#496b6c; --muted:#68635d; --rule:#d4d0ca; }
 * { box-sizing:border-box; }
@@ -353,3 +354,25 @@ html body.article-standard-page #source-content :is(
 ) {
   display: none !important;
 }
+
+/* Shared editorial scale from Varna Vicara, 2026-12-07. */
+:root { --vd-editorial-text: 21.5px; --vd-editorial-leading: 30px; --vd-editorial-paper: #f5f5f5; --vd-editorial-ink: #292824; --vd-editorial-teal: #007976; --vd-editorial-serif: Merriweather, Georgia, "Times New Roman", serif; --vd-editorial-heading: Vollkorn, Georgia, serif; --vd-editorial-measure: 650px; }
+@media (max-width:620px) { :root { --vd-editorial-text: 18px; --vd-editorial-leading: 1.48; } }
+@media print { :root { --vd-editorial-text: 11pt; --vd-editorial-leading: 1.45; --vd-editorial-paper: white; } }
+
+body.article-standard-page:not(.varna-vicara-page),body.article-tool-page { --paper:var(--vd-editorial-paper);--outer:#2b261e;--ink:var(--vd-editorial-ink);--teal:var(--vd-editorial-teal);font-family:var(--vd-editorial-serif); }
+html body.article-standard-page:not(.varna-vicara-page) .document-content { font-family:var(--vd-editorial-serif);font-size:var(--vd-editorial-text);line-height:var(--vd-editorial-leading);color:var(--vd-editorial-ink);font-optical-sizing:none;font-variation-settings:"opsz" 18; }
+html body.article-standard-page:not(.varna-vicara-page) .document-content :is(p,li):not([lang^="sa-Deva"]):not(.reference):not(.citation):not(.source-citation):not(.scripture-source):not(.translation):not(.sanskrit-text):not(.sa-text) { font-family:var(--vd-editorial-serif); }
+html body.article-standard-page.docs-quote-format:not(.varna-vicara-page):not(.advaita-standard-reader) #source-content .document-section > p:not(.reference):not(.translation):not([lang^="sa-Deva"]) { font-size:var(--vd-editorial-text);line-height:var(--vd-editorial-leading);margin-bottom:1.4em; }
+html body.article-standard-page:not(.varna-vicara-page) .document-content :is(h2,h3,h4,h5):not([lang^="sa-Deva"]),html body.article-standard-page:not(.varna-vicara-page) .article-head h1,html body.article-standard-page:not(.varna-vicara-page) .side-toc-title { font-family:var(--vd-editorial-heading);font-weight:600; }
+html body.article-standard-page:not(.varna-vicara-page) .article-head h1 { font-size:clamp(30px,3vw,40px);line-height:1.2; }
+html body.article-standard-page:not(.varna-vicara-page):not(.indology-directory-page) #source-content h2 { font-size:34px;line-height:1.2; }
+html body.article-standard-page:not(.varna-vicara-page) #source-content h3 { font-size:25px;line-height:1.3; }
+html body.article-standard-page.docs-quote-format:not(.varna-vicara-page):not(.advaita-standard-reader) #source-content .scripture-quote-pair > p.translation {font-family:var(--vd-editorial-serif);font-size:20px;line-height:1.4;font-weight:700;}
+html body.article-standard-page.docs-quote-format:not(.varna-vicara-page):not(.advaita-standard-reader) #source-content .scripture-quote-pair > p.reference {font-size:16px;}
+@media(min-width:1100px) {
+body.article-standard-page.docs-quote-format:not(.varna-vicara-page):not(.advaita-standard-reader) .reader-grid {grid-template-columns:220px minmax(0,650px);gap:40px;justify-content:center;}
+body.article-standard-page.docs-quote-format:not(.varna-vicara-page):not(.advaita-standard-reader) .reader-grid > article.article {width:100%;max-width:650px;min-width:0;}
+body.article-standard-page.docs-quote-format:not(.varna-vicara-page):not(.advaita-standard-reader) .article-head {max-width:650px;margin:0 auto 30px;position:relative;left:130px;}
+}
+@media(max-width:620px) {html body.article-standard-page:not(.varna-vicara-page) #source-content h2{font-size:29px}html body.article-standard-page:not(.varna-vicara-page) #source-content h3{font-size:23px}html body.article-standard-page.docs-quote-format:not(.varna-vicara-page):not(.advaita-standard-reader) #source-content .scripture-quote-pair>p.translation{font-size:18px}}
