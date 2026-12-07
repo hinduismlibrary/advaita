@@ -34,17 +34,23 @@
     font-family: "Merriweather", Georgia, "Times New Roman", serif;
   }
 
+  /* Bring the reading measure closer to the reference, retaining the contents sidebar. */
+  body.article-standard-page.varna-vicara-page {
+    --varna-reading-width: 650px;
+  }
   /* Refine the English reading typography without changing the quote or Sanskrit sizing. */
   body.article-standard-page.varna-vicara-page #source-content .document-section > p:not(.reference):not(.translation),
   body.article-standard-page.varna-vicara-page #source-content .vv-debate > p:not(.vv-debate-label),
   body.article-standard-page.varna-vicara-page #source-content .document-section li {
     font-size: 20.5px;
-    line-height: 1.38;
-    letter-spacing: -0.012em;
-    font-optical-sizing: auto;
+    line-height: 1.34;
+    letter-spacing: normal;
+    font-weight: 450;
+    font-optical-sizing: none;
+    font-variation-settings: "opsz" 18;
   }
   body.article-standard-page.varna-vicara-page #source-content .document-section > p:not(.reference):not(.translation) {
-    margin-bottom: 1.3em;
+    margin-bottom: 1.4em;
   }
   body.article-standard-page.varna-vicara-page #source-content h2.document-group-heading,
   body.article-standard-page.varna-vicara-page main#main-content.page > .article-head h1 {
