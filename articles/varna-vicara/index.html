@@ -19,59 +19,93 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;600;700&amp;display=swap" rel="stylesheet">
 <!-- Varṇa-vicāra only: reference-inspired Latin serif typography. -->
 <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,opsz,wght@0,18..144,400..700;1,18..144,400..700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Vollkorn:wght@400;600;700&amp;display=swap" rel="stylesheet">
 <style id="varna-reference-font">
-  body.article-standard-page.varna-vicara-page,
+  body.article-standard-page.varna-vicara-page {
+    --paper: #f5f5f5;
+    --outer: #2b261e;
+    --teal: #007976;
+    --varna-reading-width: 650px;
+    --varna-layout-gap: 40px;
+    --varna-layout-width: 1170px;
+    font-family: "Merriweather", Georgia, serif;
+    color: #292824;
+  }
   body.article-standard-page.varna-vicara-page .reader-grid > article.article,
   body.article-standard-page.varna-vicara-page #source-content,
   body.article-standard-page.varna-vicara-page #source-content .document-section > p,
   body.article-standard-page.varna-vicara-page #source-content .document-section li,
   body.article-standard-page.varna-vicara-page #source-content .scripture-quote-pair > p.translation,
-  body.article-standard-page.varna-vicara-page main#main-content.page > .article-head h1,
-  body.article-standard-page.varna-vicara-page .side-toc-title,
-  body.article-standard-page.varna-vicara-page #source-content h2.document-group-heading,
-  body.article-standard-page.varna-vicara-page #source-content h3.document-section-title,
-  body.article-standard-page.varna-vicara-page #source-content :is(h4,h5) {
+  body.article-standard-page.varna-vicara-page #source-content [lang="sa-Latn"],
+  body.article-standard-page.varna-vicara-page .side-toc-title {
     font-family: "Merriweather", Georgia, "Times New Roman", serif;
+    font-optical-sizing: none;
+    font-variation-settings: "opsz" 18;
+    letter-spacing: normal;
   }
-
-  /* Bring the reading measure closer to the reference, retaining the contents sidebar. */
-  body.article-standard-page.varna-vicara-page {
-    --varna-reading-width: 650px;
+  body.article-standard-page.varna-vicara-page #source-content {
+    color: #292824;
   }
-  /* Refine the English reading typography without changing the quote or Sanskrit sizing. */
   body.article-standard-page.varna-vicara-page #source-content .document-section > p:not(.reference):not(.translation),
   body.article-standard-page.varna-vicara-page #source-content .vv-debate > p:not(.vv-debate-label),
   body.article-standard-page.varna-vicara-page #source-content .document-section li {
-    font-size: 20.5px;
-    line-height: 1.34;
-    letter-spacing: normal;
-    font-weight: 450;
-    font-optical-sizing: none;
-    font-variation-settings: "opsz" 18;
+    font-size: 21.5px;
+    line-height: 30px;
+    font-weight: 400;
+    margin-bottom: 30px;
   }
-  body.article-standard-page.varna-vicara-page #source-content .document-section > p:not(.reference):not(.translation) {
-    margin-bottom: 1.4em;
+  body.article-standard-page.varna-vicara-page #source-content .document-section li { margin-bottom: .3em; }
+  body.article-standard-page.varna-vicara-page #source-content .scripture-quote-pair > p.translation {
+    font-size: 20px;
+    line-height: 1.4;
+    font-weight: 700;
   }
-  body.article-standard-page.varna-vicara-page #source-content h2.document-group-heading,
-  body.article-standard-page.varna-vicara-page main#main-content.page > .article-head h1 {
+  body.article-standard-page.varna-vicara-page #source-content .scripture-quote-pair > p.reference {
+    font-size: 16px;
+  }
+  body.article-standard-page.varna-vicara-page main#main-content.page > .article-head h1,
+  body.article-standard-page.varna-vicara-page #source-content :is(h2.document-group-heading,h3.document-section-title,h4,h5) {
+    font-family: "Vollkorn", Georgia, serif;
     font-weight: 600;
-    letter-spacing: -0.018em;
-    font-optical-sizing: auto;
+    letter-spacing: normal;
+    color: var(--teal);
+  }
+  body.article-standard-page.varna-vicara-page main#main-content.page > .article-head h1 {
+    font-size: clamp(30px, 3vw, 40px);
+    line-height: 1.2;
+  }
+  body.article-standard-page.varna-vicara-page #source-content h2.document-group-heading {
+    font-size: 34px;
+    line-height: 1.2;
+    margin: 32px 0 24px;
+  }
+  body.article-standard-page.varna-vicara-page #source-content h2.document-group-heading::after {
+    width: 50%;
+    margin-top: .65em;
   }
   body.article-standard-page.varna-vicara-page #source-content h3.document-section-title {
-    font-weight: 500;
-    letter-spacing: -0.012em;
-    font-optical-sizing: auto;
+    font-size: 25px;
+    line-height: 1.3;
+  }
+  @media (min-width: 1400px) {
+    body.article-standard-page.varna-vicara-page main#main-content.page > .article-head,
+    body.article-standard-page.varna-vicara-page main#main-content.page > .reader-grid {
+      grid-template-columns: minmax(0, 220px) minmax(0, 650px) minmax(0, 220px);
+    }
   }
   @media (max-width: 620px) {
     body.article-standard-page.varna-vicara-page #source-content .document-section > p:not(.reference):not(.translation),
     body.article-standard-page.varna-vicara-page #source-content .vv-debate > p:not(.vv-debate-label),
-    body.article-standard-page.varna-vicara-page #source-content .document-section li { font-size: 18px; line-height: 1.48; }
+    body.article-standard-page.varna-vicara-page #source-content .document-section li { font-size: 18px; line-height: 1.48; margin-bottom: 1.2em; }
+    body.article-standard-page.varna-vicara-page #source-content .scripture-quote-pair > p.translation { font-size: 18px; }
+    body.article-standard-page.varna-vicara-page #source-content h2.document-group-heading { font-size: 29px; }
+    body.article-standard-page.varna-vicara-page #source-content h3.document-section-title { font-size: 23px; }
   }
   @media print {
     body.article-standard-page.varna-vicara-page #source-content .document-section > p:not(.reference):not(.translation),
     body.article-standard-page.varna-vicara-page #source-content .vv-debate > p:not(.vv-debate-label),
-    body.article-standard-page.varna-vicara-page #source-content .document-section li { font-size: inherit; }
+    body.article-standard-page.varna-vicara-page #source-content .document-section li,
+    body.article-standard-page.varna-vicara-page #source-content .scripture-quote-pair > p.translation { font-size: inherit; line-height: 1.45; }
   }
 </style>
 </head>
