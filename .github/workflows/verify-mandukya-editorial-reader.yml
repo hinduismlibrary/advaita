@@ -3,6 +3,11 @@ on:
   push:
     branches: [main]
     paths:
+      - 'Scriptures/**'
+      - 'Articles/**'
+      - 'Other/**'
+      - 'Website/**'
+      - 'Code/**'
       - .github/workflows/verify-mandukya-editorial-reader.yml
       - tools/scripts/site-checks/verify-mandukya-editorial-reader.py
       - site/books/adi-shankaracharya/mandukya-karika/index.html
@@ -17,6 +22,11 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'Scriptures/**'
+      - 'Articles/**'
+      - 'Other/**'
+      - 'Website/**'
+      - 'Code/**'
       - .github/workflows/verify-mandukya-editorial-reader.yml
       - tools/scripts/site-checks/verify-mandukya-editorial-reader.py
       - site/books/adi-shankaracharya/mandukya-karika/index.html
@@ -35,6 +45,8 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+      - name: Assemble single-source website
+        run: python3 Code/build_site.py
       - name: Prepare site for local preview
         run: python3 tools/scripts/site-checks/prepare-site-deploy.py
       - name: Install browser

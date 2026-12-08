@@ -20,6 +20,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
+      - name: Assemble single-source website
+        run: python3 Code/build_site.py
       - name: Validate Advaita reader data and routes
         run: python3 tools/scripts/site-checks/validate-shankara-reader-data.py
       - name: Verify every standardized reader and mirrored publication file

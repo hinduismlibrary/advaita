@@ -3,6 +3,11 @@ on:
   push:
     branches: [main]
     paths:
+      - 'Scriptures/**'
+      - 'Articles/**'
+      - 'Other/**'
+      - 'Website/**'
+      - 'Code/**'
       - .github/workflows/panchadasi-visual-review.yml
       - site/assets/js/shankara-reader-navigation.js
       - site/assets/js/shankara-reader-runtime.js
@@ -18,6 +23,11 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'Scriptures/**'
+      - 'Articles/**'
+      - 'Other/**'
+      - 'Website/**'
+      - 'Code/**'
       - .github/workflows/panchadasi-visual-review.yml
       - site/assets/js/shankara-reader-navigation.js
       - site/assets/js/shankara-reader-runtime.js
@@ -39,6 +49,8 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      - name: Assemble single-source website
+        run: python3 Code/build_site.py
       - name: Validate reader data and contents routes
         run: python3 tools/scripts/site-checks/validate-shankara-reader-data.py
       - name: Audit all text data, routes, and publication mirrors
