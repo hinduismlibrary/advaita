@@ -1,0 +1,59 @@
+name: Import Sridhara Sanskrit sources
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Code/Maintenance/import_sridhara.py'
+      - '.github/workflows/import-sridhara.yml'
+permissions:
+  contents: read
+jobs:
+  import:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch pinned Vishvasa Purana source
+        uses: actions/checkout@v4
+        with:
+          repository: vishvAsa/purANam_vaiShNavam
+          ref: dc971cbbfd9be928560eea09ba2a859ddec1f711
+          path: .upstream-purana
+          persist-credentials: false
+          sparse-checkout: |
+            bhAgavatam/sarva-prastutiH
+            viShNu-purANam/sarva-prastutiH
+      - name: Fetch pinned Vishvasa Gita source
+        uses: actions/checkout@v4
+        with:
+          repository: vishvAsa/mahAbhAratam
+          ref: 8cd4d2bb95c93b9fa056f667a9faa11869cacbc5
+          path: .upstream-gita
+          persist-credentials: false
+          sparse-checkout: |
+            vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH
+      - name: Extract and audit commentary
+        run: |
+          test "$(git -C .upstream-purana rev-parse HEAD)" = dc971cbbfd9be928560eea09ba2a859ddec1f711
+          test "$(git -C .upstream-gita rev-parse HEAD)" = 8cd4d2bb95c93b9fa056f667a9faa11869cacbc5
+          python3 Code/Maintenance/import_sridhara.py .upstream-purana .upstream-gita
+      - name: Store Sanskrit source data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git add -- Scriptures/Data/Sridhara/
+          if git diff --cached --quiet; then
+            echo "Source corpus already current"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Archive Sridhara Sanskrit commentaries from pinned Vishvasa sources"
+          git push origin HEAD:main
+          gh workflow run publish-pages.yml --ref main

@@ -1,0 +1,22 @@
+{
+  "status": "import_requested",
+  "author": "Śrīdhara Svāmī",
+  "works": {
+    "Bhagavata": {
+      "commentary": "Bhāvārthadīpikā",
+      "source": "https://github.com/vishvAsa/purANam_vaiShNavam/tree/dc971cbbfd9be928560eea09ba2a859ddec1f711/bhAgavatam/sarva-prastutiH",
+      "expected_chapters": 335
+    },
+    "Vishnu": {
+      "commentary": "Ātmaprakāśa",
+      "source": "https://github.com/vishvAsa/purANam_vaiShNavam/tree/dc971cbbfd9be928560eea09ba2a859ddec1f711/viShNu-purANam/sarva-prastutiH",
+      "expected_chapters": 126
+    },
+    "Gita": {
+      "commentary": "Subodhinī",
+      "source": "https://github.com/vishvAsa/mahAbhAratam/tree/8cd4d2bb95c93b9fa056f667a9faa11869cacbc5/vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH",
+      "expected_chapters": 18
+    }
+  },
+  "note": "The manifest is replaced only by a successful source extraction. Existing translation and Sanskrit reader files are not changed."
+}
