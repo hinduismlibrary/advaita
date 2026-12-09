@@ -1,61 +1,65 @@
 #!/usr/bin/env python3
-"""Build public URLs from the five canonical source folders, without editing content."""
+"""Assemble the original public URL tree from the organized source folders."""
 from pathlib import Path
-import shutil
-import tempfile
+from shutil import copy2, copytree
+from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
-CATEGORIES = ("Scriptures", "Articles", "Other", "Website", "Code")
-LEGACY = ("articles", "assets", "books", "indology", "introduction-to-hinduism",
-          "pages", "purana-library", "search", "site", "tools", "index.html",
-          "404.html", "favicon.svg", "sitemap.xml", "ADVAITA_READER_AUDIT_METHODOLOGY.md",
-          "SITE_MAINTENANCE.md", "WORD_GLOSS_PROGRESS.md")
-
-def copy_files(source, destination, allow_replace=False):
-    if not source.is_dir():
-        raise RuntimeError(f"Missing source directory: {source}")
-    for item in sorted(source.rglob("*")):
-        if item.is_symlink():
-            raise RuntimeError(f"Unexpected source symlink: {item}")
-        if not item.is_file():
-            continue
-        target = destination / item.relative_to(source)
-        if target.exists() and not allow_replace:
-            raise RuntimeError(f"Duplicate destination: {target}")
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(item, target)
+MOUNTS = (
+    ("Scriptures/Gita", "articles"),
+    ("Scriptures/Bhavishya", "articles"),
+    ("Scriptures/Vishnu", "articles"),
+    ("Scriptures/Bhagavata", "articles"),
+    ("Scriptures/Mimamsa", "articles"),
+    ("Scriptures/Madhyamaka", "articles/mulamadhyamakakarika-with-chandrakirti"),
+    ("Scriptures/Advaita", "books/adi-shankaracharya"),
+    ("Scriptures/Puranas", "books/puranas"),
+    ("Scriptures/Indexes", "pages"),
+    ("Scriptures/Data", "assets/data"),
+    ("Scriptures", ""),
+    ("Articles/Images", "assets/images"),
+    ("Articles/PDFs", "assets/pdfs"),
+    ("Articles/Sources", "assets/data"),
+    ("Articles", "articles"),
+    ("Other/Pages", "pages"),
+    ("Other/Links", ""),
+    ("Other", "articles"),
+    ("Website/Media", "assets/media"),
+    ("Website", ""),
+    ("Code/CSS", "assets/css"),
+    ("Code/JS", "assets/js"),
+    ("Code/Templates", "assets/templates"),
+)
 
 def main():
-    # Fresh checkout only; never delete or overwrite local source files.
-    occupied = [name for name in LEGACY if (ROOT / name).exists() or (ROOT / name).is_symlink()]
-    if occupied:
-        raise RuntimeError("Build requires a fresh checkout; existing output paths: " + ", ".join(occupied))
-    with tempfile.TemporaryDirectory(dir=ROOT) as temp:
-        stage = Path(temp)
-        site = stage / "site"
-        site.mkdir()
-        for category in CATEGORIES:
-            copy_files(ROOT / category / "public", site)
-        # Keep the existing validation contracts. Only site/ is published;
-        # these root copies are ephemeral, not tracked source.
-        for item in site.iterdir():
-            if item.name == ".gitignore":
-                continue
-            target = stage / item.name
-            if item.is_dir():
-                shutil.copytree(item, target)
-            else:
-                shutil.copy2(item, target)
-        copy_files(ROOT / "Code/root-variants", stage, allow_replace=True)
-        copy_files(ROOT / "Code/tools", stage / "tools")
-        copy_files(ROOT / "Code/docs", stage)
-        unexpected = {p.name for p in stage.iterdir()} - set(LEGACY)
-        if unexpected:
-            raise RuntimeError(f"Unexpected output paths: {unexpected}")
-        count = sum(p.is_file() for p in site.rglob("*"))
-        for item in stage.iterdir():
-            item.rename(ROOT / item.name)
-    print(f"Assembled {count} public files at their original relative URLs.")
+    if any((ROOT / name).exists() or (ROOT / name).is_symlink() for name in ("site", "tools")):
+        raise RuntimeError("Build in a fresh checkout; existing site/tools will not be overwritten.")
+    with TemporaryDirectory(dir=ROOT) as tmp:
+        stage = Path(tmp)
+        site, tools = stage / "site", stage / "tools"
+        seen = set()
+        for source, prefix in MOUNTS:
+            for file in sorted((ROOT / source).rglob("*")):
+                if file.is_symlink():
+                    raise RuntimeError(f"Unexpected source symlink: {file}")
+                if not file.is_file() or file in seen:
+                    continue
+                seen.add(file)
+                relative = file.relative_to(ROOT / source).as_posix()
+                if relative.endswith(".page.html"):
+                    relative = relative[:-10] + "/index.html"
+                target = site / prefix / relative
+                if target.exists():
+                    raise RuntimeError(f"Duplicate public path: {target}")
+                target.parent.mkdir(parents=True, exist_ok=True)
+                copy2(file, target)
+        copytree(ROOT / "Code/Checks", tools / "scripts/site-checks")
+        copytree(ROOT / "Code/Maintenance", tools / "scripts/content-maintenance")
+        copy2(ROOT / "Code/article-content-audit.json", tools)
+        copy2(ROOT / "Code/tools.gitignore", tools / ".gitignore")
+        print(f"Assembled {len(seen)} public files.")
+        site.rename(ROOT / "site")
+        tools.rename(ROOT / "tools")
 
 if __name__ == "__main__":
     main()

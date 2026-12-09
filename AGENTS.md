@@ -16,3 +16,5 @@ The specialist skills are:
 - `quality-testing`: selecting and reporting structural and browser checks.
 
 Skills guide the agent; they do not enforce GitHub permissions or CI. Do not treat a skill’s presence as approval to merge, deploy, or publish. Keep production changes reviewable as a diff, and follow the user’s explicit release instructions.
+
+Canonical sources live in the five content/code folders. See `Code/Records/SITE_MAINTENANCE.md` and `Code/Records/ADVAITA_READER_AUDIT_METHODOLOGY.md`. Run `python3 Code/build_site.py` in a fresh checkout to assemble disposable `site/` and `tools/` outputs; make edits to source files, not the generated outputs.
