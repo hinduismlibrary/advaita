@@ -9,6 +9,8 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+      - name: Assemble single-source website
+        run: python3 Code/build_site.py
       - name: Prepare site
         run: python3 tools/scripts/site-checks/prepare-site-deploy.py
       - name: Install browser

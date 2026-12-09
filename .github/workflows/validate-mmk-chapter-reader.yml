@@ -2,6 +2,11 @@ name: Validate MMK verse pages
 on:
   push:
     paths:
+      - 'Scriptures/**'
+      - 'Articles/**'
+      - 'Other/**'
+      - 'Website/**'
+      - 'Code/**'
       - .github/workflows/validate-mmk-chapter-reader.yml
       - tools/scripts/site-checks/verify-mmk-chapter-reader.py
       - site/articles/mulamadhyamakakarika-with-chandrakirti/**
@@ -14,5 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Assemble single-source website
+        run: python3 Code/build_site.py
       - name: Validate all 27 chapters and 448 verse pages
         run: python3 tools/scripts/site-checks/verify-mmk-chapter-reader.py

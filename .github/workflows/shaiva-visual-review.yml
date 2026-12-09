@@ -3,6 +3,11 @@ on:
   push:
     branches: [main]
     paths:
+      - 'Scriptures/**'
+      - 'Articles/**'
+      - 'Other/**'
+      - 'Website/**'
+      - 'Code/**'
       - 'site/articles/**'
       - 'site/assets/css/article-standard.css'
       - 'site/assets/js/article-standard.js'
@@ -10,6 +15,8 @@ on:
       - 'tools/scripts/site-checks/**'
       - 'tools/article-content-audit.json'
       - '.github/workflows/shaiva-visual-review.yml'
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,6 +26,8 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+      - name: Assemble single-source website
+        run: python3 Code/build_site.py
       - uses: actions/setup-node@v4
         with:
           node-version: 22

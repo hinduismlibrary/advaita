@@ -2,6 +2,11 @@ name: Audit Shaiva source layout
 on:
   push:
     paths:
+      - 'Scriptures/**'
+      - 'Articles/**'
+      - 'Other/**'
+      - 'Website/**'
+      - 'Code/**'
       - .github/workflows/shaiva-source-layout-audit.yml
   workflow_dispatch:
 permissions:
@@ -11,6 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Assemble single-source website
+        run: python3 Code/build_site.py
       - name: Export structured source and inspect layout-risk passages
         run: |
           mkdir -p /tmp/shaiva-structure

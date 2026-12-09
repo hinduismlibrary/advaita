@@ -2,6 +2,11 @@ name: Validate complete static article readers
 on:
   push:
     paths:
+      - 'Scriptures/**'
+      - 'Articles/**'
+      - 'Other/**'
+      - 'Website/**'
+      - 'Code/**'
       - 'site/articles/**'
       - 'site/assets/js/article-standard.js'
       - 'site/assets/css/article-standard.css'
@@ -16,6 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Assemble single-source website
+        run: python3 Code/build_site.py
       - name: Check reading enhancements
         run: node --check site/assets/js/article-standard.js
       - name: Check document quote and citation alignment
