@@ -188,9 +188,17 @@ def prepare(site: Path) -> tuple[int, int]:
             if "vishnu-purana-chapter-reader.css" in updated:
                 raise RuntimeError(f"Vishnu Purana reader CSS remains on {page}")
 
+        # Native article navigation uses the same destinations as the shared header.
+        if 'data-article-standard="1"' in updated or 'data-article-tool="1"' in updated:
+            def align_navigation(match):
+                nav = match.group(0)
+                if '/advaita/pages/purana-library/' not in nav:
+                    nav = nav.replace('<a href="/advaita/pages/indology/">Indology</a>', '<a href="/advaita/pages/purana-library/">Puranas</a><a href="/advaita/pages/indology/">Indology</a>')
+                return nav
+            updated = re.sub(r'<nav aria-label="Primary navigation">[\s\S]*?</nav>', align_navigation, updated)
         updated = ensure_varna_theme(updated, relative)
         if HEAD_CLOSE.search(updated) and BODY_TAG.search(updated) and 'reading-layout.css' not in updated:
-            updated = HEAD_CLOSE.sub('<link rel="stylesheet" href="/advaita/assets/css/reading-layout.css?v=20261207-directory-scale-2">\\n</head>', updated, count=1)
+            updated = HEAD_CLOSE.sub('<link rel="stylesheet" href="/advaita/assets/css/reading-layout.css?v=20261209-consistency-4">\\n</head>', updated, count=1)
         if updated != content:
             page.write_text(updated, encoding="utf-8")
             changed_pages += 1
