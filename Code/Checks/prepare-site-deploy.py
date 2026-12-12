@@ -107,9 +107,12 @@ def ensure_shared_chrome(content: str) -> str:
 VARNA_THEME_HREF = "/advaita/assets/css/varna-sitewide.css?v=20261207-published-reference-1"
 
 def ensure_varna_theme(content: str, relative: str) -> str:
-    # The published reference stays exactly as it was. All other full pages
-    # use the same theme, including isolated readers and nested routes.
-    if relative == "articles/varna-vicara/index.html":
+    # Document pages directly load the exact Varṇa Vicāra editorial cascade.
+    # Do not append the competing approximate sitewide article theme.
+    if relative == "articles/varna-vicara/index.html" or (
+        'data-article-standard="1"' in content
+        and '/assets/css/varna-vicara-editorial.css' in content
+    ):
         return content
     body = BODY_TAG.search(content)
     head = HEAD_CLOSE.search(content)
