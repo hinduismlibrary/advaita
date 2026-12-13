@@ -44,7 +44,7 @@ if(!window.__vivekaHideDevanagariRuns){
 }
 const SITE="/advaita/";
 const FAVICON=SITE+"favicon.svg";
-const CSS=SITE+"assets/css/site-chrome.css?v=20261121-joined-quote-rail-1";
+const CSS=SITE+"assets/css/site-chrome.css?v=20261213-docs-publish-3";
 
 function addFavicon(){
   let icons=[...document.querySelectorAll('link[rel~="icon"]')];
@@ -305,8 +305,8 @@ function applyHomepageReferenceFormat(){
    label.style.setProperty("order","1","important");
    label.style.setProperty("display","block","important");
    label.style.setProperty("margin","0","important");
-   label.style.setProperty("color","#0645ad","important");
-   label.style.setProperty("-webkit-text-fill-color","#0645ad","important");
+   label.style.setProperty("color",document.body.dataset.vdDocs==="1"?"#5143b7":"#0645ad","important");
+   label.style.setProperty("-webkit-text-fill-color",document.body.dataset.vdDocs==="1"?"#5143b7":"#0645ad","important");
    label.style.setProperty("visibility","visible","important");
    label.style.setProperty("opacity","1","important");
   });

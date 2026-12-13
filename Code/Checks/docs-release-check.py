@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Release checks for the documentation redesign on the assembled site."""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+import json
+import tempfile
+import threading
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[3]
+OUT = ROOT / "visual-smoke-output"
+OUT.mkdir(exist_ok=True)
+DOCS = [
+    "varna-vicara", "practical-guide-to-learning-sanskrit",
+    "a-defence-of-the-manusmriti", "a-shashtric-lens-of-varna-part-one",
+    "a-vaishnava-lens-on-vishnu-as-the-supreme-deity",
+    "a-shaiva-lens-on-shiva-as-the-supreme-deity",
+    "meat-eating-in-hinduism-through-the-lens-of-shastra",
+    "a-case-for-the-scriptural-validity-of-the-agamas", "hinduism-on-women",
+]
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, *_args):
+        pass
+
+def main():
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "advaita").symlink_to(ROOT / "site", target_is_directory=True)
+        server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=tmp))
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        base = f"http://127.0.0.1:{server.server_port}/advaita/"
+        report = []
+        try:
+            with sync_playwright() as playwright:
+                browser = playwright.chromium.launch()
+                page = browser.new_page(viewport={"width": 1366, "height": 900})
+                errors = []
+                page.on("pageerror", lambda error: errors.append(str(error)))
+                routes = ["", "pages/purana-library/", "pages/vishnu-purana/",
+                          "pages/bhagavatam-with-sridhara-bhasya/", "pages/bhagavad-gita/",
+                          "books/adi-shankaracharya/", "pages/indology/"]
+                routes += ["articles/" + slug + "/" for slug in DOCS]
+                for index, route in enumerate(routes):
+                    page.set_viewport_size({"width": 1366, "height": 900})
+                    response = page.goto(base + route, wait_until="domcontentloaded")
+                    assert response and response.ok, route
+                    sidebar = page.locator(".vd-docs-sidebar")
+                    assert sidebar.is_visible(), route
+                    assert sidebar.locator('nav[aria-label="Library navigation"]').count() == 1, route
+                    assert sidebar.locator("a").count() >= 20, route
+                    assert sidebar.bounding_box()["width"] == 236, route
+                    assert page.locator("main").first.is_visible(), route
+                    assert page.locator("main").first.bounding_box()["x"] >= 235, route
+                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (route, "desktop overflow")
+                    if route.startswith("articles/"):
+                        assert page.locator("#source-content").is_visible(), route
+                        assert sidebar.locator('a[aria-current="page"]').count() == 1, route
+                        links = page.locator("#desktop-toc a").evaluate_all("a=>a.map(x=>x.getAttribute('href'))")
+                        assert links and all(page.locator(f'[id="{href[1:]}"]').count() == 1 for href in links), route
+                        page.locator("#desktop-toc a").first.click()
+                        assert page.locator(f'[id="{links[0][1:]}"]').is_visible(), route
+                        page.evaluate("window.scrollTo(0,0)")
+                        assert page.locator("#source-content .article-cover, #source-content .vishnu-cover-art").count() == 0, route
+                        expected = {"articles/hinduism-on-women/":3, "articles/a-vaishnava-lens-on-vishnu-as-the-supreme-deity/":2}
+                        assert page.locator("#source-content img").count() == expected.get(route,0), route
+                    if route in ("", "articles/hinduism-on-women/", "articles/a-defence-of-the-manusmriti/", "pages/vishnu-purana/"):
+                        page.screenshot(path=str(OUT / f"desktop-{index}.png"))
+                    page.set_viewport_size({"width":390,"height":844})
+                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (route,"mobile overflow")
+                    if route.startswith("articles/"):
+                        assert page.locator("details.mobile-toc").is_visible(), route
+                        assert page.locator("#source-content").is_visible(), route
+                    report.append({"route":route or "/", "desktop":"pass", "mobile":"pass"})
+                # Exercise the existing verse controls and search, not their old colour palette.
+                page.set_viewport_size({"width":1366,"height":900})
+                page.goto(base+"articles/vishnu-purana-book-1-chapter-1/",wait_until="domcontentloaded")
+                verse=page.locator(".gita-verse").first
+                verse.wait_for(timeout=20000)
+                controls=verse.locator(":scope > .gita-controls > details.gita-details")
+                assert controls.count()==2
+                controls.first.locator("summary").click()
+                assert controls.first.get_attribute("open") is not None
+                controls.first.locator("summary").click()
+                assert controls.first.get_attribute("open") is None
+                page.goto(base+"books/adi-shankaracharya/tattvabodha/",wait_until="domcontentloaded")
+                reader=page.locator('.shankara-content[data-work="tattvabodha"]')
+                reader.locator(".gita-verse").first.wait_for(timeout=20000)
+                assert reader.locator(".gita-verse").count()==44
+                page.goto(base+"articles/a-vaishnava-lens-on-vishnu-as-the-supreme-deity/")
+                page.get_by_role("searchbox",name="Search the library").fill("Vishnu")
+                page.get_by_role("button",name="Search",exact=True).click()
+                page.locator("#page-search-results li").first.wait_for(timeout=30000)
+                assert not errors, errors
+                browser.close()
+        finally:
+            server.shutdown()
+    (OUT/"docs-release.json").write_text(json.dumps(report,indent=2))
+    print(f"Passed responsive redesign and reader checks for {len(report)} routes.")
+
+if __name__=="__main__":
+    main()

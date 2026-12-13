@@ -48,7 +48,10 @@ jobs:
         run: |
           python3 -m pip install --user --quiet playwright
           python3 -m playwright install --with-deps chromium
-      - name: Check rendered pages
+      - name: Check redesigned pages, reader controls and search
+        run: python3 tools/scripts/site-checks/docs-release-check.py
+      - name: Review legacy visual expectations (advisory during redesign)
+        continue-on-error: true
         run: python3 tools/scripts/site-checks/visual-smoke.py
       - name: Upload visual review
         if: always()
