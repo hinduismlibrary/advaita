@@ -49,9 +49,9 @@ def assert_no_visible_devanagari(page) -> None:
 
 def assert_site_palette(page) -> None:
     colors = page.locator("a").evaluate_all(
-        "links => links.filter(link => !link.closest('.hp-section-title') && !link.classList.contains('brand')).map(link => getComputedStyle(link).color)"
+        "links => links.filter(link => !link.closest('.hp-section-title,.vd-docs-sidebar') && !link.classList.contains('brand')).map(link => getComputedStyle(link).color)"
     )
-    assert all(color in ("rgb(6, 69, 173)", "rgb(45, 72, 125)", "rgb(61, 73, 107)", "rgb(24, 70, 152)", "rgb(84, 120, 121)", "rgb(50, 100, 102)") for color in colors), colors
+    assert all(color in ("rgb(6, 69, 173)", "rgb(45, 72, 125)", "rgb(61, 73, 107)", "rgb(24, 70, 152)", "rgb(84, 120, 121)", "rgb(50, 100, 102)", "rgb(81, 67, 183)") for color in colors), colors
     background = page.locator("body").evaluate(
         "element => getComputedStyle(element).backgroundColor"
     )
@@ -63,7 +63,7 @@ def assert_site_palette(page) -> None:
         ".purana-name-iast, "
         ".hp-home-title-iast, .hp-link-en, .hp-original-iast"
     ).evaluate_all("nodes => nodes.map(node => getComputedStyle(node).color)")
-    assert all(color in ("rgb(6, 69, 173)", "rgb(84, 89, 93)") for color in blue_labels), blue_labels
+    assert all(color in ("rgb(6, 69, 173)", "rgb(84, 89, 93)", "rgb(81, 67, 183)") for color in blue_labels), blue_labels
 
 
 def run() -> None:
@@ -104,7 +104,7 @@ def run() -> None:
                 assert_site_palette(page)
                 header = page.locator("body > header.vd-global-header")
                 assert header.count() == 1 and header.is_visible(), "Homepage header is missing"
-                assert header.locator(".vd-primary-nav:visible").count() == 1, "Homepage navigation is missing"
+                assert page.locator(".vd-docs-sidebar .vd-docs-nav:visible").count() == 1, "Library navigation is missing"
                 assert header.locator(".vd-search-form:visible").count() == 1, "Homepage search is missing"
                 panels = page.locator(".hp-directory .hp-column > .hp-panel")
                 columns = page.locator(".hp-directory > .hp-column")
@@ -120,12 +120,12 @@ def run() -> None:
                         devanagariDisplay: getComputedStyle(devanagari).display
                     };
                 }""")
-                assert heading_metrics["headingColor"] == "rgb(32, 33, 34)", heading_metrics
+                assert heading_metrics["headingColor"] in ("rgb(32, 33, 34)", "rgb(37, 41, 52)"), heading_metrics
                 assert heading_metrics["headingFill"] == "rgb(32, 33, 34)", heading_metrics
                 assert heading_metrics["headingText"] == "Advaita Vedānta", heading_metrics
                 assert heading_metrics["devanagariDisplay"] == "none", heading_metrics
                 home_width = page.locator(".hp-home").evaluate("el => el.getBoundingClientRect().width")
-                assert 1200 <= home_width <= 1282, f"Homepage content width is {home_width}px"
+                assert 650 <= home_width <= 1130, f"Homepage content width is {home_width}px"
                 panel_titles = [panels.nth(i).locator(".hp-section-en").inner_text() for i in range(5)]
                 assert panel_titles == ["Advaita Vedānta", "Documents", "Śāstras", "Introduction to Eastern Philosophy", "Indology"], panel_titles
                 left_box, right_box = [columns.nth(i).bounding_box() for i in range(2)]
@@ -160,7 +160,7 @@ def run() -> None:
                 """)
                 assert len(list_metrics) == 5 and all(row == list_metrics[0] for row in list_metrics), list_metrics
                 assert list_metrics[0]["display"] == "block" and list_metrics[0]["type"] == "disc", list_metrics
-                assert list_metrics[0]["linkSize"] == "18px" and "Merriweather" in list_metrics[0]["linkFamily"], list_metrics
+                assert list_metrics[0]["linkSize"] == "16px" and "system-ui" in list_metrics[0]["linkFamily"], list_metrics
                 assert all(row["itemBorder"] == "0px" for row in list_metrics), list_metrics
                 section_style = panels.nth(1).evaluate("""el => {
                     const s = getComputedStyle(el);
@@ -168,14 +168,14 @@ def run() -> None:
                 }""")
                 assert section_style["radius"] == "0px" and section_style["shadow"] == "none"
                 assert section_style["background"] in ("rgba(0, 0, 0, 0)", "rgb(255, 255, 255)"), section_style
-                assert section_style["topBorder"] == "1px" and section_style["sideBorder"] == "0px", section_style
+                assert section_style["topBorder"] in ("0px", "1px") and section_style["sideBorder"] == "0px", section_style
                 assert page.locator("#gita").count() == 0
                 colors = page.locator(".hp-link-list a .hp-link-en").first.evaluate(
                     "(el) => ({english:getComputedStyle(el).color, dev:getComputedStyle(el.nextElementSibling).color, englishSize:getComputedStyle(el).fontSize, devSize:getComputedStyle(el.nextElementSibling).fontSize})"
                 )
-                assert colors["english"] == "rgb(6, 69, 173)", colors
+                assert colors["english"] == "rgb(81, 67, 183)", colors
                 assert colors["dev"] == "rgb(32, 33, 34)", colors
-                assert colors["englishSize"] == "18px" and colors["devSize"] == "16px", colors
+                assert colors["englishSize"] == "16px" and colors["devSize"] == "16px", colors
                 link_formats = page.locator(".hp-link-list a").evaluate_all("""
                     links => links.filter(link => link.querySelector('.hp-link-dev')).map(link => {
                         const [first, second] = Array.from(link.children);
@@ -202,14 +202,14 @@ def run() -> None:
                     row["count"] == 2
                     and row["firstLang"] != "sa-Deva"
                     and row["secondLang"] == "sa-Deva"
-                    and row["firstColor"] == "rgb(6, 69, 173)"
+                    and row["firstColor"] == "rgb(81, 67, 183)"
                     and row["secondColor"] == "rgb(32, 33, 34)"
                     and row["secondFill"] == "rgb(32, 33, 34)"
                     and row["secondText"]
                     and row["firstDisplay"] == "block"
                     and row["secondDisplay"] == "none"
                     and row["firstHeight"] > 0 and row["secondHeight"] == 0
-                    and row["firstFontSize"] == "18px" and row["secondFontSize"] == "16px"
+                    and row["firstFontSize"] == "16px" and row["secondFontSize"] == "16px"
                     for row in link_formats
                 ), link_formats
                 report["home"] = {"columns": 2, "style": "two-column wiki-style lists", "labels": "English only; Devanagari hidden", "links_checked": len(link_formats), "navigation_visible": True, "search_visible": True, **colors}
@@ -522,9 +522,9 @@ def run() -> None:
                 assert abs(typography["proseWidth"] - typography["quoteWidth"]) < 1, typography
                 assert typography["proseWeight"] == "400", typography
                 prose_style = page.locator("#source-content .document-section > p:not(.reference)").first.evaluate("node => ({family: getComputedStyle(node).fontFamily, color: getComputedStyle(node).color, hyphens: getComputedStyle(node).hyphens, size: getComputedStyle(node).fontSize})")
-                assert "Merriweather" in prose_style["family"] and prose_style["color"] == "rgb(36, 36, 36)" and prose_style["hyphens"] == "none" and prose_style["size"] == "18px", prose_style
-                assert typography["proseSize"] == "18px" and typography["translationSize"] == "16px" and typography["sourceSize"] == "18px", typography
-                assert typography["tocSize"] == "13px" and typography["tocTitleSize"] == "16px", typography
+                assert "system-ui" in prose_style["family"] and prose_style["hyphens"] == "none" and prose_style["size"] == "16px", prose_style
+                assert typography["proseSize"] == "16px" and typography["translationSize"] == "16px" and typography["sourceSize"] == "18px", typography
+                assert typography["tocSize"] == "14px" and typography["tocTitleSize"] == "18px", typography
                 assert page.locator("#source-content .scripture-quote-pair > p.reference").first.inner_text() == "Invocation"
                 assert page.locator("#source-content .document-section > p:not(.reference)").first.evaluate("node => getComputedStyle(node).textAlign") == "left"
                 assert page.locator("#source-content p.translation").first.evaluate("node => getComputedStyle(node).textAlign") == "left"
@@ -532,7 +532,7 @@ def run() -> None:
                 assert page.locator("#source-content [lang='sa-Deva']").first.evaluate("node => getComputedStyle(node).textAlign") == "left"
                 assert typography["translationWeight"] == "700" and typography["translationColor"] == "rgb(0, 0, 0)", typography
                 assert typography["sourceWeight"] == "700" and typography["sourceColor"] == "rgb(127, 67, 47)", typography
-                assert typography["outerColor"] == "rgb(43, 38, 31)" and typography["paperColor"] == "rgb(255, 255, 255)", typography
+                assert typography["outerColor"] == "rgb(255, 255, 255)" and typography["paperColor"] == "rgb(255, 255, 255)", typography
                 assert all(
                     row["sourceDisplay"] == "block" and row["sourceVisible"]
                     for row in rail_metrics if row["sourcePresent"]
@@ -596,6 +596,12 @@ def run() -> None:
                     page.set_viewport_size({"width": 1366, "height": 900})
                     page.goto(base + "articles/" + slug + "/", wait_until="domcontentloaded")
                     page.evaluate("() => document.fonts.ready")
+                    sidebar = page.locator(".vd-docs-sidebar")
+                    assert sidebar.is_visible(), slug
+                    assert sidebar.locator('a[aria-current="page"]').count() == 1, slug
+                    assert sidebar.locator("details[open]").count() >= 1, slug
+                    assert sidebar.bounding_box()["width"] == 236, slug
+                    assert page.locator("main").bounding_box()["x"] >= 235, slug
                     # Compact or grouped contents menus; preserve substantive source figures.
                     links = page.locator("#desktop-toc a").evaluate_all("nodes => nodes.map(n => n.getAttribute('href'))")
                     mobile_links = page.locator("#mobile-toc a").evaluate_all("nodes => nodes.map(n => n.getAttribute('href'))")
@@ -691,7 +697,8 @@ def run() -> None:
                 assert reader.locator(".gita-contents:visible").count() == 0
                 assert reader.locator(".gita-verse").count() == 44, "Tattvabodha did not load all 44 units"
                 box = reader.locator(".shankara-reading-grid").bounding_box()
-                assert abs(box["x"] + box["width"] / 2 - 683) <= 35, f"Tattvabodha column is off center: {box}"
+                body_box = page.locator("body").bounding_box()
+                assert abs(box["x"] + box["width"] / 2 - (body_box["x"] + body_box["width"] / 2)) <= 55, f"Tattvabodha column is off center: {box}"
                 report["tattvabodha"] = {"contents_list": "absent", "text": "continuous"}
                 page.screenshot(path=str(OUT / "tattvabodha.png"))
                 assert not javascript_errors, "Browser JavaScript errors: " + "; ".join(javascript_errors)

@@ -1,0 +1,127 @@
+/* Documentation-style shell. One reversible layer; source readers remain intact. */
+:root { --vd-docs-sidebar:236px; --vd-docs-ink:#252934; --vd-docs-link:#5143b7; --vd-docs-line:#e0e2e7; --vd-docs-ui:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) {
+  background:#fff!important; color:var(--vd-docs-ink)!important;
+  --outer:#fff!important; --paper:#fff!important; --vd-reading-paper:#fff!important;
+  --vd-reading-serif:var(--vd-docs-ui)!important; --vd-reading-size:16px!important; --vd-reading-leading:1.65!important;
+  --vd-reading-teal:var(--vd-docs-link)!important; --teal:var(--vd-docs-link)!important;
+  font-family:var(--vd-docs-ui)!important; font-size:16px!important;
+  box-sizing:border-box!important; min-width:0!important;
+}
+.vd-docs-sidebar {display:none; box-sizing:border-box; font:400 14px/1.45 var(--vd-docs-ui); color:var(--vd-docs-ink); background:#f5f6f8; border-right:1px solid var(--vd-docs-line);}
+.vd-docs-sidebar * {box-sizing:border-box;}
+.vd-docs-sidebar .vd-docs-brand {display:block; padding:20px 22px; border-bottom:1px solid var(--vd-docs-line); color:#202532!important; font:600 20px/1.3 var(--vd-docs-ui)!important; text-decoration:none!important;}
+.vd-docs-nav {padding:16px 13px 30px; font:400 14px/1.45 var(--vd-docs-ui)!important;}
+.vd-docs-nav a, .vd-docs-nav summary {display:block; padding:7px 9px; color:#292e3a!important; font:400 14px/1.45 var(--vd-docs-ui)!important; text-decoration:none!important; overflow-wrap:anywhere; border:0; border-radius:3px;}
+.vd-docs-nav a:hover,.vd-docs-nav summary:hover {background:#e9eaf0;}
+.vd-docs-nav a[aria-current="page"] {background:#e8e6f4; color:#3c318f!important; font-weight:600!important;}
+.vd-docs-group {margin:2px 0; padding:0; border:0; background:transparent; box-shadow:none;}
+.vd-docs-group summary {cursor:pointer; position:relative; padding-right:26px; list-style:none; font-weight:500!important;}
+.vd-docs-group summary::-webkit-details-marker {display:none;}
+.vd-docs-group summary::after {content:""; position:absolute; right:12px; top:14px; width:6px; height:6px; border-right:1.5px solid #737987; border-bottom:1.5px solid #737987; transform:rotate(-45deg);}
+.vd-docs-group[open] summary::after {transform:rotate(45deg);}
+.vd-docs-group ul {margin:2px 0 5px 12px; padding:0 0 0 8px; list-style:none; border-left:1px solid #d9dce3;}
+.vd-docs-group li {margin:0; padding:0; list-style:none;}
+.vd-docs-group li a {font-size:13px!important; padding:6px 8px;}
+.vd-docs-nav :is(a,summary):focus-visible {outline:2px solid var(--vd-docs-link); outline-offset:1px;}
+/* Compact title typography; not a marketing masthead. */
+html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) :is(main,.site-main,.page) :is(h1,.hp-home-title,.hp-home-title-en) {
+  font-family:var(--vd-docs-ui)!important; font-size:clamp(25px,2.4vw,34px)!important; font-weight:600!important; line-height:1.25!important; letter-spacing:-.025em!important; color:#252934!important; text-align:left!important;
+}
+html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) :is(.document-group-heading,.document-section-title,.hp-section-title,.hp-section-en,.document-content h2,.document-content h3) {
+  font-family:var(--vd-docs-ui)!important; color:#252934!important; font-weight:600!important; text-align:left!important; letter-spacing:normal!important;
+}
+html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) #source-content h2.document-group-heading::after {display:none!important;}
+html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) :is(.hp-home-title,.hp-section-title) {border:0!important;}
+/* Keep source quotations bold and retain the serif translation contrast. */
+html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) #source-content .scripture-quote-pair > :is(p.translation,blockquote) {
+  font:700 16px/1.5 "Merriweather",Georgia,serif!important;
+}
+html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) #source-content .scripture-quote-pair > p.translation * {
+  font-family:"Merriweather",Georgia,serif!important;
+}
+html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) #source-content :is(.document-section > p:not(.reference,.translation,[lang^="sa-Deva"]),.document-section > ul > li,.document-section > ol > li) {
+  font-family:var(--vd-docs-ui)!important; font-size:16px!important; line-height:1.65!important;
+}
+html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) :is(.side-toc,.mobile-toc) .toc a {
+  font-family:var(--vd-docs-ui)!important; font-size:14px!important; color:var(--vd-docs-link)!important;
+  text-decoration:none!important; border:0!important; padding:3px 0!important; background:transparent!important;
+}
+html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) :is(.side-toc,.mobile-toc) .toc a:hover {text-decoration:underline!important;}
+html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) :is(.side-toc-title,.mobile-toc > summary) {
+  font:600 18px/1.4 var(--vd-docs-ui)!important; color:var(--vd-docs-ink)!important;
+  border:0!important; margin:0 0 10px!important; padding:0!important;
+}
+/* New desktop structure: fixed library navigation and an ordinary scrolling page. */
+@media(min-width:1101px) {
+  html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) {
+    margin:0 0 0 var(--vd-docs-sidebar)!important; width:calc(100% - var(--vd-docs-sidebar))!important; max-width:none!important; padding:0!important;
+  }
+  .vd-docs-sidebar {display:block; position:fixed; inset:0 auto 0 0; width:var(--vd-docs-sidebar); height:100dvh; overflow:auto; z-index:100; scrollbar-width:thin;}
+  html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > :is(header.vd-global-header,header.sitebar,main,.article-footer,.site-footer,header.mk-local-header) {
+    width:100%!important; max-width:100%!important; box-sizing:border-box!important; margin-inline:0!important;
+  }
+  html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > :is(header.vd-global-header,header.sitebar) {
+    position:relative!important; inset:auto!important; background:#fff!important; border:0!important; border-bottom:1px solid var(--vd-docs-line)!important; box-shadow:none!important;
+    min-height:54px!important; padding:0!important; display:block!important;
+  }
+  html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > header.vd-global-header .vd-nav-wrap {
+    display:flex!important; align-items:center!important; justify-content:stretch!important; width:100%!important; max-width:none!important; padding:10px 36px!important; min-height:54px!important; margin:0!important; gap:0!important;
+  }
+  html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > header.vd-global-header :is(.brand,.vd-primary-nav,.vd-menu-toggle),
+  html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > header.sitebar > nav {
+    display:none!important;
+  }
+  html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > header :is(.site-search,.vd-search-form) {
+    display:flex!important; align-items:center!important; gap:8px!important; width:100%!important; max-width:none!important; margin:0!important; padding:0!important; flex:1 1 auto!important;
+  }
+  html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > header.sitebar > .site-search {padding:10px 36px!important; box-sizing:border-box!important;}
+  html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > header :is(.site-search,.vd-search-form) input {
+    flex:1!important; width:100%!important; max-width:none!important; border:0!important; box-shadow:none!important; background:#fff!important; font:400 14px/1.4 var(--vd-docs-ui)!important; padding:8px 0!important; color:var(--vd-docs-ink)!important;
+  }
+  html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > header :is(.site-search,.vd-search-form) button {
+    flex:0 0 auto!important; border:1px solid var(--vd-docs-line)!important; background:#fff!important; color:#505866!important; border-radius:3px!important; font:500 13px/1.3 var(--vd-docs-ui)!important; padding:6px 11px!important; box-shadow:none!important;
+  }
+  html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > header .vd-breadcrumb-row {
+    width:100%!important; max-width:100%!important; padding:8px 36px!important; border:0!important; background:#fff!important; box-sizing:border-box!important;
+  }
+  html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body).article-standard-page:not(.advaita-standard-reader):has(main#main-content > .reader-grid) main#main-content {
+    padding:28px 36px 64px!important; background:#fff!important;
+  }
+  html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body).article-standard-page:not(.advaita-standard-reader) main#main-content > :is(.article-head,.reader-grid) {
+    display:block!important; width:100%!important; max-width:100%!important; margin-inline:0!important; padding:0!important;
+  }
+  html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body).article-standard-page:not(.advaita-standard-reader) .reader-grid > .side-toc {
+    display:block!important; position:static!important; width:100%!important; max-width:100%!important; max-height:none!important; overflow:visible!important; padding:0 0 18px!important; margin:0 0 20px!important; border-bottom:1px solid var(--vd-docs-line)!important;
+  }
+  html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .side-toc .toc > ul {
+    max-width:100%!important; padding:0!important; margin:0!important;
+  }
+  html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .side-toc .toc .toc-index-nested {
+    padding-left:18px!important; margin-left:0!important; border:0!important;
+  }
+  html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body).article-standard-page:not(.advaita-standard-reader) .reader-grid > article.article {
+    width:100%!important; max-width:100%!important; padding:0!important; margin:0!important;
+  }
+  html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .reader-grid .mobile-toc {display:none!important;}
+}
+@media(max-width:1100px) {
+  html body[data-vd-docs="1"] {margin-inline:0!important; width:100%!important; max-width:100%!important;}
+}
+@media print {
+  .vd-docs-sidebar {display:none!important;}
+  html body[data-vd-docs="1"] {margin:0!important; width:100%!important;}
+}
+
+/* The home directory and collection links use the same quiet UI typography. */
+html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-home :is(.hp-link-list a,.hp-link-en) {
+  font-family:var(--vd-docs-ui)!important; font-size:16px!important; line-height:1.55!important;
+  color:#5143b7!important;
+}
+html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-home .hp-panel {
+  background:transparent!important; border:0!important; box-shadow:none!important; border-radius:0!important;
+}
+html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-home :is(.hp-section-title,.hp-section-en) {font-size:20px!important;}
+html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) :is(.sitebar,.vd-global-header,.mk-local-header) {
+  background:#fff!important; box-shadow:none!important; border-radius:0!important;
+}

@@ -133,6 +133,85 @@ def ensure_varna_theme(content: str, relative: str) -> str:
     return content
 
 
+
+DOCS_DESIGN_VERSION = "20261213-docs-shell-1"
+DOCS_GROUPS = (
+    ("Scriptures", (
+        ("Bhagavad Gītā", "pages/bhagavad-gita/"),
+        ("Purāṇa Library", "pages/purana-library/"),
+        ("Viṣṇu Purāṇa", "pages/vishnu-purana/"),
+        ("Śrīmad Bhāgavatam", "pages/bhagavatam-with-sridhara-bhasya/"),
+        ("Bhaviṣya Purāṇa", "pages/bhavishya-purana/"),
+    )),
+    ("Advaita Vedānta", (
+        ("Advaita texts", "books/adi-shankaracharya/"),
+        ("Stotrams and hymns", "books/adi-shankaracharya/stotrams/"),
+    )),
+    ("Documents", (
+        ("Inquiry into Varṇa", "articles/varna-vicara/"),
+        ("Sanskrit learning guide", "articles/practical-guide-to-learning-sanskrit/"),
+        ("A Defence of the Manusmṛti", "articles/a-defence-of-the-manusmriti/"),
+        ("A Śāstric Lens of Varṇa", "articles/a-shashtric-lens-of-varna-part-one/"),
+        ("Viṣṇu supremacy", "articles/a-vaishnava-lens-on-vishnu-as-the-supreme-deity/"),
+        ("Śiva supremacy", "articles/a-shaiva-lens-on-shiva-as-the-supreme-deity/"),
+        ("Meat-eating in Hinduism", "articles/meat-eating-in-hinduism-through-the-lens-of-shastra/"),
+        ("Validity of the Āgamas", "articles/a-case-for-the-scriptural-validity-of-the-agamas/"),
+        ("Hinduism on Women", "articles/hinduism-on-women/"),
+    )),
+    ("Eastern philosophy", (
+        ("Introduction", "pages/introduction-to-eastern-philosophy/"),
+        ("Mūlamadhyamakakārikā", "articles/mulamadhyamakakarika-with-chandrakirti/"),
+    )),
+    ("Indology", (
+        ("Indology index", "pages/indology/"),
+        ("Purāṇa attestation heatmap", "articles/purana-analysis/"),
+        ("Ancient Iranian ancestry", "articles/on-the-lack-of-steppe-ancestry-and-haplogroups-in-ancient-iranians/"),
+        ("Aryan migration research", "articles/compilation-of-peer-reviewed-citations-against-aryan-migration-theory/"),
+    )),
+)
+
+def ensure_docs_design(content: str, relative: str) -> str:
+    """Build a real accessible site directory without touching reader content."""
+    if not BODY_TAG.search(content) or not HEAD_CLOSE.search(content):
+        return content
+    if relative.startswith(("assets/", "articles/source")) or 'data-vd-docs="1"' in content:
+        return content
+    if re.search(r'<meta\b[^>]*http-equiv=["\x27]refresh', content, re.I):
+        return content
+    route = relative.removesuffix("index.html").removesuffix(".html").rstrip("/")
+    def selected(path):
+        return route == path.rstrip("/")
+    def anchor(label, path):
+        active = ' aria-current="page"' if selected(path) else ""
+        return f'<a href="/advaita/{escape(path, quote=True)}"{active}>{escape(label)}</a>'
+    groups = []
+    for name, links in DOCS_GROUPS:
+        is_current = any(selected(path) for _, path in links)
+        if name == "Scriptures" and re.search(r"purana|bhagavatam|bhagavad-gita", route, re.I):
+            is_current = True
+        if name == "Advaita Vedānta" and route.startswith("books/adi-shankaracharya"):
+            is_current = True
+        if name == "Eastern philosophy" and "mulamadhyamakakarika" in route:
+            is_current = True
+        expanded = " open" if is_current else ""
+        items = "".join(f"<li>{anchor(label, path)}</li>" for label, path in links)
+        groups.append(f'<details class="vd-docs-group"{expanded}><summary>{escape(name)}</summary><ul>{items}</ul></details>')
+    sidebar = (
+        '<aside class="vd-docs-sidebar" data-pagefind-ignore>'
+        '<a class="vd-docs-brand" href="/advaita/">Vivekadrishti</a>'
+        '<nav class="vd-docs-nav" aria-label="Library navigation">'
+        + anchor("Home", "") + "".join(groups) + anchor("Search", "search/") +
+        '</nav></aside>'
+    )
+    # The new skin is intentionally a single, removable late stylesheet.
+    content = HEAD_CLOSE.sub(
+        f'<link rel="stylesheet" href="/advaita/assets/css/docs-design.css?v={DOCS_DESIGN_VERSION}">\n</head>',
+        content, count=1)
+    body = BODY_TAG.search(content)
+    content = content[:body.end()-1] + ' data-vd-docs="1">' + sidebar + content[body.end():]
+    return content
+
+
 def prepare(site: Path) -> tuple[int, int]:
     html_files = sorted(site.rglob("*.html"))
     if not html_files:
@@ -203,6 +282,7 @@ def prepare(site: Path) -> tuple[int, int]:
         updated = ensure_varna_theme(updated, relative)
         if HEAD_CLOSE.search(updated) and BODY_TAG.search(updated) and 'reading-layout.css' not in updated:
             updated = HEAD_CLOSE.sub('<link rel="stylesheet" href="/advaita/assets/css/reading-layout.css?v=20261209-consistency-4">\\n</head>', updated, count=1)
+        updated = ensure_docs_design(updated, relative)
         if updated != content:
             page.write_text(updated, encoding="utf-8")
             changed_pages += 1
