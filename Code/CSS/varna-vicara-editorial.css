@@ -544,3 +544,28 @@ html body.article-standard-page.varna-vicara-page #source-content .acharya-table
 @media print {
   html body.article-standard-page.varna-vicara-page #source-content .table-scroll > table { min-width:0!important; }
 }
+
+/* Compact document outline: one level, no clutter, identical on every document. */
+html body.article-standard-page.varna-vicara-page :is(.side-toc,.mobile-toc) .toc-index-list {
+  list-style:none!important; padding:0!important; margin:0!important;
+}
+html body.article-standard-page.varna-vicara-page :is(.side-toc,.mobile-toc) .toc-index-entry {
+  list-style:none!important; padding:0!important; margin:0 0 3px!important;
+}
+html body.article-standard-page.varna-vicara-page :is(.side-toc,.mobile-toc) .toc-index-link {
+  display:block!important; font-weight:400!important; font-size:13px!important;
+  line-height:1.45!important; padding:5px 8px!important;
+  border-radius:0!important; box-shadow:none!important;
+  text-align:left!important; white-space:normal!important; overflow-wrap:normal!important;
+}
+html body.article-standard-page.varna-vicara-page .side-toc-title {
+  font-size:16px!important; font-weight:500!important; margin:0 0 8px!important;
+  padding-bottom:8px!important; border-bottom:1px solid #d5d5d5!important;
+}
+html body.article-standard-page.varna-vicara-page .mobile-toc {
+  background:transparent!important; border:0!important; border-bottom:1px solid #d5d5d5!important;
+  border-radius:0!important; padding:0 0 12px!important; box-shadow:none!important;
+}
+html body.article-standard-page.varna-vicara-page .mobile-toc > summary {
+  cursor:pointer; padding:4px 0; font-size:16px!important; font-weight:500!important;
+}

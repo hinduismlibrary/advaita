@@ -252,19 +252,14 @@ def run() -> None:
                     "source locator not supplied in the paper",
                 ):
                     assert note not in article_text, note
-                cover = page.locator('.article-cover img[src$="om-emblem.webp"]')
-                assert cover.count() == 1
-                page.wait_for_function("""() => {
-                    const image = document.querySelector('.article-cover img[src$="om-emblem.webp"]');
-                    return Boolean(image && image.complete && image.naturalWidth > 0);
-                }""")
+                assert page.locator('#source-content .article-cover, #source-content img[src$="om-emblem.webp"]').count() == 0
                 page.screenshot(path=str(OUT / "manusmriti.png"))
                 contents = page.locator('#desktop-toc a[href="#women"]')
                 contents.click()
                 assert page.locator("#source-content #women").is_visible()
                 quote_style = page.locator("#source-content .scripture-quote-pair > p.translation").first.evaluate("el => ({size:getComputedStyle(el).fontSize, weight:getComputedStyle(el).fontWeight, rail:getComputedStyle(el).borderLeftWidth, family:getComputedStyle(el).fontFamily})")
                 assert quote_style["size"] == "16px" and quote_style["weight"] == "700" and quote_style["rail"] == "3px" and "Merriweather" in quote_style["family"], quote_style
-                report["manusmriti"] = {"contents": "working", "sanskrit_blocks": len(sanskrit_metrics), "cover": "rendered"}
+                report["manusmriti"] = {"contents": "working", "sanskrit_blocks": len(sanskrit_metrics), "cover": "removed"}
                 page.goto(base + "books/adi-shankaracharya/", wait_until="domcontentloaded")
                 directory_dev = page.locator(".ad-entry-original-dev")
                 assert directory_dev.count() > 0 and not directory_dev.first.is_visible(), "Directory Devanagari labels should be hidden"
@@ -601,6 +596,14 @@ def run() -> None:
                     page.set_viewport_size({"width": 1366, "height": 900})
                     page.goto(base + "articles/" + slug + "/", wait_until="domcontentloaded")
                     page.evaluate("() => document.fonts.ready")
+                    # Short flat contents menus; preserve substantive source figures.
+                    links = page.locator("#desktop-toc a").evaluate_all("nodes => nodes.map(n => n.getAttribute('href'))")
+                    mobile_links = page.locator("#mobile-toc a").evaluate_all("nodes => nodes.map(n => n.getAttribute('href'))")
+                    assert 5 <= len(links) <= 9 and links == mobile_links, (slug, links)
+                    assert page.locator("#desktop-toc li ul, #desktop-toc li ol, #mobile-toc li ul, #mobile-toc li ol").count() == 0, slug
+                    assert page.locator("#source-content .article-cover, #source-content .vishnu-cover-art").count() == 0, slug
+                    expected_images = {"a-vaishnava-lens-on-vishnu-as-the-supreme-deity": 2, "hinduism-on-women": 3}
+                    assert page.locator("#source-content img").count() == expected_images.get(slug, 0), slug
                     metrics = page.evaluate("""() => {
                         const style = el => getComputedStyle(el);
                         const root = document.querySelector('#source-content');
