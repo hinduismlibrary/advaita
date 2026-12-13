@@ -125,3 +125,18 @@ html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body
 html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) :is(.sitebar,.vd-global-header,.mk-local-header) {
   background:#fff!important; box-shadow:none!important; border-radius:0!important;
 }
+
+/* The legacy home palette is injected after the static styles; explicitly
+   override its bilingual link rule without affecting the hidden Sanskrit labels. */
+html body#home-directory[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body) .hp-directory .hp-link-list > li > a,
+html body#home-directory[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body) .hp-directory .hp-link-list > li > a :is(.hp-link-en,.vd-label-en,.vd-label-iast,[lang^="sa-Latn"]) {
+  color:#5143b7!important; -webkit-text-fill-color:#5143b7!important;
+}
+/* Keep verse numbers and verse-reader controls legible. The reader itself
+   remains independent of the outer site navigation. */
+html body[data-vd-docs="1"].advaita-standard-reader:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) #chapter-reader #work-title {
+  text-align:left!important; font-family:var(--vd-docs-ui)!important; color:#252934!important;
+}
+html body[data-vd-docs="1"].advaita-standard-reader:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) #chapter-reader #chapter-content > .shankara-verse > h2.reader-reference {
+  color:#326466!important;
+}

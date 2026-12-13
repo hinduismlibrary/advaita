@@ -134,7 +134,7 @@ def ensure_varna_theme(content: str, relative: str) -> str:
 
 
 
-DOCS_DESIGN_VERSION = "20261213-docs-shell-1"
+DOCS_DESIGN_VERSION = "20261213-docs-shell-2"
 DOCS_GROUPS = (
     ("Scriptures", (
         ("Bhagavad Gītā", "pages/bhagavad-gita/"),
