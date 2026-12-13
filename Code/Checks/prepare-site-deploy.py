@@ -10,7 +10,7 @@ from pathlib import Path
 from site_seo import base_url_for, prepare_site_seo, url_for_page
 import json
 
-CACHE_VERSION = "20261213-docs-publish-3"
+CACHE_VERSION = "20261213-subject-library-4"
 ARTICLE_STANDARD_ASSET_VERSION = "20261121-joined-quote-rail-1"
 DEFAULT_REPOSITORY = "hinduismlibrary/advaita"
 TEXT_SUFFIXES = frozenset({".html", ".css", ".js", ".mjs", ".json", ".xml", ".svg", ".txt", ".md", ".csv", ".webmanifest", ".map"})
@@ -134,39 +134,45 @@ def ensure_varna_theme(content: str, relative: str) -> str:
 
 
 
-DOCS_DESIGN_VERSION = "20261213-docs-shell-3"
+DOCS_DESIGN_VERSION = "20261213-subject-library-4"
 DOCS_GROUPS = (
-    ("Scriptures", (
+    ("Scriptures & Commentaries", (
+        ("Index of Hindu Scripture", "articles/scripture/"),
         ("Bhagavad Gītā", "pages/bhagavad-gita/"),
         ("Purāṇa Library", "pages/purana-library/"),
         ("Viṣṇu Purāṇa", "pages/vishnu-purana/"),
-        ("Śrīmad Bhāgavatam", "pages/bhagavatam-with-sridhara-bhasya/"),
+        ("Śrīmad Bhāgavatam with Śrīdhara Bhāṣya", "pages/bhagavatam-with-sridhara-bhasya/"),
         ("Bhaviṣya Purāṇa", "pages/bhavishya-purana/"),
     )),
     ("Advaita Vedānta", (
-        ("Advaita texts", "books/adi-shankaracharya/"),
-        ("Stotrams and hymns", "books/adi-shankaracharya/stotrams/"),
+        ("Texts and Commentaries", "books/adi-shankaracharya/"),
+        ("Stotras and Hymns", "books/adi-shankaracharya/stotrams/"),
     )),
-    ("Documents", (
+    ("Dharma & Society", (
+        ("Women's Dharma", "articles/hinduism-on-women/"),
         ("Inquiry into Varṇa", "articles/varna-vicara/"),
-        ("Sanskrit learning guide", "articles/practical-guide-to-learning-sanskrit/"),
+        ("A Śāstric Lens of Varṇa — Part One", "articles/a-shashtric-lens-of-varna-part-one/"),
         ("A Defence of the Manusmṛti", "articles/a-defence-of-the-manusmriti/"),
-        ("A Śāstric Lens of Varṇa", "articles/a-shashtric-lens-of-varna-part-one/"),
-        ("Viṣṇu supremacy", "articles/a-vaishnava-lens-on-vishnu-as-the-supreme-deity/"),
-        ("Śiva supremacy", "articles/a-shaiva-lens-on-shiva-as-the-supreme-deity/"),
-        ("Meat-eating in Hinduism", "articles/meat-eating-in-hinduism-through-the-lens-of-shastra/"),
-        ("Validity of the Āgamas", "articles/a-case-for-the-scriptural-validity-of-the-agamas/"),
-        ("Hinduism on Women", "articles/hinduism-on-women/"),
+        ("Meat-Eating in Hinduism", "articles/meat-eating-in-hinduism-through-the-lens-of-shastra/"),
     )),
-    ("Eastern philosophy", (
-        ("Introduction", "pages/introduction-to-eastern-philosophy/"),
-        ("Mūlamadhyamakakārikā", "articles/mulamadhyamakakarika-with-chandrakirti/"),
+    ("Theology & Scriptural Authority", (
+        ("Viṣṇu Supremacy: A Vaiṣṇava Perspective", "articles/a-vaishnava-lens-on-vishnu-as-the-supreme-deity/"),
+        ("Śiva Supremacy: A Śaiva Perspective", "articles/a-shaiva-lens-on-shiva-as-the-supreme-deity/"),
+        ("The Scriptural Validity of the Āgamas", "articles/a-case-for-the-scriptural-validity-of-the-agamas/"),
     )),
-    ("Indology", (
-        ("Indology index", "pages/indology/"),
-        ("Purāṇa attestation heatmap", "articles/purana-analysis/"),
-        ("Ancient Iranian ancestry", "articles/on-the-lack-of-steppe-ancestry-and-haplogroups-in-ancient-iranians/"),
-        ("Aryan migration research", "articles/compilation-of-peer-reviewed-citations-against-aryan-migration-theory/"),
+    ("Study Resources", (
+        ("Introduction to Hinduism", "pages/introduction-to-hinduism/"),
+        ("A Practical Guide to Learning Sanskrit", "articles/practical-guide-to-learning-sanskrit/"),
+    )),
+    ("Eastern Philosophy", (
+        ("Introduction to Eastern Philosophy", "pages/introduction-to-eastern-philosophy/"),
+        ("Mūlamadhyamakakārikā with Candrakīrti", "articles/mulamadhyamakakarika-with-chandrakirti/"),
+    )),
+    ("History & Indology", (
+        ("Indology Research Index", "pages/indology/"),
+        ("Purāṇa Attestation Heatmap", "articles/purana-analysis/"),
+        ("Ancient Iranian Ancestry and Haplogroups", "articles/on-the-lack-of-steppe-ancestry-and-haplogroups-in-ancient-iranians/"),
+        ("Research on Aryan Migration Theory", "articles/compilation-of-peer-reviewed-citations-against-aryan-migration-theory/"),
     )),
 )
 
@@ -187,11 +193,11 @@ def ensure_docs_design(content: str, relative: str) -> str:
     groups = []
     for name, links in DOCS_GROUPS:
         is_current = any(selected(path) for _, path in links)
-        if name == "Scriptures" and re.search(r"purana|bhagavatam|bhagavad-gita", route, re.I):
+        if name == "Scriptures & Commentaries" and re.search(r"^(?:pages/|articles/|books/puranas/)(?:purana|vishnu-purana|bhavishya-purana|bhagavatam|srimad-bhagavatam|bhagavad-gita)", route, re.I):
             is_current = True
         if name == "Advaita Vedānta" and route.startswith("books/adi-shankaracharya"):
             is_current = True
-        if name == "Eastern philosophy" and "mulamadhyamakakarika" in route:
+        if name == "Eastern Philosophy" and "mulamadhyamakakarika" in route:
             is_current = True
         expanded = " open" if is_current else ""
         items = "".join(f"<li>{anchor(label, path)}</li>" for label, path in links)
@@ -282,6 +288,9 @@ def prepare(site: Path) -> tuple[int, int]:
         updated = ensure_varna_theme(updated, relative)
         if HEAD_CLOSE.search(updated) and BODY_TAG.search(updated) and 'reading-layout.css' not in updated:
             updated = HEAD_CLOSE.sub('<link rel="stylesheet" href="/advaita/assets/css/reading-layout.css?v=20261209-consistency-4">\\n</head>', updated, count=1)
+        # Retain the historical #documents URL, but give legacy mobile headers
+        # the same subject-based terminology as the new library.
+        updated = re.sub(r'(<a\b[^>]*href="/advaita/#documents"[^>]*>)Documents(</a>)', r'\1Hindu studies\2', updated)
         updated = ensure_docs_design(updated, relative)
         if updated != content:
             page.write_text(updated, encoding="utf-8")

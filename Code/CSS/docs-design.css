@@ -140,3 +140,28 @@ html body[data-vd-docs="1"].advaita-standard-reader:is(#vd-docs,body):is(#vd-doc
 html body[data-vd-docs="1"].advaita-standard-reader:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) #chapter-reader #chapter-content > .shankara-verse > h2.reader-reference {
   color:#326466!important;
 }
+
+/* Subject directory: concise, continuous lists, not cards. */
+html body#home-directory[data-vd-docs="1"] .vd-topic-directory .hp-column {
+  display:flex!important; flex-direction:column!important; gap:24px!important; min-width:0!important;
+}
+html body#home-directory[data-vd-docs="1"] .vd-topic-directory .hp-panel {
+  margin:0!important; padding:0!important; background:transparent!important; border:0!important;
+}
+html body#home-directory[data-vd-docs="1"] .vd-topic-directory .hp-section-title {
+  margin:0 0 9px!important; padding:0!important; font-size:19px!important;
+}
+html body#home-directory[data-vd-docs="1"] .vd-topic-directory .hp-link-list {
+  margin:0!important; padding:0!important; list-style:none!important;
+}
+html body#home-directory[data-vd-docs="1"] .vd-topic-directory .hp-link-list > li {
+  margin:0 0 5px!important; padding:0!important; list-style:none!important;
+}
+html body#home-directory[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body) .vd-topic-directory .hp-link-list > li > a {
+  font:400 15px/1.55 var(--vd-docs-ui)!important; color:#5143b7!important;
+  display:block!important; text-decoration:none!important; padding:2px 0!important;
+}
+html body#home-directory[data-vd-docs="1"] .vd-topic-directory .hp-link-list > li > a:hover {text-decoration:underline!important;}
+@media(max-width:760px) {
+  html body#home-directory[data-vd-docs="1"] .vd-topic-directory .hp-column {gap:20px!important;}
+}

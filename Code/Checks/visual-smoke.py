@@ -106,113 +106,18 @@ def run() -> None:
                 assert header.count() == 1 and header.is_visible(), "Homepage header is missing"
                 assert page.locator(".vd-docs-sidebar .vd-docs-nav:visible").count() == 1, "Library navigation is missing"
                 assert header.locator(".vd-search-form:visible").count() == 1, "Homepage search is missing"
-                panels = page.locator(".hp-directory .hp-column > .hp-panel")
-                columns = page.locator(".hp-directory > .hp-column")
-                assert columns.count() == 2, f"Homepage has {columns.count()} columns"
-                assert panels.count() == 5, f"Homepage has {panels.count()} subject groups"
-                heading_metrics = panels.first.locator(".hp-section-title").evaluate("""el => {
-                    const english = el.querySelector(".hp-section-en");
-                    const devanagari = el.querySelector(".hp-section-dev");
-                    return {
-                        headingColor: getComputedStyle(english).color,
-                        headingFill: getComputedStyle(english).webkitTextFillColor,
-                        headingText: english.innerText.trim(),
-                        devanagariDisplay: getComputedStyle(devanagari).display
-                    };
-                }""")
-                assert heading_metrics["headingColor"] in ("rgb(32, 33, 34)", "rgb(37, 41, 52)"), heading_metrics
-                assert heading_metrics["headingFill"] == "rgb(32, 33, 34)", heading_metrics
-                assert heading_metrics["headingText"] == "Advaita Vedānta", heading_metrics
-                assert heading_metrics["devanagariDisplay"] == "none", heading_metrics
-                home_width = page.locator(".hp-home").evaluate("el => el.getBoundingClientRect().width")
-                assert 650 <= home_width <= 1130, f"Homepage content width is {home_width}px"
-                panel_titles = [panels.nth(i).locator(".hp-section-en").inner_text() for i in range(5)]
-                assert panel_titles == ["Advaita Vedānta", "Documents", "Śāstras", "Introduction to Eastern Philosophy", "Indology"], panel_titles
-                left_box, right_box = [columns.nth(i).bounding_box() for i in range(2)]
-                assert right_box["x"] > left_box["x"] and abs(left_box["width"] - right_box["width"]) <= 2, (left_box, right_box)
-                left_panels = columns.nth(0).locator(":scope > .hp-panel")
-                right_panels = columns.nth(1).locator(":scope > .hp-panel")
-                left_y = [left_panels.nth(i).bounding_box()["y"] for i in range(left_panels.count())]
-                right_y = [right_panels.nth(i).bounding_box()["y"] for i in range(right_panels.count())]
-                assert left_y == sorted(left_y) and right_y == sorted(right_y), (left_y, right_y)
-                documents = page.locator(".home-documents-list")
-                shastras = page.locator(".home-shastra-list")
-                assert documents.locator("li").count() == 9
-                assert documents.locator('a[href="/advaita/articles/a-defence-of-the-manusmriti/"]').count() == 1
-                document_titles = documents.locator("li > a").evaluate_all("""
-                    links => links.map(link => (link.querySelector(".hp-link-en") || link).innerText.trim().split(/\\r?\\n/)[0].trim())
-                """)
-                assert document_titles == sorted(document_titles, key=len), document_titles
-                assert documents.locator('a[href="/advaita/articles/purana-analysis/"]').count() == 0
-                assert page.locator('#indology a[href="/advaita/articles/purana-analysis/"]').count() == 1
-                assert shastras.locator("li").count() == 4
-                list_metrics = page.locator(".hp-link-list").evaluate_all("""
-                    lists => lists.map(list => {
-                        const item = list.querySelector("li");
-                        const link = list.querySelector("a");
-                        const ls = getComputedStyle(list), is = getComputedStyle(item), as = getComputedStyle(link);
-                        return {
-                            display: ls.display, type: ls.listStyleType, paddingLeft: ls.paddingLeft,
-                            itemMargin: is.margin, itemPadding: is.padding, itemBorder: is.borderWidth,
-                            linkSize: as.fontSize, linkLineHeight: as.lineHeight, linkFamily: as.fontFamily
-                        };
-                    })
-                """)
-                assert len(list_metrics) == 5 and all(row == list_metrics[0] for row in list_metrics), list_metrics
-                assert list_metrics[0]["display"] == "block" and list_metrics[0]["type"] == "disc", list_metrics
-                assert list_metrics[0]["linkSize"] == "16px" and "system-ui" in list_metrics[0]["linkFamily"], list_metrics
-                assert all(row["itemBorder"] == "0px" for row in list_metrics), list_metrics
-                section_style = panels.nth(1).evaluate("""el => {
-                    const s = getComputedStyle(el);
-                    return {radius:s.borderRadius, shadow:s.boxShadow, background:s.backgroundColor, topBorder:s.borderTopWidth, sideBorder:s.borderLeftWidth};
-                }""")
-                assert section_style["radius"] == "0px" and section_style["shadow"] == "none"
-                assert section_style["background"] in ("rgba(0, 0, 0, 0)", "rgb(255, 255, 255)"), section_style
-                assert section_style["topBorder"] in ("0px", "1px") and section_style["sideBorder"] == "0px", section_style
-                assert page.locator("#gita").count() == 0
-                colors = page.locator(".hp-link-list a .hp-link-en").first.evaluate(
-                    "(el) => ({english:getComputedStyle(el).color, dev:getComputedStyle(el.nextElementSibling).color, englishSize:getComputedStyle(el).fontSize, devSize:getComputedStyle(el.nextElementSibling).fontSize})"
-                )
-                assert colors["english"] == "rgb(81, 67, 183)", colors
-                assert colors["dev"] == "rgb(32, 33, 34)", colors
-                assert colors["englishSize"] == "16px" and colors["devSize"] == "16px", colors
-                link_formats = page.locator(".hp-link-list a").evaluate_all("""
-                    links => links.filter(link => link.querySelector('.hp-link-dev')).map(link => {
-                        const [first, second] = Array.from(link.children);
-                        return {
-                            count: link.children.length,
-                            firstLang: first?.lang,
-                            secondLang: second?.lang,
-                            firstColor: first ? getComputedStyle(first).color : null,
-                            secondColor: second ? getComputedStyle(second).color : null,
-                            secondFill: second ? getComputedStyle(second).webkitTextFillColor : null,
-                            secondText: second ? second.textContent.trim() : null,
-                            firstDisplay: first ? getComputedStyle(first).display : null,
-                            secondDisplay: second ? getComputedStyle(second).display : null,
-                            firstHeight: first ? first.getBoundingClientRect().height : 0,
-                            secondHeight: second ? second.getBoundingClientRect().height : 0,
-                            firstTop: first ? first.getBoundingClientRect().top : 0,
-                            secondTop: second ? second.getBoundingClientRect().top : 0,
-                            firstFontSize: first ? getComputedStyle(first).fontSize : null,
-                            secondFontSize: second ? getComputedStyle(second).fontSize : null
-                        };
-                    })
-                """)
-                assert link_formats and all(
-                    row["count"] == 2
-                    and row["firstLang"] != "sa-Deva"
-                    and row["secondLang"] == "sa-Deva"
-                    and row["firstColor"] == "rgb(81, 67, 183)"
-                    and row["secondColor"] == "rgb(32, 33, 34)"
-                    and row["secondFill"] == "rgb(32, 33, 34)"
-                    and row["secondText"]
-                    and row["firstDisplay"] == "block"
-                    and row["secondDisplay"] == "none"
-                    and row["firstHeight"] > 0 and row["secondHeight"] == 0
-                    and row["firstFontSize"] == "16px" and row["secondFontSize"] == "16px"
-                    for row in link_formats
-                ), link_formats
-                report["home"] = {"columns": 2, "style": "two-column wiki-style lists", "labels": "English only; Devanagari hidden", "links_checked": len(link_formats), "navigation_visible": True, "search_visible": True, **colors}
+                # Subject-led homepage replaces the old Documents list.
+                panels = page.locator(".vd-topic-directory .hp-column > .hp-panel")
+                assert panels.count() == 7
+                expected_subjects = {"Scriptures & Commentaries", "Advaita Vedānta", "Dharma & Society", "Theology & Scriptural Authority", "Study Resources", "Eastern Philosophy", "History & Indology"}
+                assert set(panels.locator(".hp-section-en").all_text_contents()) == expected_subjects
+                home_links = panels.locator(".hp-link-list a").evaluate_all("nodes => nodes.map(a=>a.getAttribute('href'))")
+                sidebar_links = page.locator(".vd-docs-sidebar .vd-docs-group a").evaluate_all("nodes => nodes.map(a=>a.getAttribute('href'))")
+                assert len(home_links) == len(set(home_links)) == 24 and set(home_links) == set(sidebar_links)
+                assert page.locator("#dharma a[href='/advaita/articles/hinduism-on-women/']").count() == 1
+                assert page.locator("#dharma a[href='/advaita/articles/varna-vicara/']").count() == 1
+                assert page.locator("#theology a[href='/advaita/articles/a-case-for-the-scriptural-validity-of-the-agamas/']").count() == 1
+                report["home"] = {"categories": 7, "links": 24, "navigation_visible": True, "search_visible": True}
                 page.screenshot(path=str(OUT / "home.png"))
                 page.set_viewport_size({"width": 390, "height": 844})
                 page.reload(wait_until="domcontentloaded")
