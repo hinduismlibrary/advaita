@@ -491,9 +491,12 @@ html body.scripture-index-page.primary-shastra-index-page .chapter-list a{
   text-decoration:none!important;
   overflow-wrap:anywhere!important;
 }
-html body.scripture-index-page.primary-shastra-index-page .chapter-number,
-html body.scripture-index-page.primary-shastra-index-page .purana-chapter-reference{
+html body.scripture-index-page.primary-shastra-index-page .chapter-number{
   color:#0645ad!important;
+  font:inherit!important;
+}
+html body.scripture-index-page.primary-shastra-index-page .purana-chapter-reference{
+  color:#4e4b47!important;
   font:inherit!important;
 }
 html body.scripture-index-page.primary-shastra-index-page .purana-chapter-name{
