@@ -572,11 +572,14 @@ html body.scripture-index-page.primary-shastra-index-page .purana-chapter-refere
   color:#4e4b47!important;
   font:inherit!important;
 }
-html body.scripture-index-page.primary-shastra-index-page .purana-chapter-name{
+html body.scripture-index-page.primary-shastra-index-page .purana-chapter-name:not([hidden]){
   display:block!important;
   margin:.1em 0 0 3.4em!important;
   color:#54595d!important;
   font:13px/1.5 Arial,Helvetica,sans-serif!important;
+}
+html body.scripture-index-page.primary-shastra-index-page .purana-chapter-name[hidden]{
+  display:none!important;
 }
 html body.scripture-index-page.primary-shastra-index-page.gita-contents-page .chapter-gloss{
   display:inline!important;
