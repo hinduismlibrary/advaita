@@ -353,8 +353,10 @@ html body.scripture-index-page.primary-shastra-index-page{
   color:#202122!important;
   font:17px/1.65 Georgia,"Times New Roman",serif!important;
 }
-html body.scripture-index-page.primary-shastra-index-page .page,
-html body.scripture-index-page.primary-shastra-index-page .main{
+html body.scripture-index-page.primary-shastra-index-page .page{
+  width:min(900px,100%)!important;
+  max-width:900px!important;
+  margin:0 auto!important;
   background:#fff!important;
   color:#202122!important;
   font:17px/1.65 Georgia,"Times New Roman",serif!important;
@@ -394,7 +396,17 @@ html body.scripture-index-page.primary-shastra-index-page .side h2{
   padding:0!important;
 }
 html body.scripture-index-page.primary-shastra-index-page .reader{
-  align-items:start;
+  display:block!important;
+  width:min(780px,100%)!important;
+  margin:0 auto!important;
+}
+html body.scripture-index-page.primary-shastra-index-page .side{
+  display:none!important;
+}
+html body.scripture-index-page.primary-shastra-index-page .main{
+  min-width:0!important;
+  width:100%!important;
+  background:transparent!important;
 }
 html body.scripture-index-page.primary-shastra-index-page .side{
   border:0!important;
@@ -427,8 +439,8 @@ html body.scripture-index-page.primary-shastra-index-page details.book{
 }
 html body.scripture-index-page.primary-shastra-index-page .chapter-grid{
   display:block!important;
-  columns:2;
-  column-gap:1.8em;
+  columns:1!important;
+  column-gap:0!important;
   margin:0!important;
   padding:0!important;
   border:0!important;
@@ -457,8 +469,8 @@ html body.scripture-index-page.primary-shastra-index-page .chapter-grid>a::befor
   color:#666;
 }
 html body.scripture-index-page.primary-shastra-index-page .chapter-list{
-  columns:2!important;
-  column-gap:1.8em!important;
+  columns:1!important;
+  column-gap:0!important;
   margin:0!important;
   padding:0 0 0 1.2em!important;
   list-style:disc!important;
