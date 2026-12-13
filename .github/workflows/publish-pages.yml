@@ -126,6 +126,7 @@ jobs:
               && varna=$(curl --fail --silent --show-error --location --max-time 20 "$varna_url") \
               && grep -Fq 'A Defence of the Manusmṛti' <<< "$manuscript" \
               && grep -Fq 'article-standard.css?v=' <<< "$manuscript" \
+              && grep -Fq 'varna-vicara-editorial.css?v=20261213-document-parity-1' <<< "$manuscript" \
               && grep -Fq 'class="manu-reference-audit-list"' <<< "$manuscript" \
               && ! grep -Fq 'class="reference-table"' <<< "$manuscript" \
               && grep -Fq 'women-reader-page' <<< "$women" \
@@ -133,7 +134,7 @@ jobs:
               && grep -Fq 'hinduism-on-women' <<< "$women" \
               && grep -Fq 'varna-vicara-page' <<< "$varna" \
               && grep -Fq 'article-standard.css?v=' <<< "$varna" \
-              && grep -Fq 'varna-vicara-editorial.css?v=20261201-merriweather-balanced-text-1' <<< "$varna" \
+              && grep -Fq 'varna-vicara-editorial.css?v=20261213-document-parity-1' <<< "$varna" \
               && grep -Fq 'family=Merriweather' <<< "$varna" \
               && ! grep -Fq '@fontsource/merriweather' <<< "$varna"; then
               css_path=$(grep -oE 'href="[^"]*article-standard\.css[^"]*"' <<< "$varna" | head -n 1 | cut -d '"' -f 2)

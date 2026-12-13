@@ -585,6 +585,57 @@ def run() -> None:
                     "viewport_checks": [1366, 390],
                 }
 
+                # Regression: compare each document against the actual reference cascade,
+                # not just the presence of a stylesheet link.
+                documents = [
+                    "varna-vicara", "practical-guide-to-learning-sanskrit",
+                    "a-defence-of-the-manusmriti", "a-shashtric-lens-of-varna-part-one",
+                    "a-vaishnava-lens-on-vishnu-as-the-supreme-deity",
+                    "a-shaiva-lens-on-shiva-as-the-supreme-deity",
+                    "meat-eating-in-hinduism-through-the-lens-of-shastra",
+                    "a-case-for-the-scriptural-validity-of-the-agamas", "hinduism-on-women",
+                ]
+                parity = []
+                reference = None
+                for slug in documents:
+                    page.set_viewport_size({"width": 1366, "height": 900})
+                    page.goto(base + "articles/" + slug + "/", wait_until="domcontentloaded")
+                    page.evaluate("() => document.fonts.ready")
+                    metrics = page.evaluate("""() => {
+                        const style = el => getComputedStyle(el);
+                        const root = document.querySelector('#source-content');
+                        const main = document.querySelector('main#main-content');
+                        const toc = document.querySelector('.side-toc .toc a');
+                        const title = document.querySelector('.article-head h1');
+                        const box = el => Math.round(el.getBoundingClientRect().width);
+                        const q = root.querySelector('.scripture-quote-pair > p.translation');
+                        const sources = [...root.querySelectorAll('.scripture-quote-pair .revealed-sanskrit p[lang="sa-Deva"], .scripture-quote-pair .revealed-sanskrit div[lang="sa-Deva"], .scripture-quote-pair > p[lang="sa-Deva"]')];
+                        const tables = [...root.querySelectorAll('table')];
+                        return {
+                            layout: [box(main), box(root), style(root).fontFamily, style(root).fontSize,
+                                style(root).lineHeight, style(title).fontSize, style(toc).fontSize],
+                            quote: q ? [style(q).fontSize, style(q).fontWeight, style(q).borderLeftWidth, style(q).borderLeftColor] : null,
+                            sourceCount: sources.length,
+                            visibleSources: sources.filter(s => style(s).display !== 'none').length,
+                            tables: tables.map(t => ({collapse: style(t).borderCollapse, size: style(t).fontSize,
+                                header: style(t.querySelector('th') || t).backgroundColor}))
+                        };
+                    }""")
+                    if reference is None:
+                        reference = metrics["layout"]
+                    assert metrics["layout"] == reference, (slug, metrics["layout"], reference)
+                    if metrics["quote"]:
+                        assert metrics["quote"] == ["16px", "700", "3px", "rgb(165, 169, 170)"], (slug, metrics)
+                    assert metrics["sourceCount"] == metrics["visibleSources"], (slug, metrics)
+                    assert all(t["collapse"] == "collapse" and t["size"] == "16px" for t in metrics["tables"]), (slug, metrics)
+                    page.screenshot(path=str(OUT / ("document-" + slug + "-desktop.png")))
+                    page.set_viewport_size({"width": 390, "height": 844})
+                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), (slug, "mobile overflow")
+                    assert page.locator(".mobile-toc").is_visible(), slug
+                    page.screenshot(path=str(OUT / ("document-" + slug + "-mobile.png")))
+                    parity.append({"slug": slug, **metrics})
+                report["document_style_parity"] = parity
+
                 page.goto(base + "articles/bhavishya-purana-brahmaparvan-chapter-1/", wait_until="domcontentloaded")
                 verse = page.locator(".bp-verse").filter(
                     has=page.locator('.bp-reader-toggle[data-bp-view="word-for-word"]')

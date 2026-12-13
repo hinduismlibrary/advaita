@@ -434,3 +434,113 @@ html body.article-standard-page.varna-vicara-page #source-content .scripture-quo
   font-size: 18px;
   line-height: 1.6;
 }
+
+/* Shared document presentation: source text is not an interface label.
+   The sitewide Devanagari-label hiding rule must never hide quoted scripture. */
+html body.article-standard-page.varna-vicara-page #source-content :is(.scripture-quote-pair,.revealed-sanskrit) :is(p,div)[lang^="sa-Deva"]:not([hidden]),
+html body.article-standard-page.varna-vicara-page #source-content .scripture-quote-pair > p.manu-original-sanskrit:not([hidden]) {
+  display:block!important;
+  font-family:"Noto Serif Devanagari",serif!important;
+  font-size:18px!important;
+  line-height:1.6!important;
+  font-weight:700!important;
+  color:#7f432f!important;
+  text-align:left!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+html body.article-standard-page.varna-vicara-page #source-content .scripture-quote-pair > :is(.revealed-sanskrit,p.manu-original-sanskrit,p[lang^="sa-Deva"]) {
+  box-sizing:border-box!important; width:100%!important; max-width:none!important;
+  border:0!important; border-left:3px solid #a5a9aa!important;
+  border-radius:0!important; padding:0 0 .2em 14px!important; margin:0!important;
+  background:transparent!important; box-shadow:none!important;
+}
+html body.article-standard-page.varna-vicara-page #source-content .scripture-quote-pair .revealed-sanskrit :is(p,div)[lang^="sa-Deva"] {
+  border:0!important; padding:0!important; margin:0!important;
+}
+html body.article-standard-page.varna-vicara-page #source-content .scripture-quote-pair {
+  border:0!important; border-radius:0!important; background:transparent!important;
+  box-shadow:none!important; padding:0!important;
+}
+html body.article-standard-page.varna-vicara-page #source-content .scripture-quote-pair > :is(.translation,blockquote) {
+  box-sizing:border-box!important; width:100%!important; max-width:none!important;
+  border:0!important; border-left:3px solid #a5a9aa!important;
+  border-radius:0!important; padding:0 0 0 14px!important; margin:0!important;
+  background:transparent!important; box-shadow:none!important;
+  color:#000!important; font:700 16px/1.5 "Merriweather",Georgia,"Times New Roman",serif!important;
+}
+html body.article-standard-page.varna-vicara-page #source-content .manu-cross-reference-list,
+html body.article-standard-page.varna-vicara-page #source-content .manu-reference-audit-list {
+  display:block!important; margin:1.1em 0 1.4em!important; padding-inline-start:1.4em!important;
+  list-style:decimal!important;
+}
+html body.article-standard-page.varna-vicara-page #source-content :is(.manu-cross-reference-list,.manu-reference-audit-list) > li {
+  display:list-item!important; padding:0!important; margin:0 0 1.4em!important;
+  border:0!important; border-radius:0!important; background:transparent!important; box-shadow:none!important;
+}
+html body.article-standard-page.varna-vicara-page #source-content :is(.manu-reference-note,.manu-reference-group-title) {
+  background:transparent!important; border:0!important; padding:0!important;
+  color:#242424!important; font-size:18px!important; line-height:1.55!important;
+}
+html body.article-standard-page.varna-vicara-page #source-content .manu-cross-reference-list > li > h4 {
+  font-size:18px!important; font-weight:500!important; color:#496b6c!important;
+  margin:1.1em 0 .5em!important;
+}
+html body.article-standard-page.varna-vicara-page #source-content :is(.translation-comparison,.translation-option) {
+  display:block!important; padding:0!important; background:transparent!important;
+  border:0!important; box-shadow:none!important; max-width:100%!important;
+}
+html body.article-standard-page.varna-vicara-page #source-content .translation-option { margin:1.2em 0!important; }
+html body.article-standard-page.varna-vicara-page #source-content :is(figure,.article-cover,.vishnu-cover-art) {
+  max-width:100%!important; margin-inline:auto!important;
+}
+html body.article-standard-page.varna-vicara-page #source-content img { max-width:100%!important; height:auto!important; }
+html body.article-standard-page.varna-vicara-page #source-content :is(.article-cover,.vishnu-cover-art) img {
+  display:block; width:auto; max-height:340px; margin-inline:auto; object-fit:contain;
+}
+/* A single neutral scholarly table style. Preserve all rows, captions and links. */
+html body.article-standard-page.varna-vicara-page #source-content .table-scroll {
+  width:100%!important; max-width:100%!important; overflow-x:auto!important;
+  margin:1.35em 0 1.6em!important; padding:0!important;
+  background:transparent!important; border:0!important; border-radius:0!important; box-shadow:none!important;
+}
+html body.article-standard-page.varna-vicara-page #source-content table {
+  display:table!important; width:100%!important; min-width:0!important;
+  max-width:100%!important; border-collapse:collapse!important; border-spacing:0!important;
+  table-layout:auto!important; border:1px solid #d5d5d5!important;
+  border-radius:0!important; background:#fff!important; box-shadow:none!important;
+  font:400 16px/1.5 "Merriweather",Georgia,"Times New Roman",serif!important;
+}
+html body.article-standard-page.varna-vicara-page #source-content table :is(th,td) {
+  padding:10px 12px!important; border:1px solid #dedede!important;
+  text-align:left!important; vertical-align:top!important; white-space:normal!important;
+  overflow-wrap:break-word!important; word-break:normal!important;
+  color:#242424!important; background:#fff!important;
+  font-size:16px!important; line-height:1.5!important; font-weight:400!important;
+}
+html body.article-standard-page.varna-vicara-page #source-content table th {
+  background:#f1f2f2!important; font-weight:700!important; color:#324f50!important;
+}
+html body.article-standard-page.varna-vicara-page #source-content table :is(.reference, strong, b) {
+  font-size:inherit!important; font-weight:700!important;
+}
+html body.article-standard-page.varna-vicara-page #source-content table caption {
+  font:500 16px/1.5 "Merriweather",Georgia,"Times New Roman",serif!important;
+  text-align:left!important; padding:0 0 9px!important; color:#496b6c!important;
+}
+html body.article-standard-page.varna-vicara-page #source-content :is(.evidence-table,.vishnu-data-table,.acharya-table) tr > :first-child:not([colspan]) {
+  width:3.3em!important; text-align:center!important;
+}
+html body.article-standard-page.varna-vicara-page #source-content :is(.evidence-table,.vishnu-data-table) tr > :nth-child(2) {
+  width:29%!important;
+}
+html body.article-standard-page.varna-vicara-page #source-content .acharya-table tr > :nth-child(2) { width:23%!important; }
+html body.article-standard-page.varna-vicara-page #source-content .acharya-table tr > :nth-child(3) { width:18%!important; }
+@media (max-width:700px) {
+  html body.article-standard-page.varna-vicara-page #source-content .table-scroll > table { min-width:540px!important; }
+  html body.article-standard-page.varna-vicara-page #source-content .table-scroll > .acharya-table { min-width:650px!important; }
+  html body.article-standard-page.varna-vicara-page #source-content table :is(th,td) { padding:9px 10px!important; }
+}
+@media print {
+  html body.article-standard-page.varna-vicara-page #source-content .table-scroll > table { min-width:0!important; }
+}

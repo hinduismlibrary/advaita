@@ -163,6 +163,7 @@ def prepare(site: Path) -> tuple[int, int]:
         updated = BHAGAVATAM_READER_URL.sub(f"/advaita/assets/js/bhagavatam-sridhara-reader.js?v={CACHE_VERSION}", updated)
         updated = ARTICLE_STANDARD_JS_URL.sub(f"/advaita/assets/js/article-standard.js?v={ARTICLE_STANDARD_ASSET_VERSION}", updated)
         updated = ARTICLE_STANDARD_CSS_URL.sub(f"/advaita/assets/css/article-standard.css?v={ARTICLE_STANDARD_ASSET_VERSION}", updated)
+        updated = re.sub(r'/advaita/assets/css/varna-vicara-editorial\.css(?:\?[^"\'\s>]*)?', '/advaita/assets/css/varna-vicara-editorial.css?v=20261213-document-parity-1', updated)
         updated = BHAVISHYA_CONTROLS_URL.sub(f"/advaita/assets/js/bhavishya-controls.js?v={CACHE_VERSION}", updated)
         updated = SHANKARA_READER_URL.sub(f"/advaita/assets/js/shankara-reader.js?v={CACHE_VERSION}", updated)
         updated = WORD_SUMMARY.sub(r'\1Word for Word\2', updated)
