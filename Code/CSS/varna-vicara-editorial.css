@@ -569,3 +569,22 @@ html body.article-standard-page.varna-vicara-page .mobile-toc {
 html body.article-standard-page.varna-vicara-page .mobile-toc > summary {
   cursor:pointer; padding:4px 0; font-size:16px!important; font-weight:500!important;
 }
+
+/* Longer treatises use a restrained two-level outline. */
+html body.article-standard-page.varna-vicara-page :is(.side-toc,.mobile-toc) .toc-detailed > .toc-group {
+  margin:0 0 9px!important;
+}
+html body.article-standard-page.varna-vicara-page :is(.side-toc,.mobile-toc) .toc-detailed > .toc-group > a {
+  font-weight:600!important; color:#324f50;
+  padding-block:4px!important;
+}
+html body.article-standard-page.varna-vicara-page :is(.side-toc,.mobile-toc) .toc-detailed .toc-index-nested {
+  margin:1px 0 0 8px!important; padding:0 0 0 6px!important;
+  border-left:1px solid #dedede!important;
+}
+html body.article-standard-page.varna-vicara-page :is(.side-toc,.mobile-toc) .toc-detailed .toc-index-nested > li {
+  margin:0!important;
+}
+html body.article-standard-page.varna-vicara-page :is(.side-toc,.mobile-toc) .toc-detailed .toc-index-nested a {
+  padding:3px 6px!important; font-size:13px!important; font-weight:400!important; line-height:1.4!important;
+}

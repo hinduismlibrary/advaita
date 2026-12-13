@@ -596,11 +596,25 @@ def run() -> None:
                     page.set_viewport_size({"width": 1366, "height": 900})
                     page.goto(base + "articles/" + slug + "/", wait_until="domcontentloaded")
                     page.evaluate("() => document.fonts.ready")
-                    # Short flat contents menus; preserve substantive source figures.
+                    # Compact or grouped contents menus; preserve substantive source figures.
                     links = page.locator("#desktop-toc a").evaluate_all("nodes => nodes.map(n => n.getAttribute('href'))")
                     mobile_links = page.locator("#mobile-toc a").evaluate_all("nodes => nodes.map(n => n.getAttribute('href'))")
-                    assert 5 <= len(links) <= 9 and links == mobile_links, (slug, links)
-                    assert page.locator("#desktop-toc li ul, #desktop-toc li ol, #mobile-toc li ul, #mobile-toc li ol").count() == 0, slug
+                    detailed_counts = {
+                        "hinduism-on-women": 22,
+                        "a-shashtric-lens-of-varna-part-one": 29,
+                        "varna-vicara": 11,
+                        "a-vaishnava-lens-on-vishnu-as-the-supreme-deity": 19,
+                        "a-shaiva-lens-on-shiva-as-the-supreme-deity": 22,
+                    }
+                    assert links == mobile_links, (slug, links, mobile_links)
+                    if slug in detailed_counts:
+                        assert len(links) == detailed_counts[slug], (slug, links)
+                        assert page.locator("#desktop-toc .toc-detailed > li > ul").count() > 0, slug
+                        assert page.locator("#desktop-toc li ul li ul, #mobile-toc li ul li ul").count() == 0, slug
+                    else:
+                        assert 5 <= len(links) <= 9, (slug, links)
+                        assert page.locator("#desktop-toc li ul, #mobile-toc li ul").count() == 0, slug
+                    assert all(page.locator(f'[id="{href[1:]}"]').count() == 1 for href in links), (slug, links)
                     assert page.locator("#source-content .article-cover, #source-content .vishnu-cover-art").count() == 0, slug
                     expected_images = {"a-vaishnava-lens-on-vishnu-as-the-supreme-deity": 2, "hinduism-on-women": 3}
                     assert page.locator("#source-content img").count() == expected_images.get(slug, 0), slug
