@@ -44,7 +44,7 @@ if(!window.__vivekaHideDevanagariRuns){
 }
 const SITE="/advaita/";
 const FAVICON=SITE+"favicon.svg";
-const CSS=SITE+"assets/css/site-chrome.css?v=20261213-subject-library-4";
+const CSS=SITE+"assets/css/site-chrome.css?v=20261214-subject-library-5";
 
 function addFavicon(){
   let icons=[...document.querySelectorAll('link[rel~="icon"]')];
@@ -333,7 +333,7 @@ function applyPageLabels(scope){
  const selector="h1,h2,.hp-section-title,.shankara-card strong,.shankara-author,.shankara-section-heading,a,.site-footer p";
  const elements=[...(root.matches&&root.matches(selector)?[root]:[]),...root.querySelectorAll(selector)];
  elements.forEach(element=>{
-  if(element.closest(".vd-global-header")||element.dataset.vdBilingual==="true")return;
+  if(element.closest(".vd-global-header,.vd-topic-directory,.vd-docs-sidebar")||element.dataset.vdBilingual==="true")return;
   if(element.matches("a")&&element.querySelector(".shankara-card strong"))return;
   let target=element;
   if(!element.matches("a")){const link=element.querySelector(":scope > a");if(link)target=link;}

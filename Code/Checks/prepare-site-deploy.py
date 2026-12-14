@@ -10,7 +10,7 @@ from pathlib import Path
 from site_seo import base_url_for, prepare_site_seo, url_for_page
 import json
 
-CACHE_VERSION = "20261213-subject-library-4"
+CACHE_VERSION = "20261214-subject-library-5"
 ARTICLE_STANDARD_ASSET_VERSION = "20261121-joined-quote-rail-1"
 DEFAULT_REPOSITORY = "hinduismlibrary/advaita"
 TEXT_SUFFIXES = frozenset({".html", ".css", ".js", ".mjs", ".json", ".xml", ".svg", ".txt", ".md", ".csv", ".webmanifest", ".map"})
@@ -134,7 +134,7 @@ def ensure_varna_theme(content: str, relative: str) -> str:
 
 
 
-DOCS_DESIGN_VERSION = "20261213-subject-library-4"
+DOCS_DESIGN_VERSION = "20261214-subject-library-5"
 DOCS_GROUPS = (
     ("Scriptures & Commentaries", (
         ("Index of Hindu Scripture", "articles/scripture/"),
