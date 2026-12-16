@@ -629,6 +629,10 @@ html body.scripture-index-page.primary-shastra-index-page a:focus-visible{
 }
 
 
+/* The open rail remains visible on desktop; the native summary becomes the phone control. */
+html body.scripture-index-page.primary-shastra-index-page .contents-disclosure>summary{
+  display:none!important;
+}
 /* Phone layout: retain the desktop paper frame and plain chapter list. */
 html body.vd-chrome-page.scripture-index-page.primary-shastra-index-page .chapter-grid>a::before{
   content:"."!important;
