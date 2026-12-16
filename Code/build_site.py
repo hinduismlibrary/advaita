@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 """Assemble the original public URL tree from the organized source folders."""
+from html import escape, unescape
+import json
+import re
 from pathlib import Path
 from shutil import copy2, copytree
 from tempfile import TemporaryDirectory
@@ -31,6 +34,108 @@ MOUNTS = (
     ("Code/Templates", "assets/templates"),
 )
 
+
+def generate_bhagavatam_chapter_pages(site: Path) -> int:
+    """Create one crawlable route for each named Bhāgavatam chapter."""
+    index_path = ROOT / "Scriptures/Indexes/bhagavatam-with-sridhara-bhasya.page.html"
+    manifest_path = ROOT / "Scriptures/Data/bhagavatam-sridhara-reader-manifest.json"
+    index = index_path.read_text(encoding="utf-8")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    link_pattern = re.compile(
+        r'<li><a href="/advaita/articles/srimad-bhagavatam-canto-(\d{2})-chapter-(\d{2})-sridhara-svami/">([^<]+)</a></li>'
+    )
+    chapter_titles: dict[str, dict[str, str]] = {}
+    for match in link_pattern.finditer(index):
+        canto, chapter, raw_label = match.groups()
+        label = re.sub(r"\s+", " ", unescape(raw_label)).strip()
+        prefix = f"{int(canto)}.{int(chapter)}"
+        if not label.startswith(prefix):
+            raise RuntimeError(f"Unexpected Bhāgavatam chapter label: {label!r}")
+        topic = re.sub(r"^[\d.]+\s*[—–-]\s*", "", label).strip()
+        if not topic:
+            raise RuntimeError(f"Missing topic for Bhāgavatam Canto {canto}, Chapter {chapter}.")
+        chapter_titles.setdefault(str(int(canto)), {})[str(int(chapter))] = topic
+
+    expected = {
+        (str(int(canto)), str(chapter))
+        for canto, config in manifest["cantos"].items()
+        for chapter in range(1, int(config["chapter_count"]) + 1)
+    }
+    actual = {
+        (canto, chapter)
+        for canto, titles in chapter_titles.items()
+        for chapter in titles
+    }
+    if actual != expected:
+        missing = sorted(expected - actual)
+        extra = sorted(actual - expected)
+        raise RuntimeError(f"Bhāgavatam chapter index mismatch; missing={missing[:5]}, extra={extra[:5]}.")
+
+    created = 0
+    for canto, titles in chapter_titles.items():
+        canto_number = int(canto)
+        title_json = escape(json.dumps(titles, ensure_ascii=False, separators=(",", ":")), quote=True)
+        canto_page = site / "articles" / f"srimad-bhagavatam-canto-{canto_number:02d}-sridhara-svami" / "index.html"
+        if not canto_page.is_file():
+            raise RuntimeError(f"Missing Canto reader page: {canto_page}")
+        canto_html = canto_page.read_text(encoding="utf-8")
+        marker = f'data-bhagavatam-reader data-canto="{canto_number}"'
+        replacement = marker + f' data-canto-index="true" data-chapter-titles="{title_json}"'
+        if marker not in canto_html:
+            raise RuntimeError(f"Could not identify reader root in {canto_page}")
+        canto_page.write_text(canto_html.replace(marker, replacement, 1), encoding="utf-8")
+
+        for chapter, topic in titles.items():
+            chapter_number = int(chapter)
+            route = (
+                f"srimad-bhagavatam-canto-{canto_number:02d}-"
+                f"chapter-{chapter_number:02d}-sridhara-svami"
+            )
+            output = site / "articles" / route / "index.html"
+            if output.exists():
+                raise RuntimeError(f"Generated Bhāgavatam route already exists: {output}")
+            escaped_topic = escape(topic)
+            escaped_attribute = escape(topic, quote=True)
+            description = escape(
+                f"Read Śrīmad-Bhāgavatam Canto {canto_number}, Chapter {chapter_number}: "
+                f"{topic}. Sanskrit verses, English translation and Śrīdhara Svāmī's commentary.",
+                quote=True,
+            )
+            page = f'''<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="{description}">
+  <meta name="color-scheme" content="light">
+  <title>Śrīmad-Bhāgavatam Canto {canto_number}, Chapter {chapter_number}: {escaped_topic} | Viveka Dṛṣṭi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Noto+Serif+Devanagari:wght@400;600&family=Noto+Serif:wght@400;600;700&family=Vollkorn:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/advaita/assets/css/site.css">
+  <link rel="stylesheet" href="/advaita/assets/css/bhagavad-gita.css?v=20261014-c10-reader-sizing-1">
+  <link rel="stylesheet" href="/advaita/assets/css/gita-bhavishya-exact.css?v=20261014-c10-reader-sizing-1">
+</head>
+<body class="post-page gita-page">
+  <header class="site-header"><div class="nav-wrap"><a class="brand" href="/advaita/">Viveka Dṛṣṭi</a><nav class="site-nav" aria-label="Primary navigation"><a href="/advaita/">Home</a><a href="/advaita/pages/bhagavatam-with-sridhara-bhasya/">Śrīmad Bhāgavatam</a></nav></div></header>
+  <main class="site-main"><article class="article-shell"><div class="article-body"><div class="gita-content" data-bhagavatam-reader data-canto="{canto_number}" data-chapter="{chapter_number}" data-chapter-title="{escaped_attribute}" data-manifest="/advaita/assets/data/bhagavatam-sridhara-reader-manifest.json?v=20261003-direct-translation-2">
+    <header class="gita-hero"><p class="eyebrow">Śrīmad Bhāgavatam — Śrīdhara Bhāṣya</p><h1>Canto {canto_number}, Chapter {chapter_number}: {escaped_topic}</h1><p class="subtitle" data-bhagavatam-chapter-title>{escaped_topic}</p></header>
+    <nav data-bhagavatam-chapters aria-label="Chapter navigation"></nav>
+    <div data-bhagavatam-host></div>
+  </div></div></article></main>
+  <footer class="site-footer"><p>Viveka Dṛṣṭi</p></footer>
+  <script src="/advaita/assets/js/site.js?v=20261120-hide-devanagari-1"></script>
+  <script src="/advaita/assets/js/bhagavatam-sridhara-reader.js?v=20261104-coverage-status-1"></script>
+  <script src="/advaita/assets/js/bhagavatam-sridhara-clarity.js?v=20261014-c10-word-for-word-audit-1"></script>
+  <script src="/advaita/assets/js/gita-bhavishya-exact.js?v=20261014-c10-reader-sizing-1"></script>
+</body>
+</html>
+'''
+            output.parent.mkdir(parents=True, exist_ok=True)
+            output.write_text(page, encoding="utf-8")
+            created += 1
+    return created
+
 def main():
     if any((ROOT / name).exists() or (ROOT / name).is_symlink() for name in ("site", "tools")):
         raise RuntimeError("Build in a fresh checkout; existing site/tools will not be overwritten.")
@@ -57,7 +162,8 @@ def main():
         copytree(ROOT / "Code/Maintenance", tools / "scripts/content-maintenance")
         copy2(ROOT / "Code/article-content-audit.json", tools)
         copy2(ROOT / "Code/tools.gitignore", tools / ".gitignore")
-        print(f"Assembled {len(seen)} public files.")
+        generated_chapters = generate_bhagavatam_chapter_pages(site)
+        print(f"Assembled {len(seen)} public files and generated {generated_chapters} Bhāgavatam chapter routes.")
         site.rename(ROOT / "site")
         tools.rename(ROOT / "tools")
 
