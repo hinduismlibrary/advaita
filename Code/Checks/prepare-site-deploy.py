@@ -134,7 +134,7 @@ def ensure_varna_theme(content: str, relative: str) -> str:
 
 
 
-DOCS_DESIGN_VERSION = "20261216-sticky-document-outline-1"
+DOCS_DESIGN_VERSION = "20261216-mobile-library-2"
 DOCS_GROUPS = (
     ("Scriptures & Commentaries", (
         ("Index of Hindu Scripture", "articles/scripture/"),
@@ -209,12 +209,25 @@ def ensure_docs_design(content: str, relative: str) -> str:
         + anchor("Home", "") + "".join(groups) + anchor("Search", "search/") +
         '</nav></aside>'
     )
+    # Use the same subject tree on phones, with native disclosures that work
+    # without JavaScript. Keep the desktop sidebar and its semantics intact.
+    mobile = (
+        '<div class="vd-mobile-bar" data-pagefind-ignore>'
+        '<details class="vd-mobile-library">'
+        '<summary aria-label="Library menu"><span class="vd-mobile-menu-icon" aria-hidden="true"></span>Menu</summary>'
+        '<nav class="vd-docs-nav vd-mobile-nav" aria-label="Mobile library navigation">'
+        + anchor("Home", "") + "".join(groups) +
+        '</nav></details>'
+        '<a class="vd-mobile-brand" href="/advaita/">Vivekadrishti</a>'
+        '<a class="vd-mobile-search" href="/advaita/search/" aria-label="Search the library"><span aria-hidden="true"></span></a>'
+        '</div>'
+    )
     # The new skin is intentionally a single, removable late stylesheet.
     content = HEAD_CLOSE.sub(
         f'<link rel="stylesheet" href="/advaita/assets/css/docs-design.css?v={DOCS_DESIGN_VERSION}">\n</head>',
         content, count=1)
     body = BODY_TAG.search(content)
-    content = content[:body.end()-1] + ' data-vd-docs="1">' + sidebar + content[body.end():]
+    content = content[:body.end()-1] + ' data-vd-docs="1">' + sidebar + mobile + content[body.end():]
     return content
 
 

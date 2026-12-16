@@ -103,8 +103,35 @@ def main():
                         assert sidebar.is_visible(), route
                         assert not outline.is_visible() and page.locator("details.mobile-toc").is_visible(), route
                         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (route,"narrow laptop overflow")
+                    for mobile_width in (320, 390, 430, 768):
+                        page.set_viewport_size({"width":mobile_width,"height":844})
+                        mobile_bar = page.locator(".vd-mobile-bar")
+                        menu = mobile_bar.locator(".vd-mobile-library")
+                        mobile_nav = menu.locator(".vd-mobile-nav")
+                        assert mobile_bar.is_visible() and not sidebar.is_visible(), (route, mobile_width)
+                        assert mobile_bar.locator(".vd-mobile-search").is_visible(), (route, mobile_width)
+                        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (route, mobile_width, "mobile overflow")
+                        assert not mobile_nav.is_visible(), (route, mobile_width)
+                        if mobile_width == 390:
+                            menu.locator(":scope > summary").click()
+                            assert mobile_nav.is_visible(), route
+                            assert mobile_nav.locator(".vd-docs-group > summary").all_text_contents() == expected_subjects, route
+                            assert set(mobile_nav.locator(".vd-docs-group a").evaluate_all("nodes=>nodes.map(a=>a.getAttribute('href'))")) == set(sidebar.locator(".vd-docs-group a").evaluate_all("nodes=>nodes.map(a=>a.getAttribute('href'))")), route
+                            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (route, "open mobile menu overflow")
+                            menu.locator(":scope > summary").click()
+                            assert not mobile_nav.is_visible(), route
+                        if route.startswith("articles/"):
+                            mobile_outline = page.locator("details.mobile-toc")
+                            assert mobile_outline.is_visible() and not outline.is_visible(), (route, mobile_width)
+                            if mobile_width == 390:
+                                mobile_outline.locator(":scope > summary").click()
+                                assert mobile_outline.locator("a").first.is_visible(), route
+                                mobile_outline.locator("a").first.click()
+                                assert mobile_outline.get_attribute("open") is None, route
                     page.set_viewport_size({"width":390,"height":844})
-                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (route,"mobile overflow")
+                    page.evaluate("window.scrollTo(0,0)")
+                    if route in ("", "articles/hinduism-on-women/", "pages/vishnu-purana/"):
+                        page.screenshot(path=str(OUT / f"mobile-{index}.png"))
                     if route.startswith("articles/"):
                         assert page.locator("details.mobile-toc").is_visible(), route
                         assert page.locator("#source-content").is_visible(), route
