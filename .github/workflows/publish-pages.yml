@@ -198,6 +198,20 @@ jobs:
           echo "Public SEO release not yet visible." >&2
           exit 1
 
+      - name: Verify live searchable Advaita editions
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          base="${PAGE_URL%/}"
+          curl --fail --silent --show-error --location --retry 3 "$base/books/adi-shankaracharya/editions/tattvabodha/?release=${GITHUB_SHA}" -o /tmp/vd-tattvabodha.html
+          grep -Fq 'class="vd-edition-entry"' /tmp/vd-tattvabodha.html
+          grep -Fq 'class="vd-edition-en"' /tmp/vd-tattvabodha.html
+          grep -Fq 'Tattvabodha: Sanskrit Text and English Translation' /tmp/vd-tattvabodha.html
+          curl --fail --silent --show-error --location --retry 3 "$base/sitemap.xml?release=${GITHUB_SHA}" -o /tmp/vd-seo-sitemap.xml
+          grep -Fq '/books/adi-shankaracharya/editions/tattvabodha/' /tmp/vd-seo-sitemap.xml
+          echo "Static Advaita text editions and sitemap verified on the public website."
+
       - name: Verify live subject categories
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}

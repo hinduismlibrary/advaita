@@ -8,6 +8,7 @@ import re
 from html import escape
 from pathlib import Path
 from site_seo import base_url_for, prepare_site_seo, url_for_page
+from generate_advaita_editions import generate_editions
 import json
 
 CACHE_VERSION = "20261216-defending-dharma-3"
@@ -387,6 +388,8 @@ def main() -> None:
     parser.add_argument("--repository", default=os.environ.get("GITHUB_REPOSITORY", DEFAULT_REPOSITORY))
     args = parser.parse_args()
     site = args.site.resolve()
+    editions, passages = generate_editions(site)
+    print(f"Generated {editions} searchable Advaita editions with {passages} published source passages.")
     changed, repaired = prepare(site)
     rewritten = rewrite_project_base(site, args.repository)
     redirects = create_legacy_project_redirects(site, args.repository)

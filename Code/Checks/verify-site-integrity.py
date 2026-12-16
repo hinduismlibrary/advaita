@@ -146,6 +146,40 @@ def main():
     urls = {node.text for node in sitemap.findall(".//{http://www.sitemaps.org/schemas/sitemap/0.9}loc")}
     if urls != canonical_urls:
         errors.append(f"Sitemap differs from the canonical indexable pages: {len(urls ^ canonical_urls)} URLs")
+    # Check the generated canonical Advaita editions against every source unit.
+    from html import escape
+    edition_root = SITE / "books/adi-shankaracharya/editions"
+    edition_base = BASE + "books/adi-shankaracharya/editions/"
+    source_files = sorted((SITE / "assets/data/shankara").glob("*.json"))
+    if edition_base not in urls or not (edition_root / "index.html").is_file():
+        errors.append("Searchable Advaita editions index missing")
+    else:
+        index = (edition_root / "index.html").read_text(encoding="utf-8")
+        directory = (SITE / "books/adi-shankaracharya/index.html").read_text(encoding="utf-8")
+        if "/advaita/books/adi-shankaracharya/editions/" not in directory:
+            errors.append("Advaita library has no crawlable editions link")
+        for source_file in source_files:
+            work = source_file.stem
+            data = json.loads(source_file.read_text(encoding="utf-8"))
+            target = edition_root / work / "index.html"
+            if edition_base + work + "/" not in urls or not target.is_file():
+                errors.append(f"{work}: indexable text edition missing")
+                continue
+            if f'/advaita/books/adi-shankaracharya/editions/{work}/' not in index:
+                errors.append(f"{work}: missing directory link")
+            edition = target.read_text(encoding="utf-8")
+            parsed = documents[target.resolve()]
+            entries = sum(t == "article" and a.get("class") == "vd-edition-entry" for t, a in parsed.elements)
+            if entries != len(data["units"]):
+                errors.append(f"{work}: edition source passage count differs")
+            for unit in data["units"]:
+                if unit["id"] not in parsed.ids:
+                    errors.append(f"{work}: missing source passage {unit['id']}")
+                for field in ("deva", "translation"):
+                    value = unit.get(field, "")
+                    if isinstance(value, str) and value.strip() and escape(value.strip(), quote=True) not in edition:
+                        errors.append(f"{work}: missing {field} for {unit['id']}")
+    print(f"Checked {len(source_files)} searchable Advaita text editions.")
     for item in json.loads((ROOT / "tools/article-content-audit.json").read_text()):
         path = (SITE / "articles" / item["slug"] / "index.html").resolve()
         doc = documents[path]
