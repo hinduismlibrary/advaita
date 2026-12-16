@@ -10,7 +10,7 @@ from pathlib import Path
 from site_seo import base_url_for, prepare_site_seo, url_for_page
 import json
 
-CACHE_VERSION = "20261214-subject-library-5"
+CACHE_VERSION = "20261216-defending-dharma-3"
 ARTICLE_STANDARD_ASSET_VERSION = "20261121-joined-quote-rail-1"
 DEFAULT_REPOSITORY = "hinduismlibrary/advaita"
 TEXT_SUFFIXES = frozenset({".html", ".css", ".js", ".mjs", ".json", ".xml", ".svg", ".txt", ".md", ".csv", ".webmanifest", ".map"})
@@ -134,9 +134,17 @@ def ensure_varna_theme(content: str, relative: str) -> str:
 
 
 
-DOCS_DESIGN_VERSION = "20261216-mobile-library-2"
+DOCS_DESIGN_VERSION = "20261216-defending-dharma-3"
 DOCS_GROUPS = (
-    ("Scriptures & Commentaries", (
+    ("Defending Dharma", (
+        ("Women's Dharma", "articles/hinduism-on-women/"),
+        ("Inquiry into Varṇa", "articles/varna-vicara/"),
+        ("A Śāstric Lens of Varṇa — Part One", "articles/a-shashtric-lens-of-varna-part-one/"),
+        ("A Defence of the Manusmṛti", "articles/a-defence-of-the-manusmriti/"),
+        ("Meat-Eating in Hinduism", "articles/meat-eating-in-hinduism-through-the-lens-of-shastra/"),
+        ("Introduction to Hinduism", "pages/introduction-to-hinduism/"),
+    )),
+    ("Scriptures", (
         ("Index of Hindu Scripture", "articles/scripture/"),
         ("Bhagavad Gītā", "pages/bhagavad-gita/"),
         ("Purāṇa Library", "pages/purana-library/"),
@@ -144,25 +152,17 @@ DOCS_GROUPS = (
         ("Śrīmad Bhāgavatam with Śrīdhara Bhāṣya", "pages/bhagavatam-with-sridhara-bhasya/"),
         ("Bhaviṣya Purāṇa", "pages/bhavishya-purana/"),
     )),
+    ("Learn Sanskrit", (
+        ("A Practical Guide to Learning Sanskrit", "articles/practical-guide-to-learning-sanskrit/"),
+    )),
     ("Advaita Vedānta", (
         ("Texts and Commentaries", "books/adi-shankaracharya/"),
         ("Stotras and Hymns", "books/adi-shankaracharya/stotrams/"),
-    )),
-    ("Dharma & Society", (
-        ("Women's Dharma", "articles/hinduism-on-women/"),
-        ("Inquiry into Varṇa", "articles/varna-vicara/"),
-        ("A Śāstric Lens of Varṇa — Part One", "articles/a-shashtric-lens-of-varna-part-one/"),
-        ("A Defence of the Manusmṛti", "articles/a-defence-of-the-manusmriti/"),
-        ("Meat-Eating in Hinduism", "articles/meat-eating-in-hinduism-through-the-lens-of-shastra/"),
     )),
     ("Theology & Scriptural Authority", (
         ("Viṣṇu Supremacy: A Vaiṣṇava Perspective", "articles/a-vaishnava-lens-on-vishnu-as-the-supreme-deity/"),
         ("Śiva Supremacy: A Śaiva Perspective", "articles/a-shaiva-lens-on-shiva-as-the-supreme-deity/"),
         ("The Scriptural Validity of the Āgamas", "articles/a-case-for-the-scriptural-validity-of-the-agamas/"),
-    )),
-    ("Study Resources", (
-        ("Introduction to Hinduism", "pages/introduction-to-hinduism/"),
-        ("A Practical Guide to Learning Sanskrit", "articles/practical-guide-to-learning-sanskrit/"),
     )),
     ("Eastern Philosophy", (
         ("Introduction to Eastern Philosophy", "pages/introduction-to-eastern-philosophy/"),
@@ -175,6 +175,7 @@ DOCS_GROUPS = (
         ("Research on Aryan Migration Theory", "articles/compilation-of-peer-reviewed-citations-against-aryan-migration-theory/"),
     )),
 )
+
 
 def ensure_docs_design(content: str, relative: str) -> str:
     """Build a real accessible site directory without touching reader content."""
@@ -193,7 +194,7 @@ def ensure_docs_design(content: str, relative: str) -> str:
     groups = []
     for name, links in DOCS_GROUPS:
         is_current = any(selected(path) for _, path in links)
-        if name == "Scriptures & Commentaries" and re.search(r"^(?:pages/|articles/|books/puranas/)(?:purana|vishnu-purana|bhavishya-purana|bhagavatam|srimad-bhagavatam|bhagavad-gita)", route, re.I):
+        if name == "Scriptures" and re.search(r"^(?:pages/|articles/|books/puranas/)(?:purana|vishnu-purana|bhavishya-purana|bhagavatam|srimad-bhagavatam|bhagavad-gita)", route, re.I):
             is_current = True
         if name == "Advaita Vedānta" and route.startswith("books/adi-shankaracharya"):
             is_current = True
@@ -303,7 +304,7 @@ def prepare(site: Path) -> tuple[int, int]:
             updated = HEAD_CLOSE.sub('<link rel="stylesheet" href="/advaita/assets/css/reading-layout.css?v=20261209-consistency-4">\\n</head>', updated, count=1)
         # Retain the historical #documents URL, but give legacy mobile headers
         # the same subject-based terminology as the new library.
-        updated = re.sub(r'(<a\b[^>]*href="/advaita/#documents"[^>]*>)Documents(</a>)', r'\1Hindu studies\2', updated)
+        updated = re.sub(r'(<a\b[^>]*href="/advaita/#documents"[^>]*>)Documents(</a>)', r'\1Defending Dharma\2', updated)
         updated = ensure_docs_design(updated, relative)
         if updated != content:
             page.write_text(updated, encoding="utf-8")

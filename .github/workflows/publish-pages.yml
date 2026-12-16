@@ -174,14 +174,14 @@ jobs:
           set -euo pipefail
           for attempt in $(seq 1 12); do
             if curl --fail --silent --show-error --location --max-time 20 "${PAGE_URL%/}/?release=${GITHUB_SHA}" -o /tmp/vd-subject-home.html \
-              && grep -Fq 'docs-design.css?v=20261216-mobile-library-2' /tmp/vd-subject-home.html \
-              && grep -Fq 'Dharma &amp; Society' /tmp/vd-subject-home.html \
+              && grep -Fq 'docs-design.css?v=20261216-defending-dharma-3' /tmp/vd-subject-home.html \
+              && grep -Fq 'Defending Dharma' /tmp/vd-subject-home.html \
               && grep -Fq 'Theology &amp; Scriptural Authority' /tmp/vd-subject-home.html \
               && grep -Fq 'vd-topic-directory' /tmp/vd-subject-home.html; then
               if curl --fail --silent --show-error --location --max-time 20 "${PAGE_URL%/}/articles/hinduism-on-women/?release=${GITHUB_SHA}" -o /tmp/vd-outline-page.html \
-                && grep -Fq 'docs-design.css?v=20261216-mobile-library-2' /tmp/vd-outline-page.html \
+                && grep -Fq 'docs-design.css?v=20261216-defending-dharma-3' /tmp/vd-outline-page.html \
                 && grep -Fq 'id="desktop-toc"' /tmp/vd-outline-page.html \
-                && curl --fail --silent --show-error --location --max-time 20 "${PAGE_URL%/}/assets/css/docs-design.css?v=20261216-mobile-library-2" -o /tmp/vd-outline.css \
+                && curl --fail --silent --show-error --location --max-time 20 "${PAGE_URL%/}/assets/css/docs-design.css?v=20261216-defending-dharma-3" -o /tmp/vd-outline.css \
                 && grep -Fq 'class="vd-mobile-bar"' /tmp/vd-outline-page.html \
                 && grep -Fq 'Mobile library navigation' /tmp/vd-outline-page.html \
                 && grep -Fq 'its existing table of contents on the right' /tmp/vd-outline.css \

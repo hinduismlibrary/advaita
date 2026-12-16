@@ -49,7 +49,7 @@ def main():
                     assert sidebar.is_visible(), route
                     assert sidebar.locator('nav[aria-label="Library navigation"]').count() == 1, route
                     assert sidebar.locator("a").count() >= 20, route
-                    expected_subjects = ["Scriptures & Commentaries", "Advaita Vedānta", "Dharma & Society", "Theology & Scriptural Authority", "Study Resources", "Eastern Philosophy", "History & Indology"]
+                    expected_subjects = ["Defending Dharma", "Scriptures", "Learn Sanskrit", "Advaita Vedānta", "Theology & Scriptural Authority", "Eastern Philosophy", "History & Indology"]
                     assert sidebar.locator(".vd-docs-group > summary").all_text_contents() == expected_subjects, route
                     if not route:
                         home_groups = page.locator(".vd-topic-directory .hp-panel")
@@ -61,7 +61,7 @@ def main():
                         assert len(home_links) == len(set(home_links)) == 24 and set(home_links) == set(nav_links), (home_links, nav_links)
                         assert page.locator("#documents").count() == 1
                     if route == "articles/hinduism-on-women/":
-                        assert sidebar.locator(".vd-docs-group[open] > summary").all_text_contents() == ["Dharma & Society"]
+                        assert sidebar.locator(".vd-docs-group[open] > summary").all_text_contents() == ["Defending Dharma"]
                     assert sidebar.bounding_box()["width"] == 236, route
                     assert page.locator("main").first.is_visible(), route
                     assert page.locator("main").first.bounding_box()["x"] >= 235, route

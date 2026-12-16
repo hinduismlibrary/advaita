@@ -109,7 +109,7 @@ def run() -> None:
                 # Subject-led homepage replaces the old Documents list.
                 panels = page.locator(".vd-topic-directory .hp-column > .hp-panel")
                 assert panels.count() == 7
-                expected_subjects = {"Scriptures & Commentaries", "Advaita Vedānta", "Dharma & Society", "Theology & Scriptural Authority", "Study Resources", "Eastern Philosophy", "History & Indology"}
+                expected_subjects = {"Scriptures", "Advaita Vedānta", "Defending Dharma", "Theology & Scriptural Authority", "Learn Sanskrit", "Eastern Philosophy", "History & Indology"}
                 assert set(panels.locator(".hp-section-en").all_text_contents()) == expected_subjects
                 home_links = panels.locator(".hp-link-list a").evaluate_all("nodes => nodes.map(a=>a.getAttribute('href'))")
                 sidebar_links = page.locator(".vd-docs-sidebar .vd-docs-group a").evaluate_all("nodes => nodes.map(a=>a.getAttribute('href'))")

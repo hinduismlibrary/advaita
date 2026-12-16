@@ -44,7 +44,7 @@ if(!window.__vivekaHideDevanagariRuns){
 }
 const SITE="/advaita/";
 const FAVICON=SITE+"favicon.svg";
-const CSS=SITE+"assets/css/site-chrome.css?v=20261214-subject-library-5";
+const CSS=SITE+"assets/css/site-chrome.css?v=20261216-defending-dharma-3";
 
 function addFavicon(){
   let icons=[...document.querySelectorAll('link[rel~="icon"]')];
@@ -118,11 +118,12 @@ function routeTitle(path){
   return currentTitle();
 }
 function subjectCrumb(path){
-  if(/\/articles\/(?:hinduism-on-women|varna-vicara|a-shashtric-lens-of-varna-part-one|a-defence-of-the-manusmriti|meat-eating-in-hinduism-through-the-lens-of-shastra|bhavisya-purana-addresses-varna-system)(?:\/|$)/.test(path))return {label:"Dharma & Society",href:SITE+"#dharma"};
+  if(/\/articles\/(?:hinduism-on-women|varna-vicara|a-shashtric-lens-of-varna-part-one|a-defence-of-the-manusmriti|meat-eating-in-hinduism-through-the-lens-of-shastra|bhavisya-purana-addresses-varna-system)(?:\/|$)/.test(path))return {label:"Defending Dharma",href:SITE+"#dharma"};
   if(/\/articles\/(?:a-vaishnava-lens-on-vishnu-as-the-supreme-deity|a-shaiva-lens-on-shiva-as-the-supreme-deity|a-case-for-the-scriptural-validity-of-the-agamas)(?:\/|$)/.test(path))return {label:"Theology & Scriptural Authority",href:SITE+"#theology"};
-  if(/\/(?:articles\/practical-guide-to-learning-sanskrit|pages\/introduction-to-hinduism)(?:\/|$)/.test(path))return {label:"Study Resources",href:SITE+"#study-resources"};
+  if(/\/(?:articles\/practical-guide-to-learning-sanskrit)(?:\/|$)/.test(path))return {label:"Learn Sanskrit",href:SITE+"#study-resources"};
   if(/\/articles\/(?:purana-analysis|on-the-lack-of-steppe-ancestry-and-haplogroups-in-ancient-iranians|compilation-of-peer-reviewed-citations-against-aryan-migration-theory)(?:\/|$)/.test(path))return {label:"History & Indology",href:SITE+"#indology"};
-  if(/\/articles\/scripture(?:\/|$)/.test(path))return {label:"Scriptures & Commentaries",href:SITE+"#shastras"};
+  if(/\/pages\/introduction-to-hinduism(?:\/|$)/.test(path))return {label:"Defending Dharma",href:SITE+"#dharma"};
+  if(/\/articles\/scripture(?:\/|$)/.test(path))return {label:"Scriptures",href:SITE+"#shastras"};
   return null;
 }
 function makeCrumbs(path){
@@ -165,9 +166,9 @@ function makeCrumbs(path){
     return [home,{label:"Advaita Texts",href:bookIndex},{label:title}];
   }
   if(/\/articles\/varna-vicara$/.test(path)||/\/articles\/a-shashtric-lens-of-varna/.test(path))
-    return [home,{label:"Hindu studies",href:SITE+"#documents"},{label:title}];
+    return [home,{label:"Defending Dharma",href:SITE+"#documents"},{label:title}];
   if(/\/articles(?:\/|$)/.test(path))
-    return [home,{label:"Hindu studies",href:SITE+"#documents"},{label:title}];
+    return [home,{label:"Defending Dharma",href:SITE+"#documents"},{label:title}];
   if(/\/pages(?:\/|$)/.test(path))
     return [home,{label:"Sections",href:SITE},{label:title}];
   if(path==="/advaita/books"||path==="/advaita/books/adi-shankaracharya")
@@ -393,7 +394,7 @@ function makeHeader(path){
   nav.setAttribute("aria-label","Primary navigation");
   const links=[
     [SITE,"Home",path==="/advaita"],
-    [SITE+"#documents","Hindu studies",/\/articles\/(?:a-vaishnava-lens-on-vishnu-as-the-supreme-deity|a-shaiva-lens-on-shiva-as-the-supreme-deity|meat-eating-in-hinduism-through-the-lens-of-shastra|a-case-for-the-scriptural-validity-of-the-agamas|hinduism-on-women|varna-vicara|a-shashtric-lens-of-varna-part-one)(?:\/|$)/.test(path)],
+    [SITE+"#documents","Defending Dharma",/\/articles\/(?:a-vaishnava-lens-on-vishnu-as-the-supreme-deity|a-shaiva-lens-on-shiva-as-the-supreme-deity|meat-eating-in-hinduism-through-the-lens-of-shastra|a-case-for-the-scriptural-validity-of-the-agamas|hinduism-on-women|varna-vicara|a-shashtric-lens-of-varna-part-one)(?:\/|$)/.test(path)],
     [SITE+"books/adi-shankaracharya/","Advaita texts",/\/books\//.test(path)],
     [SITE+"pages/purana-library/","Puranas",/purana|bhagavatam|vishnu-purana/i.test(path)],
     [SITE+"pages/indology/","Indology",/indology|aryan-migration|steppe-ancestry/i.test(path)],
