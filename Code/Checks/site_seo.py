@@ -277,20 +277,63 @@ CURATED_SEO = {
     "articles/index.html": ("Hinduism Articles: Dharma, Scripture and Philosophy", "Browse Hindu scriptural studies, philosophical articles and research published in the Vivekadrishti library."),
 }
 
-def search_metadata(relative: str, content: str, current: str) -> tuple[str, str] | None:
+def chapter_topic(content: str, heading: str = "") -> str:
+    """Return an explicit chapter subtitle or a named topic from its H1."""
+    for match in re.finditer(r"<p\b([^>]*)>([\s\S]*?)</p\s*>", content, re.IGNORECASE):
+        tag = "<p" + match.group(1) + ">"
+        if "subtitle" in attributes(tag).get("class", "").casefold().split():
+            topic = plain_text(match.group(2))
+            if topic:
+                return topic
+    match = re.search(r"\bChapter\s+\d+\s*:\s*(.+)$", heading, re.IGNORECASE)
+    if match:
+        topic = match.group(1).strip(" .—–-")
+        if topic and not GENERIC_HEADING.fullmatch(topic):
+            return topic
+    return ""
+
+
+def short_topic(value: str, limit: int = 42) -> str:
+    """Keep chapter topics readable in search titles without inventing new wording."""
+    value = re.sub(r"\s+", " ", value).strip(" .;:—–-")
+    if len(value) <= limit:
+        return value
+    # Keep a complete opening phrase when the source uses a long contents-style title.
+    for separator in ("; ", ". ", ": "):
+        boundary = value.find(separator)
+        if 12 <= boundary <= limit:
+            return value[:boundary].rstrip(" ,;:—–-")
+    boundary = value.rfind(" ", 0, limit + 1)
+    if boundary >= limit // 2:
+        return value[:boundary].rstrip(" ,;:—–-") + "…"
+    return value[:limit].rstrip(" ,;:—–-") + "…"
+
+
+def search_metadata(relative: str, content: str, current: str, heading: str = "") -> tuple[str, str] | None:
     if relative in CURATED_SEO:
         title, desc = CURATED_SEO[relative]
         return with_brand(title), desc
+    topic = chapter_topic(content, heading)
     # Match the actual canonical routes, not an inferred chapter count.
     match = re.fullmatch(r"articles/bhagavad-gita-chapter-(\d+)/index\.html", relative)
     if match:
         n = int(match[1])
+        if topic:
+            return with_brand(f"Bhagavad Gita Chapter {n}: {short_topic(topic)}"), (
+                f"Read Bhagavad Gita Chapter {n}: {topic}. Sanskrit verses, English translation, "
+                "word meanings and Śrīdhara Svāmī's commentary."
+            )
         return with_brand(f"Bhagavad Gita Chapter {n}: Sanskrit, English & Commentary"), (
             f"Read Bhagavad Gita Chapter {n} with Sanskrit verses, English translation, transliteration, word meanings and Sridhara Svami's commentary."
         )
     match = re.fullmatch(r"articles/vishnu-purana-book-(\d+)-chapter-(\d+)/index\.html", relative)
     if match:
         book, chapter = map(int, match.groups())
+        if topic:
+            return with_brand(f"Vishnu Purana {book}.{chapter}: {short_topic(topic)}"), (
+                f"Read Viṣṇu Purāṇa Book {book}, Chapter {chapter}: {topic}. "
+                "Sanskrit verses, English translation and Śrīdhara Bhāṣya."
+            )
         return with_brand(f"Vishnu Purana Book {book}, Chapter {chapter}: English Translation"), (
             f"Read Vishnu Purana Book {book}, Chapter {chapter} in Sanskrit and English. "
             + (current if current else "Explore the text and linked study resources.")
@@ -299,6 +342,11 @@ def search_metadata(relative: str, content: str, current: str) -> tuple[str, str
     if match:
         parvan = match[1].replace("-", " ").title()
         n = int(match[2])
+        if topic:
+            return with_brand(f"Bhavishya Purana {parvan} Chapter {n}: {short_topic(topic)}"), (
+                f"Read Bhaviṣya Purāṇa {parvan}, Chapter {n}: {topic}. "
+                "Sanskrit text and available English translation."
+            )
         return with_brand(f"Bhavishya Purana {parvan}, Chapter {n}"), (
             f"Read Bhavishya Purana {parvan}, Chapter {n}. "
             + (current or "Explore the Sanskrit text and available English translation.")
@@ -369,7 +417,7 @@ def prepare_site_seo(site: Path, repository: str) -> tuple[int, int]:
         relative = str(page["relative"])
         current = str(page["title"])
         heading = str(page["heading"])
-        curated = search_metadata(relative, str(page["content"]), str(page["description"]))
+        curated = search_metadata(relative, str(page["content"]), str(page["description"]), heading)
         page["curated"] = curated
         if curated:
             title = curated[0]
