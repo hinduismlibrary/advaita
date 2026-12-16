@@ -614,6 +614,11 @@ function cleanMaskPlaceholders(root){
   }
   nodes.forEach(clean);
 }
+function initializePrimaryShastraContents(){
+ if(!document.body?.classList.contains("primary-shastra-index-page"))return;
+ if(!window.matchMedia("(max-width:700px)").matches)return;
+ document.querySelectorAll("details.contents-disclosure[open]").forEach(menu=>{menu.open=false;});
+}
 function mount(){
   if(!document.head||!document.body)return false;
   cleanMaskPlaceholders(document.body);
@@ -623,6 +628,7 @@ function mount(){
   addFonts();
   addStyles();
   document.body.classList.add("vd-chrome-page");
+  initializePrimaryShastraContents();
   const homePage=document.body.classList.contains("home-page");
   let header=document.querySelector("body > header.site-header.vd-global-header");
   document.querySelectorAll("body > header.site-header, body > header.sitebar, body > header.topbar, body > header.ad-topbar").forEach(node=>{
