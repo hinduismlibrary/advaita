@@ -351,11 +351,22 @@ def search_metadata(relative: str, content: str, current: str, heading: str = ""
             f"Read Bhavishya Purana {parvan}, Chapter {n}. "
             + (current or "Explore the Sanskrit text and available English translation.")
         )
+    match = re.fullmatch(r"articles/srimad-bhagavatam-canto-(\d+)-chapter-(\d+)-sridhara-svami/index\.html", relative)
+    if match:
+        canto, chapter = map(int, match.groups())
+        if topic:
+            return with_brand(f"Srimad Bhagavatam Canto {canto}, Chapter {chapter}: {short_topic(topic)}"), (
+                f"Read Śrīmad-Bhāgavatam Canto {canto}, Chapter {chapter}: {topic}. "
+                "Sanskrit verses, English translation and Śrīdhara Svāmī's commentary."
+            )
+        return with_brand(f"Srimad Bhagavatam Canto {canto}, Chapter {chapter}: Sridhara Commentary"), (
+            f"Read Śrīmad-Bhāgavatam Canto {canto}, Chapter {chapter} with Sanskrit verses, English translation and commentary."
+        )
     match = re.fullmatch(r"articles/srimad-bhagavatam-canto-(\d+)-sridhara-svami/index\.html", relative)
     if match:
         n = int(match[1])
-        return with_brand(f"Srimad Bhagavatam Canto {n}: Sridhara Commentary"), (
-            f"Explore Srimad Bhagavatam Canto {n} with Sridhara Svami's commentary. " + (current or "Browse the available Sanskrit text and translations.")
+        return with_brand(f"Srimad Bhagavatam Canto {n}: Chapter Index & Sridhara Commentary"), (
+            f"Browse the chapters of Śrīmad-Bhāgavatam Canto {n}, with Sanskrit verses, English translations and Śrīdhara Svāmī's commentary."
         )
     match = re.fullmatch(r"articles/mulamadhyamakakarika-with-chandrakirti/chapter-\d+/(\d+\.\d+)\.html", relative)
     if match:
