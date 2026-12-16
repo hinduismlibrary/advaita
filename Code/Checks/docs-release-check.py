@@ -69,6 +69,25 @@ def main():
                     if route.startswith("articles/"):
                         assert page.locator("#source-content").is_visible(), route
                         assert sidebar.locator('a[aria-current="page"]').count() == 1, route
+                        outline = page.locator(".reader-grid > .side-toc")
+                        reading = page.locator(".reader-grid > article.article")
+                        assert outline.is_visible() and reading.is_visible(), route
+                        boxes = page.evaluate("""() => {
+                            const outline = document.querySelector('.reader-grid > .side-toc');
+                            const reading = document.querySelector('.reader-grid > article.article');
+                            const left = document.querySelector('.vd-docs-sidebar');
+                            const o=outline.getBoundingClientRect(), r=reading.getBoundingClientRect(), l=left.getBoundingClientRect();
+                            return {outlineLeft:o.left, outlineRight:o.right, outlineWidth:o.width,
+                                readingLeft:r.left, readingRight:r.right, readingWidth:r.width,
+                                readingTop:r.top, outlineTop:o.top, libraryRight:l.right,
+                                position:getComputedStyle(outline).position,
+                                scroll:getComputedStyle(outline).overflowY};
+                        }""")
+                        assert boxes["libraryRight"] <= boxes["readingLeft"] and boxes["readingRight"] < boxes["outlineLeft"], (route, boxes)
+                        assert boxes["readingWidth"] >= 540 and 180 <= boxes["outlineWidth"] <= 225, (route, boxes)
+                        assert abs(boxes["readingTop"] - boxes["outlineTop"]) <= 4, (route, boxes)
+                        assert boxes["position"] == "sticky" and boxes["scroll"] == "auto", (route, boxes)
+                        assert not page.locator("details.mobile-toc").is_visible(), route
                         links = page.locator("#desktop-toc a").evaluate_all("a=>a.map(x=>x.getAttribute('href'))")
                         assert links and all(page.locator(f'[id="{href[1:]}"]').count() == 1 for href in links), route
                         page.locator("#desktop-toc a").first.click()
@@ -79,6 +98,11 @@ def main():
                         assert page.locator("#source-content img").count() == expected.get(route,0), route
                     if route in ("", "articles/hinduism-on-women/", "articles/a-defence-of-the-manusmriti/", "pages/vishnu-purana/"):
                         page.screenshot(path=str(OUT / f"desktop-{index}.png"))
+                    if route.startswith("articles/"):
+                        page.set_viewport_size({"width":1180,"height":844})
+                        assert sidebar.is_visible(), route
+                        assert not outline.is_visible() and page.locator("details.mobile-toc").is_visible(), route
+                        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (route,"narrow laptop overflow")
                     page.set_viewport_size({"width":390,"height":844})
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (route,"mobile overflow")
                     if route.startswith("articles/"):

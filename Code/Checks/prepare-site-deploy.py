@@ -134,7 +134,7 @@ def ensure_varna_theme(content: str, relative: str) -> str:
 
 
 
-DOCS_DESIGN_VERSION = "20261214-subject-library-5"
+DOCS_DESIGN_VERSION = "20261216-sticky-document-outline-1"
 DOCS_GROUPS = (
     ("Scriptures & Commentaries", (
         ("Index of Hindu Scripture", "articles/scripture/"),
