@@ -6,6 +6,7 @@ from collections import Counter
 from html import escape, unescape
 from pathlib import Path
 from urllib.parse import quote, urljoin, urlparse
+import csv
 import json
 import re
 
@@ -28,8 +29,8 @@ GENERIC_HEADING = re.compile(
     r"^(?:chapter|book|part|canto|verse|text)\s+(?:\d+|[ivxlcdm]+)$",
     re.IGNORECASE,
 )
-SITE_NAME = "Vivekadrishti — विवेकदृष्टिः"
-HOME_TITLE = "Vivekadrishti — Sanskrit Scriptures, Advaita & Indology"
+SITE_NAME = "Vivekadrishti"
+HOME_TITLE = "Hindu Scriptures, Dharma & Philosophy | Vivekadrishti"
 HOME_DESCRIPTION = (
     "Read Sanskrit Hindu scriptures, Advaita Vedānta texts, Purāṇas, English translations, "
     "verse-by-verse word meanings, philosophy, and Indological research."
@@ -244,6 +245,94 @@ def is_full_document(content: str) -> bool:
     return bool(HTML_OPEN.search(content) and HEAD_OPEN.search(content) and BODY.search(content))
 
 
+
+# Curated search intent for major entry pages; spelling is deliberately accessible
+# to English-language searchers while the original IAST/Sanskrit remains in the text.
+CURATED_SEO = {
+    "index.html": ("Hindu Scriptures, Dharma & Philosophy | Vivekadrishti", "Explore Hindu scriptures in Sanskrit and English, Bhagavad Gita, Puranas, Advaita Vedanta, scriptural studies of dharma, and Sanskrit learning resources."),
+    "articles/hinduism-on-women/index.html": ("Women in Hinduism: Marriage, Rights and Stri Dharma", "Explore Hindu scriptural teachings on women, marriage, remarriage, inheritance, education, religious practice and moksha, with Sanskrit sources."),
+    "articles/varna-vicara/index.html": ("Varna in Hinduism: Birth, Qualities and Karma", "A textual inquiry into the Hindu varna system, birth, guna and karma, with Sanskrit citations and analysis of competing scriptural interpretations."),
+    "articles/a-shashtric-lens-of-varna-part-one/index.html": ("Varna System in Hindu Scriptures: A Shastric Study", "Study the varna system through Hindu scriptures, including birth, qualities, changes in varna and traditional interpretations in Sadvarnarthaprakashini."),
+    "articles/a-defence-of-the-manusmriti/index.html": ("A Defence of the Manusmriti: Scriptural Analysis", "Examine arguments concerning the Manusmriti, its authority, interpretations and criticisms, with references to Hindu scriptures and traditional sources."),
+    "articles/meat-eating-in-hinduism-through-the-lens-of-shastra/index.html": ("Meat Eating in Hinduism: What Do Scriptures Say?", "A scriptural inquiry into meat eating in Hinduism, dietary rules and traditional interpretations, supported by Sanskrit citations and English translations."),
+    "articles/a-case-for-the-scriptural-validity-of-the-agamas/index.html": ("Are the Agamas Valid Hindu Scriptures?", "Explore the scriptural authority of the Agamas and arguments for their validity within Hindu traditions, with textual references."),
+    "articles/a-vaishnava-lens-on-vishnu-as-the-supreme-deity/index.html": ("Vishnu as the Supreme God: A Vaishnava Perspective", "Examine the Vaishnava case for Vishnu's supremacy through Hindu scriptures, Sanskrit quotations and traditional theological interpretation."),
+    "articles/a-shaiva-lens-on-shiva-as-the-supreme-deity/index.html": ("Shiva as the Supreme God: A Shaiva Perspective", "Explore the Shaiva case for Shiva's supremacy through Hindu scriptural citations and traditional theological arguments."),
+    "articles/practical-guide-to-learning-sanskrit/index.html": ("How to Learn Sanskrit: A Practical Study Guide", "Learn how to study Sanskrit in three stages, from pronunciation and conversation to grammar, vocabulary, prosody and reading Sanskrit literature."),
+    "articles/scripture/index.html": ("Hindu Scriptures List: Upanishads, Puranas and Itihasa", "Browse a structured index of Hindu scriptures, including the Upanishads, Puranas, Ramayana and Mahabharata."),
+    "pages/bhagavad-gita/index.html": ("Bhagavad Gita in Sanskrit and English with Commentary", "Explore Bhagavad Gita chapters with original Sanskrit verses, English translations, word meanings and Sridhara Svami's commentary."),
+    "pages/vishnu-purana/index.html": ("Vishnu Purana: Sanskrit, English Translation & Commentary", "Browse Vishnu Purana books and chapters in Sanskrit and English, including transliteration, word meanings and Sridhara's commentary where available."),
+    "pages/bhagavatam-with-sridhara-bhasya/index.html": ("Srimad Bhagavatam with Sridhara Svami Commentary", "Explore the Bhagavata Purana by canto, with Sanskrit verses and Sridhara Svami's Bhavarthabodhini commentary, including available English renderings."),
+    "pages/bhavishya-purana/index.html": ("Bhavishya Purana: Sanskrit Text and English Translation", "Browse the Bhavishya Purana by parvan and chapter, with Sanskrit text and available English translations."),
+    "pages/purana-library/index.html": ("Hindu Puranas: Texts, Translations and Commentary", "Browse the Purana library, including Vishnu Purana, Bhagavata Purana and Bhavishya Purana, with links to their texts and translations."),
+    "books/adi-shankaracharya/index.html": ("Advaita Vedanta Texts: Adi Shankaracharya and Other Authors", "Browse Advaita Vedanta works, Sanskrit texts, translations and study editions, including works attributed to Adi Shankaracharya and later authors."),
+    "books/adi-shankaracharya/stotrams/index.html": ("Adi Shankaracharya Stotras and Advaita Hymns", "Explore Sanskrit stotras and devotional hymns in the Advaita tradition, with linked reading editions."),
+    "pages/introduction-to-hinduism/index.html": ("Introduction to Hinduism: Scriptures, Dharma and Theology", "Start exploring Hindu scriptures, dharma, theology and traditional literature through the Vivekadrishti library."),
+    "pages/introduction-to-eastern-philosophy/index.html": ("Introduction to Eastern Philosophy", "Explore Indian and Eastern philosophy through traditional texts, philosophical traditions and linked reading resources."),
+    "articles/mulamadhyamakakarika-with-chandrakirti/index.html": ("Mulamadhyamakakarika with Chandrakirti Commentary", "Read Nagarjuna's Mulamadhyamakakarika with English verse translations and Chandrakirti's commentary, organised by chapter and verse."),
+    "pages/indology/index.html": ("Indology Research: Indian History, Texts and Archaeogenetics", "Explore research on Indian history, textual references, Purana studies, archaeology and population genetics."),
+    "articles/purana-analysis/index.html": ("Purana Attestation Heatmap: Textual Research", "Explore the Purana attestation heatmap and its textual research into Puranic sources and references."),
+    "articles/on-the-lack-of-steppe-ancestry-and-haplogroups-in-ancient-iranians/index.html": ("Steppe Ancestry and Haplogroups in Ancient Iranians", "Read an analysis of ancient Iranian ancestry and haplogroups, with references to population-genetic research."),
+    "articles/compilation-of-peer-reviewed-citations-against-aryan-migration-theory/index.html": ("Aryan Migration Theory: A Collection of Critical Research", "Explore a compilation of peer-reviewed research cited in arguments against Aryan migration theory, with references to the underlying studies."),
+    "articles/index.html": ("Hinduism Articles: Dharma, Scripture and Philosophy", "Browse Hindu scriptural studies, philosophical articles and research published in the Vivekadrishti library."),
+}
+
+def search_metadata(relative: str, content: str, current: str) -> tuple[str, str] | None:
+    if relative in CURATED_SEO:
+        title, desc = CURATED_SEO[relative]
+        return with_brand(title), desc
+    # Match the actual canonical routes, not an inferred chapter count.
+    match = re.fullmatch(r"articles/bhagavad-gita-chapter-(\d+)/index\.html", relative)
+    if match:
+        n = int(match[1])
+        return with_brand(f"Bhagavad Gita Chapter {n}: Sanskrit, English & Commentary"), (
+            f"Read Bhagavad Gita Chapter {n} with Sanskrit verses, English translation, transliteration, word meanings and Sridhara Svami's commentary."
+        )
+    match = re.fullmatch(r"articles/vishnu-purana-book-(\d+)-chapter-(\d+)/index\.html", relative)
+    if match:
+        book, chapter = map(int, match.groups())
+        return with_brand(f"Vishnu Purana Book {book}, Chapter {chapter}: English Translation"), (
+            f"Read Vishnu Purana Book {book}, Chapter {chapter} in Sanskrit and English. "
+            + (current if current else "Explore the text and linked study resources.")
+        )
+    match = re.fullmatch(r"articles/bhavishya-purana-(.+)-chapter-(\d+)/index\.html", relative)
+    if match:
+        parvan = match[1].replace("-", " ").title()
+        n = int(match[2])
+        return with_brand(f"Bhavishya Purana {parvan}, Chapter {n}"), (
+            f"Read Bhavishya Purana {parvan}, Chapter {n}. "
+            + (current or "Explore the Sanskrit text and available English translation.")
+        )
+    match = re.fullmatch(r"articles/srimad-bhagavatam-canto-(\d+)-sridhara-svami/index\.html", relative)
+    if match:
+        n = int(match[1])
+        return with_brand(f"Srimad Bhagavatam Canto {n}: Sridhara Commentary"), (
+            f"Explore Srimad Bhagavatam Canto {n} with Sridhara Svami's commentary. " + (current or "Browse the available Sanskrit text and translations.")
+        )
+    match = re.fullmatch(r"articles/mulamadhyamakakarika-with-chandrakirti/chapter-\d+/(\d+\.\d+)\.html", relative)
+    if match:
+        verse = match[1]
+        return with_brand(f"Mulamadhyamakakarika {verse}: Chandrakirti Commentary"), (
+            f"Read Nagarjuna's Mulamadhyamakakarika verse {verse} in English with Candrakirti's commentary."
+        )
+    match = re.fullmatch(r"articles/mulamadhyamakakarika-with-chandrakirti/chapter-(\d+)\.html", relative)
+    if match:
+        n = int(match[1])
+        return with_brand(f"Mulamadhyamakakarika Chapter {n}: Text and Commentary"), (
+            f"Explore Chapter {n} of Nagarjuna's Mulamadhyamakakarika with English verse translations and Candrakirti's commentary."
+        )
+    return None
+
+
+def set_site_icon(content: str, base_url: str) -> str:
+    # Static HTML declaration is available even if JavaScript never executes.
+    def replace(match: re.Match[str]) -> str:
+        rel = attributes(match.group(0)).get("rel", "").casefold().split()
+        return "" if "icon" in rel else match.group(0)
+    content = LINK_TAG.sub(replace, content)
+    return insert_in_head(content, f'<link rel="icon" type="image/svg+xml" sizes="any" href="{escape(base_url + "/favicon.svg", quote=True)}">')
+
+
 def prepare_site_seo(site: Path, repository: str) -> tuple[int, int]:
     """Prepare every full HTML page and replace sitemap.xml with canonical public routes."""
     base_url = base_url_for(repository)
@@ -280,7 +369,11 @@ def prepare_site_seo(site: Path, repository: str) -> tuple[int, int]:
         relative = str(page["relative"])
         current = str(page["title"])
         heading = str(page["heading"])
-        if relative == "index.html":
+        curated = search_metadata(relative, str(page["content"]), str(page["description"]))
+        page["curated"] = curated
+        if curated:
+            title = curated[0]
+        elif relative == "index.html":
             title = HOME_TITLE
         elif (
             not current
@@ -315,7 +408,9 @@ def prepare_site_seo(site: Path, repository: str) -> tuple[int, int]:
         title = str(page["title"])
         current = str(page["description"])
         excerpt = str(page["excerpt"])
-        if relative == "index.html":
+        if page.get("curated"):
+            description = page["curated"][1]
+        elif relative == "index.html":
             description = HOME_DESCRIPTION
         elif current and description_counts[normalize(current)] == 1:
             description = current
@@ -340,6 +435,7 @@ def prepare_site_seo(site: Path, repository: str) -> tuple[int, int]:
 
     changed_pages = 0
     sitemap_urls: list[str] = []
+    audit_rows: list[dict[str, object]] = []
 
     for page in pages:
         path = page["path"]
@@ -362,7 +458,9 @@ def prepare_site_seo(site: Path, repository: str) -> tuple[int, int]:
                     if parsed.netloc == urlparse(base_url).netloc:
                         redirect_url = candidate.split("#", 1)[0]
         noindex = forced_noindex or bool(redirect_url) or bool(ROBOTS_NO_INDEX.search(robots))
+        audit_rows.append({"url": page_url, "indexable": not noindex, "reason": "redirect" if redirect_url else "excluded utility or duplicate" if noindex else "canonical content", "title": title, "title_length": len(title), "description": description, "description_length": len(description), "metadata_source": "curated or route-specific" if page.get("curated") else "existing metadata or content fallback", "canonical": redirect_url or ("" if noindex else page_url)})
 
+        content = set_site_icon(content, base_url)
         content = set_title(content, title)
         content = set_meta(content, "name", "description", description)
         content = set_meta(content, "property", "og:site_name", SITE_NAME)
@@ -464,5 +562,12 @@ def prepare_site_seo(site: Path, repository: str) -> tuple[int, int]:
     if not sitemap_path.exists() or sitemap_path.read_text(encoding="utf-8") != sitemap_content:
         sitemap_path.write_text(sitemap_content, encoding="utf-8")
 
+    # Keep audit data in the CI workspace, outside the public website.
+    with (site.parent / "seo-audit.csv").open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(audit_rows[0]))
+        writer.writeheader()
+        writer.writerows(audit_rows)
+    indexed_count = sum(bool(row["indexable"]) for row in audit_rows)
+    print(f"SEO audit: {len(audit_rows)} full documents; {indexed_count} indexable.")
     return changed_pages, len(sitemap_urls)
 

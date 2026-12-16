@@ -85,6 +85,13 @@ def main():
                 errors.append(f"{relative}: missing title")
             if not doc.jsonld:
                 errors.append(f"{relative}: missing structured data")
+            if not any(t == "link" and "icon" in a.get("rel", "").split() and a.get("href") == BASE + "favicon.svg" for t, a in doc.elements):
+                errors.append(f"{relative}: missing static Om favicon")
+            if doc.values("meta", "property", "og:title", "content") != [doc.title]:
+                errors.append(f"{relative}: social title differs from search title")
+            if doc.values("meta", "property", "og:description", "content") != descriptions:
+                errors.append(f"{relative}: social description differs from search description")
+
         for raw in doc.jsonld:
             try:
                 json.loads(raw)
@@ -129,6 +136,10 @@ def main():
                     # Cross-reader verse anchors can be supplied by their reader script.
                     if (dest.resolve() == path or 'data-article-standard="1"' in content_by_path[dest.resolve()]) and unquote(parsed.fragment) not in target.ids:
                         errors.append(f"{relative}: missing anchor {raw}")
+    if "hindu scriptures, dharma & philosophy | vivekadrishti" not in titles:
+        errors.append("Homepage SEO title missing")
+    if not (SITE / "favicon.svg").is_file() or 'aria-label="Om"' not in (SITE / "favicon.svg").read_text(encoding="utf-8"):
+        errors.append("Om favicon missing")
     if any(count > 1 for count in titles.values()):
         errors.append("Duplicate titles among canonical indexable pages")
     sitemap = ET.parse(SITE / "sitemap.xml")

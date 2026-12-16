@@ -53,6 +53,16 @@ jobs:
       - name: Review legacy visual expectations (advisory during redesign)
         continue-on-error: true
         run: python3 tools/scripts/site-checks/visual-smoke.py
+      - name: Upload page-by-page SEO audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: seo-audit-${{ github.run_id }}
+          path: |
+            seo-audit.csv
+            site/sitemap.xml
+          if-no-files-found: warn
+          retention-days: 30
       - name: Upload visual review
         if: always()
         uses: actions/upload-artifact@v4
@@ -165,6 +175,27 @@ jobs:
             sleep 10
           done
           echo "GitHub Pages did not serve both article routes after deployment." >&2
+          exit 1
+
+      - name: Verify live SEO title and Om favicon
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          base="${PAGE_URL%/}"
+          for attempt in $(seq 1 12); do
+            if curl --fail --silent --show-error --location --max-time 20 "$base/?release=${GITHUB_SHA}" -o /tmp/vd-seo-home.html \
+              && grep -Fq '<title>Hindu Scriptures, Dharma &amp; Philosophy | Vivekadrishti</title>' /tmp/vd-seo-home.html \
+              && curl --fail --silent --show-error --location --max-time 20 "$base/favicon.svg?release=${GITHUB_SHA}" -o /tmp/vd-seo-icon.svg \
+              && grep -Fq 'aria-label="Om"' /tmp/vd-seo-icon.svg \
+              && curl --fail --silent --show-error --location --max-time 20 "$base/articles/hinduism-on-women/?release=${GITHUB_SHA}" -o /tmp/vd-seo-women.html \
+              && grep -Fq '<title>Women in Hinduism: Marriage, Rights and Stri Dharma | Vivekadrishti</title>' /tmp/vd-seo-women.html; then
+              echo "Updated public SEO titles and Om favicon verified."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Public SEO release not yet visible." >&2
           exit 1
 
       - name: Verify live subject categories
