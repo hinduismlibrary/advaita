@@ -57,11 +57,6 @@ SUPPORTED_THEME_VERSIONS = (
     "20261101-site-repair-1",
     "20261120-hide-devanagari-1",
     "20261121-joined-quote-rail-1",
-    "20261213-docs-publish-3",
-    "20261213-subject-library-4",
-    "20261214-subject-library-5",
-    "20261216-defending-dharma-3",
-    "20261216-mobile-contents-1",
 )
 SUPPORTED_THEME_PATTERN = "|".join(re.escape(version) for version in SUPPORTED_THEME_VERSIONS)
 LOADER = re.compile(
