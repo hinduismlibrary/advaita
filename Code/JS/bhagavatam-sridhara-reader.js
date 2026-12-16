@@ -736,9 +736,25 @@
     return section;
   }
 
+  function chapterTitleMap(config) {
+    const titles = Object.assign({}, config.chapter_titles || {});
+    try {
+      Object.assign(titles, JSON.parse(root.dataset.chapterTitles || '{}'));
+    } catch (_error) {
+      // Keep the manifest's titles if optional page metadata is malformed.
+    }
+    return titles;
+  }
+
+  function chapterReaderUrl(chapter) {
+    return '/advaita/articles/srimad-bhagavatam-canto-' + pad(canto) +
+      '-chapter-' + pad(chapter) + '-sridhara-svami/';
+  }
+
   function selectedChapter(config) {
     const match = String(location.hash || '').match(/^#chapter-(\d{1,3})$/i);
-    const requested = match ? Number(match[1]) : 1;
+    const fallback = Number(root.dataset.chapter || 1);
+    const requested = match ? Number(match[1]) : fallback;
     return requested >= 1 && requested <= config.chapter_count ? requested : 1;
   }
 
@@ -752,13 +768,14 @@
       link.textContent = label;
       chapterNav.appendChild(link);
     };
+    const chapter = selectedChapter(config);
     add('All chapters', '/advaita/pages/bhagavatam-with-sridhara-bhasya/');
-    if (selectedChapter(config) > 1) add('Previous', '#chapter-' + (selectedChapter(config) - 1));
-    if (selectedChapter(config) < config.chapter_count) add('Next', '#chapter-' + (selectedChapter(config) + 1));
+    if (chapter > 1) add('Previous', chapterReaderUrl(chapter - 1));
+    if (chapter < config.chapter_count) add('Next', chapterReaderUrl(chapter + 1));
   }
 
   function renderCantoContents(config) {
-    const titles = config.chapter_titles || {};
+    const titles = chapterTitleMap(config);
     const section = document.createElement('section');
     section.className = 'gita-chapter-index';
     const heading = document.createElement('h2');
@@ -771,7 +788,7 @@
     for (let chapter = 1; chapter <= config.chapter_count; chapter += 1) {
       const link = document.createElement('a');
       link.className = 'gita-chapter-card';
-      link.href = '#chapter-' + chapter;
+      link.href = chapterReaderUrl(chapter);
       const number = document.createElement('span');
       number.className = 'gita-chapter-number';
       number.textContent = 'Chapter ' + chapter;
@@ -838,8 +855,12 @@
     loading.textContent = 'Loading Canto ' + canto + ', Chapter ' + chapter + '…';
     shell.append(contents, loading);
     host.replaceChildren(shell);
-    if (heroTitle) heroTitle.textContent = 'Canto ' + canto + ', Chapter ' + chapter;
-    if (titleNode) titleNode.textContent = 'Chapter ' + chapter;
+    const chapterTitle = root.dataset.chapterTitle || chapterTitleMap(config)[String(chapter)] || '';
+    if (heroTitle) {
+      heroTitle.textContent = 'Canto ' + canto + ', Chapter ' + chapter +
+        (chapterTitle ? ': ' + chapterTitle : '');
+    }
+    if (titleNode) titleNode.textContent = chapterTitle || 'Chapter ' + chapter;
     setStatus('Loading Canto ' + canto + ', Chapter ' + chapter + '…');
 
     try {
@@ -924,13 +945,15 @@
       const config = manifest.cantos[String(canto)];
       if (!config) throw new Error('No canto configuration found.');
       buildChapterNav(config);
-      if (config.landing_contents && !location.hash) {
+      if ((root.dataset.cantoIndex === 'true' || config.landing_contents) &&
+          !root.dataset.chapter && !location.hash) {
         renderCantoContents(config);
       } else {
         await loadChapter(manifest, config, selectedChapter(config));
       }
       window.addEventListener('hashchange', () => {
-        if (config.landing_contents && !location.hash) {
+        if ((root.dataset.cantoIndex === 'true' || config.landing_contents) &&
+            !root.dataset.chapter && !location.hash) {
           renderCantoContents(config);
           return;
         }
