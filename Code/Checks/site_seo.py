@@ -461,6 +461,11 @@ def prepare_site_seo(site: Path, repository: str) -> tuple[int, int]:
         audit_rows.append({"url": page_url, "indexable": not noindex, "reason": "redirect" if redirect_url else "excluded utility or duplicate" if noindex else "canonical content", "title": title, "title_length": len(title), "description": description, "description_length": len(description), "metadata_source": "curated or route-specific" if page.get("curated") else "existing metadata or content fallback", "canonical": redirect_url or ("" if noindex else page_url)})
 
         content = set_site_icon(content, base_url)
+        # Optional analytics on actual reading pages, not redirect aliases, source
+        # files, templates or the search utility. Load Google only after consent.
+        if not noindex or relative == "books/adi-shankaracharya/book-chapter.html":
+            content = insert_in_head(content, '<script defer id="vd-analytics" src="' + escape(urlparse(base_url).path.rstrip('/') + '/assets/js/analytics-consent.js?v=20261216-1', quote=True) + '" data-measurement-id="G-FH734CL0CY"></script>')
+
         content = set_title(content, title)
         content = set_meta(content, "name", "description", description)
         content = set_meta(content, "property", "og:site_name", SITE_NAME)
