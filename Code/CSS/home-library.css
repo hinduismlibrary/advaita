@@ -1,5 +1,6 @@
 /* Home page only: use a quiet, text-first library index inspired by firehymn's Library page. */
-body#home-directory.home-page .hp-home {
+/* Extra :is() specificity keeps the appended docs-design stylesheet from overriding these scoped rules. */
+body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-home {
   box-sizing: border-box !important;
   width: min(64rem, calc(100% - 2.5rem)) !important;
   margin: 0 auto !important;
@@ -9,7 +10,7 @@ body#home-directory.home-page .hp-home {
   font: 400 15px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif !important;
 }
 
-body#home-directory.home-page .hp-home > h1 {
+body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-home > h1 {
   display: flex !important;
   flex-direction: column !important;
   align-items: flex-start !important;
@@ -22,20 +23,20 @@ body#home-directory.home-page .hp-home > h1 {
   text-align: left !important;
 }
 
-body#home-directory.home-page .hp-home-title .hp-home-title-en {
+body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-home-title .hp-home-title-en {
   display: block !important;
   color: #16171a !important;
   font: inherit !important;
 }
 
-body#home-directory.home-page .hp-home-title .hp-home-title-dev {
+body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-home-title .hp-home-title-dev {
   display: block !important;
   margin-top: 2px !important;
   color: #64666d !important;
   font: 400 1rem/1.35 "Noto Serif Devanagari", "Nirmala UI", Mangal, serif !important;
 }
 
-body#home-directory.home-page .hp-home-intro {
+body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-home-intro {
   max-width: none !important;
   margin: 0 0 0.7em !important;
   color: #16171a !important;
@@ -43,23 +44,23 @@ body#home-directory.home-page .hp-home-intro {
   text-align: left !important;
 }
 
-body#home-directory.home-page .hp-home-intro p {
+body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-home-intro p {
   margin: 0 !important;
   color: inherit !important;
 }
 
-body#home-directory.home-page .hp-directory {
+body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-directory {
   display: block !important;
   grid-template-columns: none !important;
   gap: 0 !important;
 }
 
-body#home-directory.home-page .hp-column {
+body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-column {
   display: contents !important;
   gap: 0 !important;
 }
 
-body#home-directory.home-page .hp-panel {
+body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-panel {
   display: block !important;
   margin: 0 !important;
   padding: 0 !important;
@@ -69,7 +70,7 @@ body#home-directory.home-page .hp-panel {
   box-shadow: none !important;
 }
 
-body#home-directory.home-page .hp-section-title {
+body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-section-title {
   margin: 1.4em 0 0.4em !important;
   padding: 0 !important;
   border: 0 !important;
@@ -79,49 +80,52 @@ body#home-directory.home-page .hp-section-title {
   text-align: left !important;
 }
 
-body#home-directory.home-page .hp-section-title a,
-body#home-directory.home-page .hp-section-title a:visited {
+body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-section-title a,
+body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-section-title a:visited {
   color: #16171a !important;
   text-decoration: none !important;
 }
 
-body#home-directory.home-page .hp-link-list {
+body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-link-list {
   list-style: disc !important;
   margin: 0 0 0.7em !important;
   padding: 0 0 0 1.3em !important;
 }
 
-body#home-directory.home-page .hp-link-list li {
+body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-link-list li {
   margin: 0.15em 0 !important;
   padding: 0 !important;
   border: 0 !important;
+  list-style: disc outside !important;
   color: #16171a !important;
   font: inherit !important;
 }
 
-body#home-directory.home-page .hp-link-list a,
-body#home-directory.home-page .hp-link-list a:visited {
+body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-link-list a,
+body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-link-list a:visited {
   display: inline !important;
   padding: 0 !important;
   color: #2f5bd3 !important;
+  -webkit-text-fill-color: #2f5bd3 !important;
   font: inherit !important;
   text-decoration: none !important;
   text-underline-offset: 2px !important;
 }
 
-body#home-directory.home-page .hp-link-list a:hover,
-body#home-directory.home-page .hp-link-list a:focus-visible {
+body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-link-list a:hover,
+body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-link-list a:focus-visible {
   color: #2f5bd3 !important;
+  -webkit-text-fill-color: #2f5bd3 !important;
   text-decoration: underline !important;
 }
 
 @media (max-width: 680px) {
-  body#home-directory.home-page .hp-home {
+  body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-home {
     width: calc(100% - 32px) !important;
     padding: 20px 0 32px !important;
   }
 
-  body#home-directory.home-page .hp-home > h1 {
+  body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-home > h1 {
     font-size: 1.4rem !important;
   }
 }
