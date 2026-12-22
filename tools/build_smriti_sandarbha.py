@@ -575,18 +575,17 @@ def estimate_verse_count(lines: list[str]) -> int:
         if 1 <= number <= limit:
             numbers.append(number)
 
-    # Printed page references can look like verse numbers. Use the final
-    # cluster of verse markers, which is usually the chapter's closing run.
-    tail = numbers[-30:]
+    # Keep verse numbers in source order. OCR page references can be isolated
+    # jumps, while actual verse numbering forms a nearby sequence.
     clusters: list[list[int]] = []
-    for number in sorted(tail):
-        if clusters and number - clusters[-1][-1] <= 12:
+    for number in numbers:
+        if clusters and -2 <= number - clusters[-1][-1] <= 20:
             clusters[-1].append(number)
         else:
             clusters.append([number])
-    candidates = [cluster for cluster in clusters if len(cluster) >= 2]
-    if candidates:
-        return max(candidates, key=lambda cluster: (len(cluster), cluster[-1]))[-1]
+    supported = [cluster for cluster in clusters if len(set(cluster)) >= 2]
+    if supported:
+        return max(supported[-1])
     if numbers:
         return numbers[-1]
     return max(1, (len(lines) + 1) // 2)
