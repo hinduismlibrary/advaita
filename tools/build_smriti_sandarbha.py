@@ -532,9 +532,10 @@ def source_chapter_starts(lines: list[str]) -> list[tuple[int, int]]:
     starts: list[tuple[int, int]] = []
     last_number = 0
     for line_index, line in enumerate(lines):
-        if not any(marker in line for marker in markers) or "इति" in line:
+        compact = re.sub(r"\s+", "", line)
+        if not any(marker in compact for marker in markers) or "इति" in compact:
             continue
-        found = next((ordinal_to_number[word] for word in ordered_words if word in line), None)
+        found = next((ordinal_to_number[word] for word in ordered_words if word in compact), None)
         if found is None or found <= last_number:
             continue
         starts.append((found, line_index))
@@ -547,9 +548,23 @@ def estimate_verse_count(lines: list[str]) -> int:
         return 1
     devanagari_digits = str.maketrans("०१२३४५६७८९", "0123456789")
     marker = re.compile(r"[॥।|]+\s*([०-९0-9]{1,4})\s*(?:[॥।|]+)?\s*$")
+    ordinal_words = sorted(
+        set(ORDINALS) | {"वश्चमो", "वश्चम", "षष्टो", "षष्ट", "सप्रमो", "सप्रम",
+                        "सत्रमो", "अष्टनो", "अष्टन", "एकादक्लो", "एकादक्ल",
+                        "दरादशो", "दरादश", "अपए्रमो"},
+        key=len,
+        reverse=True,
+    )
     limit = min(600, max(50, (len(lines) + 1) // 2 + 20))
-    numbers = set()
+    numbers: list[int] = []
     for line in lines:
+        compact = re.sub(r"\s+", "", line)
+        if "इति" in compact:
+            continue
+        if any(word in compact for word in ordinal_words) and any(
+            marker_text in compact for marker_text in ("ध्याय", "ञ्याय", "भ्याय")
+        ):
+            continue
         match = marker.search(line.strip())
         if not match:
             continue
@@ -558,27 +573,22 @@ def estimate_verse_count(lines: list[str]) -> int:
         except ValueError:
             continue
         if 1 <= number <= limit:
-            numbers.add(number)
+            numbers.append(number)
 
-    # OCR sometimes pulls printed page numbers into verse positions. Favor a
-    # dense run of sequential verse markers and ignore isolated high numbers.
+    # Printed page references can look like verse numbers. Use the final
+    # cluster of verse markers, which is usually the chapter's closing run.
+    tail = numbers[-30:]
     clusters: list[list[int]] = []
-    for number in sorted(numbers):
+    for number in sorted(tail):
         if clusters and number - clusters[-1][-1] <= 12:
             clusters[-1].append(number)
         else:
             clusters.append([number])
-    merged: list[list[int]] = []
-    for cluster in clusters:
-        if merged and len(merged[-1]) >= 3 and len(cluster) >= 3 and cluster[0] - merged[-1][-1] <= 20:
-            merged[-1].extend(cluster)
-        else:
-            merged.append(cluster)
-    candidates = [cluster for cluster in merged if len(cluster) >= 3]
+    candidates = [cluster for cluster in clusters if len(cluster) >= 2]
     if candidates:
         return max(candidates, key=lambda cluster: (len(cluster), cluster[-1]))[-1]
     if numbers:
-        return max(numbers)
+        return numbers[-1]
     return max(1, (len(lines) + 1) // 2)
 
 
