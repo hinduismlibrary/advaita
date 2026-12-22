@@ -42,6 +42,7 @@ from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_DIR = ROOT / "work" / "source_texts"
+CACHE_DIR = ROOT / ".cache" / "smriti-translations"
 OUTPUT_DIR = ROOT / "output" / "pdf"
 OUTPUT = OUTPUT_DIR / "Smriti_Sandarbha_English_Translation.pdf"
 ART_B64 = ROOT / "assets" / "cover-art-parasara.webp.b64"
@@ -302,61 +303,78 @@ def translate_chunk(text: str, session: requests.Session) -> str:
         "Referer": "https://translate.google.com/",
     }
     last_error = None
-    for attempt in range(10):
+
+    def split_and_translate() -> str:
+        lines = text.splitlines()
+        if len(lines) > 1:
+            half = len(text) // 2
+            cut = min(range(1, len(lines)), key=lambda n: abs(len("\n".join(lines[:n])) - half))
+            left, right = "\n".join(lines[:cut]), "\n".join(lines[cut:])
+        else:
+            cut = len(text) // 2
+            left, right = text[:cut], text[cut:]
+        if not left or not right:
+            raise RuntimeError("Could not split a rejected translation block")
+        return " ".join((translate_chunk(left, session), translate_chunk(right, session))).strip()
+
+    def decoded(response) -> str:
+        data = response.json()
+        return " ".join(str(part[0]) for part in data[0] if part and part[0]).strip()
+
+    for attempt in range(8):
         try:
-            # Sanskrit in Devanagari expands several-fold when URL encoded;
-            # POST keeps these translation batches below the gateway URL limit.
-            r = session.post(url, data=params, headers=headers, timeout=90)
-            if r.status_code in (400, 405, 413, 414) and len(text) > 350:
-                lines = text.splitlines()
-                if len(lines) > 1:
-                    half = len(text) // 2
-                    cut = min(range(1, len(lines)), key=lambda n: abs(len("\n".join(lines[:n])) - half))
-                    left, right = "\n".join(lines[:cut]), "\n".join(lines[cut:])
-                else:
-                    cut = len(text) // 2
-                    left, right = text[:cut], text[cut:]
-                return " ".join((translate_chunk(left, session), translate_chunk(right, session))).strip()
-            if r.status_code in (400, 405, 413, 414):
-                r = session.get(url, params=params, headers=headers, timeout=90)
-            # Some gateways reject a request even when the POST fallback is
-            # short enough for a GET URL. Split those outlier batches further
-            # at line boundaries so one odd OCR block cannot stop all 56 texts.
-            if r.status_code in (400, 405, 413, 414) and len(text) > 80:
-                lines = text.splitlines()
-                if len(lines) > 1:
-                    half = len(text) // 2
-                    cut = min(range(1, len(lines)), key=lambda n: abs(len("\n".join(lines[:n])) - half))
-                    left, right = "\n".join(lines[:cut]), "\n".join(lines[cut:])
-                else:
-                    cut = len(text) // 2
-                    left, right = text[:cut], text[cut:]
-                return " ".join((translate_chunk(left, session), translate_chunk(right, session))).strip()
-            if r.status_code in (429, 500, 502, 503, 504):
-                last_error = f"HTTP {r.status_code} from Google Translate"
-                # Try Google's alternate public host once before waiting out a
-                # shared rate limit. Retry-After is respected when provided.
-                if r.status_code == 429:
-                    try:
-                        alternate = session.get(alternate_url, params=params, headers=headers, timeout=90)
-                        if alternate.ok:
-                            data = alternate.json()
-                            return " ".join(str(part[0]) for part in data[0] if part and part[0]).strip()
-                    except Exception:
-                        pass
-                try:
-                    delay = float(r.headers.get("Retry-After", ""))
-                except ValueError:
-                    delay = min(4 * (2 ** attempt), 60)
-                time.sleep(min(max(delay, 1), 90))
-                continue
-            if r.status_code >= 400:
-                raise RuntimeError(f"Translation endpoint returned HTTP {r.status_code}: {r.text[:160]}")
-            data = r.json()
-            return " ".join(str(part[0]) for part in data[0] if part and part[0]).strip()
-        except Exception as exc:
+            response = session.post(url, data=params, headers=headers, timeout=90)
+        except requests.RequestException as exc:
             last_error = exc
-            time.sleep(min(2 ** attempt, 25))
+            time.sleep(min(2 ** attempt, 20))
+            continue
+
+        if response.status_code in (400, 405, 413, 414) and len(text) > 350:
+            return split_and_translate()
+        if response.status_code in (400, 405, 413, 414):
+            try:
+                response = session.get(url, params=params, headers=headers, timeout=90)
+            except requests.RequestException as exc:
+                last_error = exc
+                time.sleep(min(2 ** attempt, 20))
+                continue
+
+        if response.status_code in (400, 405, 413, 414):
+            # Try the web host for blocks rejected by the API host, then split
+            # the OCR line further if it still exceeds the gateway's limit.
+            try:
+                alternate = session.get(alternate_url, params=params, headers=headers, timeout=90)
+                if alternate.ok:
+                    return decoded(alternate)
+            except requests.RequestException:
+                pass
+            if len(text) > 80:
+                return split_and_translate()
+            last_error = f"HTTP {response.status_code} from Google Translate"
+            time.sleep(min(2 ** attempt, 20))
+            continue
+
+        if response.status_code == 429:
+            last_error = "HTTP 429 from Google Translate"
+            try:
+                alternate = session.get(alternate_url, params=params, headers=headers, timeout=90)
+                if alternate.ok:
+                    return decoded(alternate)
+            except requests.RequestException:
+                pass
+            try:
+                delay = float(response.headers.get("Retry-After", ""))
+            except ValueError:
+                delay = min(4 * (2 ** attempt), 60)
+            time.sleep(min(max(delay, 4), 90))
+            continue
+        if response.status_code in (500, 502, 503, 504):
+            last_error = f"HTTP {response.status_code} from Google Translate"
+            time.sleep(min(2 ** attempt, 30))
+            continue
+        if response.status_code >= 400:
+            raise RuntimeError(f"Translation endpoint returned HTTP {response.status_code}: {response.text[:160]}")
+        return decoded(response)
     raise RuntimeError(f"Translation request failed after retries: {last_error}")
 
 
@@ -615,15 +633,22 @@ def build() -> None:
     add_main_contents(story, styles)
 
     completed = 0
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
     for index, item in enumerate(SMRITIS, 1):
         lines = deva_lines(item, volume_lines[item.volume])
         if not lines:
             raise RuntimeError(f"No Sanskrit OCR text found for {item.title}")
-        translated = api_text(item)
-        source_type = "Pramana" if translated else "Archive OCR"
-        if not translated:
-            translated = translate_sanskrit(lines, item.title)
-        translated = to_plain_english(translated)
+        cache_path = CACHE_DIR / f"v1-{index:02d}.txt"
+        if cache_path.exists() and cache_path.stat().st_size >= 80:
+            translated = cache_path.read_text(encoding="utf-8")
+            source_type = "cached translation"
+        else:
+            translated = api_text(item)
+            source_type = "Pramana" if translated else "Archive OCR"
+            if not translated:
+                translated = translate_sanskrit(lines, item.title)
+            translated = to_plain_english(translated)
+            cache_path.write_text(translated, encoding="utf-8")
         if len(translated) < 80:
             raise RuntimeError(f"Translation too short for {item.title}: {len(translated)} chars")
         chapters = make_chapters(translated, lines)

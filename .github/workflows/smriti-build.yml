@@ -21,6 +21,13 @@ jobs:
           python-version: "3.12"
       - name: Install document tools
         run: python -m pip install --disable-pip-version-check requests pillow reportlab
+      - name: Restore and save partial translations
+        uses: actions/cache@v4
+        with:
+          path: .cache/smriti-translations
+          key: smriti-sandarbha-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            smriti-sandarbha-v1-
       - name: Build all 56 texts and the book PDF
         run: python tools/build_smriti_sandarbha.py
       - name: Check PDF structure
