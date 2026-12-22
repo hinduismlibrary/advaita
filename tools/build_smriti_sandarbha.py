@@ -717,26 +717,24 @@ def add_subcontents(story, item: Smriti, chapters: list[tuple[str, int]], styles
         "chapter_contents", fontName="Cormorant-Bold", fontSize=10, leading=13,
         textColor=INK, spaceAfter=8,
     )))
-    for chapter_title, verse_count in chapters:
-        verse_entries = [
-            Paragraph(
-                f"<font name='Cormorant-Bold' color='#C95836'>{number}</font>)  Verse {number}",
-                styles["subtoc"],
-            )
-            for number in range(1, verse_count + 1)
-        ]
-        half = (len(verse_entries) + 1) // 2
-        data = [[Paragraph(
-            f"{escape(chapter_title)}  ·  Verses 1–{verse_count}", styles["smallcaps"]
-        ), ""]]
-        data.extend([
-            [verse_entries[i] if i < len(verse_entries) else "",
-             verse_entries[i + half] if i + half < len(verse_entries) else ""]
+    entries = [
+        Paragraph(
+            f"<font name='Cormorant-Bold' color='#C95836'>{number}</font>)  {escape(chapter_title)}",
+            styles["subtoc"],
+        )
+        for number, (chapter_title, _verse_count) in enumerate(chapters, 1)
+    ]
+    if len(entries) <= 16:
+        story.extend(entries)
+    else:
+        half = (len(entries) + 1) // 2
+        data = [
+            [entries[i] if i < len(entries) else "",
+             entries[i + half] if i + half < len(entries) else ""]
             for i in range(half)
-        ])
-        table = Table(data, colWidths=[(PAGE_W - 92) / 2] * 2, repeatRows=1)
+        ]
+        table = Table(data, colWidths=[(PAGE_W - 92) / 2] * 2)
         table.setStyle(TableStyle([
-            ("SPAN", (0, 0), (1, 0)),
             ("VALIGN", (0, 0), (-1, -1), "TOP"),
             ("LEFTPADDING", (0, 0), (-1, -1), 0),
             ("RIGHTPADDING", (0, 0), (-1, -1), 10),
