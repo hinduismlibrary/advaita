@@ -314,6 +314,19 @@ def translate_chunk(text: str, session: requests.Session) -> str:
                 return " ".join((translate_chunk(left, session), translate_chunk(right, session))).strip()
             if r.status_code in (400, 405, 413, 414):
                 r = session.get(url, params=params, timeout=90)
+            # Some gateways reject a request even when the POST fallback is
+            # short enough for a GET URL. Split those outlier batches further
+            # at line boundaries so one odd OCR block cannot stop all 56 texts.
+            if r.status_code in (400, 405, 413, 414) and len(text) > 80:
+                lines = text.splitlines()
+                if len(lines) > 1:
+                    half = len(text) // 2
+                    cut = min(range(1, len(lines)), key=lambda n: abs(len("\n".join(lines[:n])) - half))
+                    left, right = "\n".join(lines[:cut]), "\n".join(lines[cut:])
+                else:
+                    cut = len(text) // 2
+                    left, right = text[:cut], text[cut:]
+                return " ".join((translate_chunk(left, session), translate_chunk(right, session))).strip()
             if r.status_code in (429, 500, 502, 503, 504):
                 time.sleep(min(2 ** attempt, 25))
                 continue
