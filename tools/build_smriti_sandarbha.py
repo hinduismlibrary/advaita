@@ -221,9 +221,21 @@ def fetch_segments(path: str, translated: bool = True) -> list[dict]:
     offset = 0
     session = requests.Session()
     while True:
-        r = session.get(base + api_path, params={"offset": offset, "limit": 100}, timeout=90)
-        if r.status_code == 404:
-            return []
+        r = None
+        for attempt in range(9):
+            candidate = session.get(base + api_path, params={"offset": offset, "limit": 100}, timeout=90)
+            if candidate.status_code == 404:
+                API_CACHE[cache_key] = []
+                return []
+            if candidate.status_code in (429, 500, 502, 503, 504):
+                delay = min(1.5 * (2 ** attempt), 45)
+                print(f"Pramana rate limit/server response {candidate.status_code}; retrying in {delay:.1f}s", flush=True)
+                time.sleep(delay)
+                continue
+            r = candidate
+            break
+        if r is None:
+            raise RuntimeError(f"Pramana request failed after retries: {api_path} at {offset}")
         r.raise_for_status()
         page = r.json()
         segments = page.get("segments", [])
@@ -234,6 +246,7 @@ def fetch_segments(path: str, translated: bool = True) -> list[dict]:
         total = page.get("total", offset)
         if offset >= total:
             break
+        time.sleep(0.35)
     API_CACHE[cache_key] = result
     return result
 
