@@ -1,16 +1,4 @@
 import requests,json
-BASE="https://indike.org/pramana/api"
-S=requests.Session()
-for path in ["in.niti.dharma.upasmrti.samuccaya.smrtisandarbha~en-mt","in.niti.dharma.yajnavalkya","in.niti.dharma.yajnavalkya~en-mt","in.niti.dharma.upasmrti.atri-works.atri~en-mt"]:
-    for kind in ["page","segments"]:
-        url=f"{BASE}/{kind}/{path}"
-        params={"offset":0,"limit":3} if kind=="segments" else {}
-        try:
-            r=S.get(url,params=params,timeout=60)
-            print("GET",kind,path,r.url,r.status_code,len(r.content))
-            d=r.json()
-            if kind=="page":
-                print("PAGE",json.dumps({k:d.get(k) for k in ["path","title","title_en","versions","toc"]},ensure_ascii=False)[:5000])
-            else:
-                print("SEGS",json.dumps(d,ensure_ascii=False)[:7000])
-        except Exception as e: print("ERROR",type(e).__name__,str(e))
+q="⟦0001⟧योगीश्वरं याज्ञवल्क्यं सम्पूज्य मुनयोऽब्रुवन् । वर्णाश्रमेतराणां नो ब्रूहि धर्मानशेषतः ॥\n⟦0002⟧मिथिलास्थः स योगीन्द्रः क्षणं ध्यात्वाब्रवीन्मुनीन् । यस्मिन्देशे मृगः कृष्णस्तस्मिन्दर्मान्निबोधत ॥"
+r=requests.get("https://translate.googleapis.com/translate_a/single",params={"client":"gtx","sl":"sa","tl":"en","dt":"t","q":q},timeout=60)
+print("MARKER",r.status_code,r.text)
