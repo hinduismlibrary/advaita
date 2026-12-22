@@ -433,6 +433,7 @@ def cover_page(canvas, doc):
     # A calm, book-jacket scale crop of the user's supplied traditional painting.
     with Image.open(ART) as image:
         image = image.convert("RGB")
+        image = image.crop((0, 0, image.width, min(650, image.height)))
         image.thumbnail((int(PAGE_W * 4), int(PAGE_H * 2)))
         image_path = OUTPUT_DIR / "cover-art-crop.jpg"
         image.save(image_path, quality=95)
@@ -444,10 +445,6 @@ def cover_page(canvas, doc):
                      width=dw, height=dh, preserveAspectRatio=True, mask="auto")
     canvas.setFillColor(CREAM)
     canvas.rect(0, 0, PAGE_W, PAGE_H - target_h, stroke=0, fill=1)
-    canvas.setFillColor(GOLD)
-    canvas.setStrokeColor(GOLD)
-    canvas.setLineWidth(0.65)
-    canvas.circle(PAGE_W / 2, PAGE_H - 150, 128, stroke=1, fill=0)
     canvas.setFillColor(TERRA)
     canvas.setFont("Cormorant-Bold", 8)
     canvas.drawCentredString(PAGE_W / 2, PAGE_H * 0.405, "CLASSIC EDITION")
