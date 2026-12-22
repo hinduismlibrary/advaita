@@ -1,12 +1,52 @@
 /* Home page only: use a quiet, text-first library index inspired by firehymn's Library page. */
 /* Extra :is() specificity keeps the appended docs-design stylesheet from overriding these scoped rules. */
+/* Match firehymn's light and dark palette inside the homepage content only. */
+body#home-directory.home-page {
+  --home-library-bg: #ffffff;
+  --home-library-fg: #16171a;
+  --home-library-muted: #64666d;
+  --home-library-faint: #9a9ca3;
+  --home-library-rule: #e6e6e9;
+  --home-library-hover: #f3f3f5;
+  --home-library-accent: #2f5bd3;
+  color-scheme: light;
+}
+
+html[data-theme="dark"] body#home-directory.home-page {
+  --home-library-bg: #111214;
+  --home-library-fg: #e4e4e7;
+  --home-library-muted: #9a9ba1;
+  --home-library-faint: #66676d;
+  --home-library-rule: #26272b;
+  --home-library-hover: #1b1c1f;
+  --home-library-accent: #8aa9ff;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) body#home-directory.home-page {
+    --home-library-bg: #111214;
+    --home-library-fg: #e4e4e7;
+    --home-library-muted: #9a9ba1;
+    --home-library-faint: #66676d;
+    --home-library-rule: #26272b;
+    --home-library-hover: #1b1c1f;
+    --home-library-accent: #8aa9ff;
+    color-scheme: dark;
+  }
+}
+
+body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .site-main {
+  background: var(--home-library-bg) !important;
+}
+
 body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-home {
   box-sizing: border-box !important;
   width: min(64rem, 100%) !important;
   margin: 0 auto !important;
   padding: 0 1.25rem 40px !important;
-  background: #fff !important;
-  color: #16171a !important;
+  background: var(--home-library-bg) !important;
+  color: var(--home-library-fg) !important;
   font: 400 15px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
   font-feature-settings: "tnum" 1 !important;
 }
@@ -23,7 +63,7 @@ body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,bo
   display: block !important;
   margin: 0 0 4px !important;
   padding: 0 !important;
-  color: #16171a !important;
+  color: var(--home-library-fg) !important;
   font: 700 1.45rem/1.2 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
   letter-spacing: -0.01em !important;
   text-align: left !important;
@@ -31,14 +71,14 @@ body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,bo
 
 body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-home-title .hp-home-title-en {
   display: block !important;
-  color: #16171a !important;
+  color: var(--home-library-fg) !important;
   font: inherit !important;
 }
 
 body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-home-intro {
   max-width: none !important;
   margin: 0 0 0.7em !important;
-  color: #16171a !important;
+  color: var(--home-library-fg) !important;
   font: 400 15px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
   text-align: left !important;
 }
@@ -73,7 +113,7 @@ body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,bo
   margin: 1.4em 0 0.4em !important;
   padding: 0 !important;
   border: 0 !important;
-  color: #16171a !important;
+  color: var(--home-library-fg) !important;
   font: 700 1.1rem/1.25 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
   letter-spacing: 0 !important;
   text-align: left !important;
@@ -81,8 +121,8 @@ body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,bo
 
 body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-section-title .hp-section-en {
   display: inline !important;
-  color: #16171a !important;
-  -webkit-text-fill-color: #16171a !important;
+  color: var(--home-library-fg) !important;
+  -webkit-text-fill-color: var(--home-library-fg) !important;
   font: inherit !important;
   letter-spacing: 0 !important;
   text-align: left !important;
@@ -90,7 +130,7 @@ body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,bo
 
 body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-section-title a,
 body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-section-title a:visited {
-  color: #16171a !important;
+  color: var(--home-library-fg) !important;
   text-decoration: none !important;
 }
 
@@ -105,7 +145,7 @@ body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,bo
   padding: 0 !important;
   border: 0 !important;
   list-style: disc outside !important;
-  color: #16171a !important;
+  color: var(--home-library-fg) !important;
   font: inherit !important;
 }
 
@@ -113,8 +153,8 @@ body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,bo
 body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-link-list a:visited {
   display: inline !important;
   padding: 0 !important;
-  color: #2f5bd3 !important;
-  -webkit-text-fill-color: #2f5bd3 !important;
+  color: var(--home-library-accent) !important;
+  -webkit-text-fill-color: var(--home-library-accent) !important;
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
   font-size: 15px !important;
   font-style: normal !important;
@@ -126,8 +166,8 @@ body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,bo
 
 body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-link-list a:hover,
 body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-link-list a:focus-visible {
-  color: #2f5bd3 !important;
-  -webkit-text-fill-color: #2f5bd3 !important;
+  color: var(--home-library-accent) !important;
+  -webkit-text-fill-color: var(--home-library-accent) !important;
   text-decoration: underline !important;
 }
 
