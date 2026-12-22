@@ -302,6 +302,18 @@ def translate_chunk(text: str, session: requests.Session) -> str:
             # Sanskrit in Devanagari expands several-fold when URL encoded;
             # POST keeps these translation batches below the gateway URL limit.
             r = session.post(url, data=params, timeout=90)
+            if r.status_code in (400, 405, 413, 414) and len(text) > 350:
+                lines = text.splitlines()
+                if len(lines) > 1:
+                    half = len(text) // 2
+                    cut = min(range(1, len(lines)), key=lambda n: abs(len("\n".join(lines[:n])) - half))
+                    left, right = "\n".join(lines[:cut]), "\n".join(lines[cut:])
+                else:
+                    cut = len(text) // 2
+                    left, right = text[:cut], text[cut:]
+                return " ".join((translate_chunk(left, session), translate_chunk(right, session))).strip()
+            if r.status_code in (400, 405, 413, 414):
+                r = session.get(url, params=params, timeout=90)
             if r.status_code in (429, 500, 502, 503, 504):
                 time.sleep(min(2 ** attempt, 25))
                 continue
