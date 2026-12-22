@@ -36,7 +36,10 @@ html[data-theme="dark"] body#home-directory.home-page {
   }
 }
 
-body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .site-main,
+body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .site-main {
+  background: var(--home-library-bg) !important;
+}
+
 body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-home {
   box-sizing: border-box !important;
   width: min(64rem, 100%) !important;
