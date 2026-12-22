@@ -334,27 +334,48 @@ def translate_chunk(text: str, session: requests.Session) -> str:
 
     def decoded(response) -> str:
         data = response.json()
-        return " ".join(str(part[0]) for part in data[0] if part and part[0]).strip()
+        if isinstance(data, dict):
+            sentences = data.get("sentences", [])
+            return "".join(str(item.get("trans", "")) for item in sentences if item.get("trans")).strip()
+        if not isinstance(data, list) or not data:
+            return ""
+
+        def first_text(node) -> str:
+            if isinstance(node, str):
+                return node
+            if isinstance(node, list):
+                for part in node:
+                    found = first_text(part)
+                    if found:
+                        return found
+            return ""
+
+        rows = data[0] if isinstance(data[0], list) else data
+        return "".join(first_text(row) for row in rows if isinstance(row, list)).strip()
 
     def dictionary_fallback() -> str | None:
-        params = {"client": "dict-chrome-ex", "sl": "sa", "tl": "en", "q": text}
-        for method in ("POST", "GET"):
-            try:
-                if method == "POST":
-                    response = paced_google_request(session, method, dictionary_url, data=params, headers=headers, timeout=90)
-                else:
-                    response = paced_google_request(session, method, dictionary_url, params=params, headers=headers, timeout=90)
-            except requests.RequestException:
-                continue
-            if response.status_code in (400, 405, 413, 414, 429):
-                continue
-            if response.status_code >= 400:
-                continue
-            try:
-                data = response.json()
-                return " ".join(str(item.get("trans", "")) for item in data.get("sentences", []) if item.get("trans")).strip()
-            except (ValueError, AttributeError):
-                continue
+        routes = [
+            (dictionary_url, {"client": "dict-chrome-ex", "sl": "sa", "tl": "en", "dt": "t", "q": text}),
+            ("https://translate.googleapis.com/translate_a/t", {"client": "gtx", "sl": "sa", "tl": "en", "dt": "t", "q": text}),
+            ("https://translate.google.com/translate_a/t", {"client": "gtx", "sl": "sa", "tl": "en", "dt": "t", "q": text}),
+        ]
+        for endpoint, route_params in routes:
+            for method in ("POST", "GET"):
+                try:
+                    if method == "POST":
+                        response = paced_google_request(session, method, endpoint, data=route_params, headers=headers, timeout=90)
+                    else:
+                        response = paced_google_request(session, method, endpoint, params=route_params, headers=headers, timeout=90)
+                except requests.RequestException:
+                    continue
+                if response.status_code in (400, 405, 413, 414, 429) or response.status_code >= 400:
+                    continue
+                try:
+                    translated = decoded(response)
+                    if translated:
+                        return translated
+                except (ValueError, AttributeError, TypeError):
+                    continue
         return None
 
     for attempt in range(8):
