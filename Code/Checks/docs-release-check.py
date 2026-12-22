@@ -120,8 +120,14 @@ def main():
                         mobile_bar = page.locator(".vd-mobile-bar")
                         menu = mobile_bar.locator(".vd-mobile-library")
                         mobile_nav = menu.locator(".vd-mobile-nav")
-                        assert mobile_bar.is_visible() and not sidebar.is_visible(), (route, mobile_width)
-                        assert mobile_bar.locator(".vd-mobile-search").is_visible(), (route, mobile_width)
+                        home_header_at_tablet = not route and mobile_width > 760
+                        if home_header_at_tablet:
+                            assert not mobile_bar.is_visible() and not sidebar.is_visible(), (route, mobile_width)
+                            assert page.locator("header.vd-global-header").is_visible(), (route, mobile_width)
+                            assert page.get_by_role("searchbox", name="Search the library").is_visible(), (route, mobile_width)
+                        else:
+                            assert mobile_bar.is_visible() and not sidebar.is_visible(), (route, mobile_width)
+                            assert mobile_bar.locator(".vd-mobile-search").is_visible(), (route, mobile_width)
                         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (route, mobile_width, "mobile overflow")
                         assert not mobile_nav.is_visible(), (route, mobile_width)
                         if mobile_width == 390 and route:
