@@ -310,7 +310,9 @@ def translate_chunk(text: str, session: requests.Session) -> str:
     url = "https://translate.googleapis.com/translate_a/single"
     alternate_url = "https://translate.google.com/translate_a/single"
     dictionary_url = "https://clients5.google.com/translate_a/t"
-    params = {"client": "gtx", "sl": "sa", "tl": "en", "dt": "t", "q": text}
+    # The Google Dictionary client used by Translate's browser extension has
+    # continued serving requests after the older public gtx client is throttled.
+    params = {"client": "dict-chrome-ex", "sl": "auto", "tl": "en", "dt": "t", "q": text}
     headers = {
         "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36",
         "Referer": "https://translate.google.com/",
