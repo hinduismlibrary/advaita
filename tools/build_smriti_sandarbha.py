@@ -295,13 +295,18 @@ def deva_lines(item: Smriti, volume_lines: list[str]) -> list[str]:
 
 def translate_chunk(text: str, session: requests.Session) -> str:
     url = "https://translate.googleapis.com/translate_a/single"
+    alternate_url = "https://translate.google.com/translate_a/single"
     params = {"client": "gtx", "sl": "sa", "tl": "en", "dt": "t", "q": text}
+    headers = {
+        "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36",
+        "Referer": "https://translate.google.com/",
+    }
     last_error = None
-    for attempt in range(7):
+    for attempt in range(10):
         try:
             # Sanskrit in Devanagari expands several-fold when URL encoded;
             # POST keeps these translation batches below the gateway URL limit.
-            r = session.post(url, data=params, timeout=90)
+            r = session.post(url, data=params, headers=headers, timeout=90)
             if r.status_code in (400, 405, 413, 414) and len(text) > 350:
                 lines = text.splitlines()
                 if len(lines) > 1:
@@ -313,7 +318,7 @@ def translate_chunk(text: str, session: requests.Session) -> str:
                     left, right = text[:cut], text[cut:]
                 return " ".join((translate_chunk(left, session), translate_chunk(right, session))).strip()
             if r.status_code in (400, 405, 413, 414):
-                r = session.get(url, params=params, timeout=90)
+                r = session.get(url, params=params, headers=headers, timeout=90)
             # Some gateways reject a request even when the POST fallback is
             # short enough for a GET URL. Split those outlier batches further
             # at line boundaries so one odd OCR block cannot stop all 56 texts.
@@ -328,7 +333,22 @@ def translate_chunk(text: str, session: requests.Session) -> str:
                     left, right = text[:cut], text[cut:]
                 return " ".join((translate_chunk(left, session), translate_chunk(right, session))).strip()
             if r.status_code in (429, 500, 502, 503, 504):
-                time.sleep(min(2 ** attempt, 25))
+                last_error = f"HTTP {r.status_code} from Google Translate"
+                # Try Google's alternate public host once before waiting out a
+                # shared rate limit. Retry-After is respected when provided.
+                if r.status_code == 429:
+                    try:
+                        alternate = session.get(alternate_url, params=params, headers=headers, timeout=90)
+                        if alternate.ok:
+                            data = alternate.json()
+                            return " ".join(str(part[0]) for part in data[0] if part and part[0]).strip()
+                    except Exception:
+                        pass
+                try:
+                    delay = float(r.headers.get("Retry-After", ""))
+                except ValueError:
+                    delay = min(4 * (2 ** attempt), 60)
+                time.sleep(min(max(delay, 1), 90))
                 continue
             if r.status_code >= 400:
                 raise RuntimeError(f"Translation endpoint returned HTTP {r.status_code}: {r.text[:160]}")
