@@ -4,17 +4,11 @@ BASE = "https://indike.org/pramana/api"
 PATH = "in.niti.dharma.upasmrti.samuccaya.smrtisandarbha"
 s = requests.Session()
 s.headers.update({"User-Agent": "SmritiSandarbhaTranslation/1.0"})
-p = s.get(BASE + "/page/" + PATH, timeout=60).json()
-print("TOC_KEYS", p.get("toc_total"), type(p.get("toc")).__name__)
-for x in (p.get("toc") or []):
-    print("TOC", json.dumps(x, ensure_ascii=False))
-for suffix in ["", "~en-mt"]:
-    path = PATH + suffix
-    r = s.get(BASE + "/segments/" + path, params={"offset":0,"limit":5000}, timeout=120)
-    r.raise_for_status()
-    d = r.json()
-    segs = d.get("segments", [])
-    print("ALL", path, "total", d.get("total"), "n", len(segs), "next", d.get("next"))
-    for x in segs:
-        if x.get("text") and x.get("kind") != "verse":
-            print("HEAD", json.dumps({k:x.get(k) for k in ("loc","parent","depth","kind","label","title","text")}, ensure_ascii=False))
+r = s.get(BASE + "/schema", timeout=60)
+print("SCHEMA", r.status_code, r.text[:10000])
+q = """SELECT s.loc, s.parent, s.depth, s.kind, s.label, s.title, s.text
+FROM segment s JOIN doc d ON d.id=s.doc_id
+WHERE d.path='""" + PATH + """'
+ORDER BY s.ord LIMIT 5000"""
+r = s.post(BASE + "/sql", json={"sql": q}, timeout=120)
+print("SQL", r.status_code, r.headers.get("content-type"), len(r.content), r.text[:3000])
