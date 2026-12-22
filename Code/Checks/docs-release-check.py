@@ -53,12 +53,20 @@ def main():
                     assert sidebar.locator(".vd-docs-group > summary").all_text_contents() == expected_subjects, route
                     if not route:
                         home_groups = page.locator(".vd-topic-directory .hp-panel")
-                        assert home_groups.count() == len(expected_subjects)
+                        expected_home_titles = ["Varna and Social Topics", "Other Topics", "Learn Sanskrit", "Scriptures", "Advaita Vedānta", "Eastern Philosophy", "History & Indology"]
+                        assert home_groups.count() == len(expected_home_titles)
                         home_titles = home_groups.locator(".hp-section-en").all_text_contents()
-                        assert set(home_titles) == set(expected_subjects), home_titles
+                        assert home_titles == expected_home_titles, home_titles
                         home_links = page.locator(".vd-topic-directory .hp-link-list a").evaluate_all("nodes=>nodes.map(a=>a.getAttribute('href'))")
                         nav_links = sidebar.locator(".vd-docs-group a").evaluate_all("nodes=>nodes.map(a=>a.getAttribute('href'))")
-                        assert len(home_links) == len(set(home_links)) == 24 and set(home_links) == set(nav_links), (home_links, nav_links)
+                        hidden_home_links = {
+                            "/advaita/articles/a-defence-of-the-manusmriti/",
+                            "/advaita/articles/a-vaishnava-lens-on-vishnu-as-the-supreme-deity/",
+                            "/advaita/articles/a-shaiva-lens-on-shiva-as-the-supreme-deity/",
+                            "/advaita/pages/vishnu-purana/",
+                        }
+                        assert len(home_links) == len(set(home_links)) == 20 and set(home_links) <= set(nav_links), (home_links, nav_links)
+                        assert not (set(home_links) & hidden_home_links), home_links
                         assert page.locator("#documents").count() == 1
                     if route == "articles/hinduism-on-women/":
                         assert sidebar.locator(".vd-docs-group[open] > summary").all_text_contents() == ["Defending Dharma"]
