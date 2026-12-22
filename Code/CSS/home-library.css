@@ -115,7 +115,11 @@ body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,bo
   padding: 0 !important;
   color: #2f5bd3 !important;
   -webkit-text-fill-color: #2f5bd3 !important;
-  font: inherit !important;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+  font-size: 15px !important;
+  font-style: normal !important;
+  font-weight: 400 !important;
+  line-height: 1.45 !important;
   text-decoration: none !important;
   text-underline-offset: 2px !important;
 }
