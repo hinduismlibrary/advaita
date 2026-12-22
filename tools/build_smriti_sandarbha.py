@@ -513,32 +513,85 @@ def to_plain_english(text: str) -> str:
     return text
 
 
-def source_chapters(lines: list[str]) -> list[int]:
+def source_chapter_starts(lines: list[str]) -> list[tuple[int, int]]:
     ordinal_to_number = {word: i // 2 + 1 for i, word in enumerate(ORDINALS)}
-    found = set()
-    for line in lines:
-        if "अध्याय" not in line and "प्रश्न" not in line:
+    aliases = {
+        5: ("वश्चमो", "वश्चम"),
+        6: ("षष्टो", "षष्ट"),
+        7: ("सप्रमो", "सप्रम", "सत्रमो"),
+        8: ("अष्टनो", "अष्टन", "अपए्रमो"),
+        11: ("एकादक्लो", "एकादक्ल"),
+        12: ("दरादशो", "दरादश"),
+    }
+    for number, words in aliases.items():
+        for word in words:
+            ordinal_to_number[word] = number
+    markers = ("अध्याय", "ऽध्याय", "अभ्याय", "ऽभ्याय", "प्रश्न")
+    ordered_words = sorted(ordinal_to_number, key=len, reverse=True)
+
+    starts: list[tuple[int, int]] = []
+    last_number = 0
+    for line_index, line in enumerate(lines):
+        if not any(marker in line for marker in markers) or "इति" in line:
             continue
-        for word, number in ordinal_to_number.items():
-            if word in line:
-                found.add(number)
-    if found:
-        return sorted(found)
-    # Numbered prose works still receive a true contents entry without adding
-    # a guessed subject summary.
-    return []
+        found = next((ordinal_to_number[word] for word in ordered_words if word in line), None)
+        if found is None or found <= last_number:
+            continue
+        starts.append((found, line_index))
+        last_number = found
+    return starts
 
 
-def make_verse_contents(text: str, source_lines: list[str]) -> list[str]:
-    # The OCR commonly places a verse across two source lines. Some scans also
-    # retain an explicit terminal verse number, which protects against lines
-    # containing more than one verse.
-    marked_verses = sum(
-        bool(re.search(r"[॥।|]+\\s*[०-९0-9]{1,4}\\s*(?:[॥।|]+)?$", line.strip()))
-        for line in source_lines
-    )
-    verse_count = max(1, (len(source_lines) + 1) // 2, marked_verses)
-    return [f"Verse {number}" for number in range(1, verse_count + 1)]
+def estimate_verse_count(lines: list[str]) -> int:
+    if not lines:
+        return 1
+    devanagari_digits = str.maketrans("०१२३४५६७८९", "0123456789")
+    marker = re.compile(r"[॥।|]+\\s*([०-९0-9]{1,4})\\s*(?:[॥।|]+)?\\s*$")
+    limit = min(600, max(50, (len(lines) + 1) // 2 + 20))
+    numbers = set()
+    for line in lines:
+        match = marker.search(line.strip())
+        if not match:
+            continue
+        try:
+            number = int(match.group(1).translate(devanagari_digits))
+        except ValueError:
+            continue
+        if 1 <= number <= limit:
+            numbers.add(number)
+
+    # OCR sometimes pulls printed page numbers into verse positions. Favor a
+    # dense run of sequential verse markers and ignore isolated high numbers.
+    clusters: list[list[int]] = []
+    for number in sorted(numbers):
+        if clusters and number - clusters[-1][-1] <= 12:
+            clusters[-1].append(number)
+        else:
+            clusters.append([number])
+    merged: list[list[int]] = []
+    for cluster in clusters:
+        if merged and len(merged[-1]) >= 3 and len(cluster) >= 3 and cluster[0] - merged[-1][-1] <= 20:
+            merged[-1].extend(cluster)
+        else:
+            merged.append(cluster)
+    candidates = [cluster for cluster in merged if len(cluster) >= 3]
+    if candidates:
+        return max(candidates, key=lambda cluster: (len(cluster), cluster[-1]))[-1]
+    if numbers:
+        return max(numbers)
+    return max(1, (len(lines) + 1) // 2)
+
+
+def make_chapter_contents(source_lines: list[str]) -> list[tuple[str, int]]:
+    starts = source_chapter_starts(source_lines)
+    if not starts:
+        return [("Text", estimate_verse_count(source_lines))]
+    chapters: list[tuple[str, int]] = []
+    for index, (chapter_number, start) in enumerate(starts):
+        end = starts[index + 1][1] if index + 1 < len(starts) else len(source_lines)
+        verse_count = estimate_verse_count(source_lines[start:end])
+        chapters.append((f"Chapter {chapter_number}", verse_count))
+    return chapters
 
 
 def mk_styles():
@@ -647,35 +700,41 @@ def add_main_contents(story, styles):
     story.append(tbl)
 
 
-def add_subcontents(story, item: Smriti, verse_titles: list[str], styles):
+def add_subcontents(story, item: Smriti, chapters: list[tuple[str, int]], styles):
     story.append(PageBreak())
     story.append(Paragraph(escape(item.title.upper()), styles["smallcaps"]))
     story.append(Paragraph("Contents", styles["section"]))
-    story.append(Paragraph("Verses", ParagraphStyle(
-        "verse_contents", fontName="Cormorant-Bold", fontSize=10, leading=13,
+    story.append(Paragraph("Chapters", ParagraphStyle(
+        "chapter_contents", fontName="Cormorant-Bold", fontSize=10, leading=13,
         textColor=INK, spaceAfter=8,
     )))
-    entries = [
-        Paragraph(
-            f"<font name='Cormorant-Bold' color='#C95836'>{number}</font>)  {escape(label)}",
-            styles["subtoc"],
-        )
-        for number, label in enumerate(verse_titles, 1)
-    ]
-    half = (len(entries) + 1) // 2
-    data = [
-        [entries[i] if i < len(entries) else "", entries[i + half] if i + half < len(entries) else ""]
-        for i in range(half)
-    ]
-    table = Table(data, colWidths=[(PAGE_W - 92) / 2] * 2, repeatRows=0)
-    table.setStyle(TableStyle([
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("LEFTPADDING", (0, 0), (-1, -1), 0),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 10),
-        ("TOPPADDING", (0, 0), (-1, -1), 1),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
-    ]))
-    story.append(table)
+    for chapter_title, verse_count in chapters:
+        verse_entries = [
+            Paragraph(
+                f"<font name='Cormorant-Bold' color='#C95836'>{number}</font>)  Verse {number}",
+                styles["subtoc"],
+            )
+            for number in range(1, verse_count + 1)
+        ]
+        half = (len(verse_entries) + 1) // 2
+        data = [[Paragraph(
+            f"{escape(chapter_title)}  ·  Verses 1–{verse_count}", styles["smallcaps"]
+        ), ""]]
+        data.extend([
+            [verse_entries[i] if i < len(verse_entries) else "",
+             verse_entries[i + half] if i + half < len(verse_entries) else ""]
+            for i in range(half)
+        ])
+        table = Table(data, colWidths=[(PAGE_W - 92) / 2] * 2, repeatRows=1)
+        table.setStyle(TableStyle([
+            ("SPAN", (0, 0), (1, 0)),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 0),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+            ("TOPPADDING", (0, 0), (-1, -1), 1),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+        ]))
+        story.append(table)
     story.append(PageBreak())
 
 
@@ -735,8 +794,8 @@ def build() -> None:
             cache_path.write_text(translated, encoding="utf-8")
         if len(translated) < 80:
             raise RuntimeError(f"Translation too short for {item.title}: {len(translated)} chars")
-        verse_titles = make_verse_contents(translated, lines)
-        add_subcontents(story, item, verse_titles, styles)
+        chapters = make_chapter_contents(lines)
+        add_subcontents(story, item, chapters, styles)
         add_text(story, translated, item, styles)
         completed += 1
         print(f"Prepared {index:02d}/56 {item.title}: {len(lines)} source lines, {len(translated)} English characters ({source_type})", flush=True)
