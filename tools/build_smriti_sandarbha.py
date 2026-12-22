@@ -529,13 +529,16 @@ def source_chapters(lines: list[str]) -> list[int]:
     return []
 
 
-def make_chapters(text: str, source_lines: list[str]) -> list[str]:
-    nums = source_chapters(source_lines)
-    if nums:
-        return [f"Chapter {n}" for n in nums]
-    if text:
-        return ["Text"]
-    return ["Verses"]
+def make_verse_contents(text: str, source_lines: list[str]) -> list[str]:
+    # The OCR commonly places a verse across two source lines. Some scans also
+    # retain an explicit terminal verse number, which protects against lines
+    # containing more than one verse.
+    marked_verses = sum(
+        bool(re.search(r"[॥।|]+\\s*[०-९0-9]{1,4}\\s*(?:[॥।|]+)?$", line.strip()))
+        for line in source_lines
+    )
+    verse_count = max(1, (len(source_lines) + 1) // 2, marked_verses)
+    return [f"Verse {number}" for number in range(1, verse_count + 1)]
 
 
 def mk_styles():
@@ -644,29 +647,35 @@ def add_main_contents(story, styles):
     story.append(tbl)
 
 
-def add_subcontents(story, item: Smriti, chapter_titles: list[str], styles):
+def add_subcontents(story, item: Smriti, verse_titles: list[str], styles):
     story.append(PageBreak())
     story.append(Paragraph(escape(item.title.upper()), styles["smallcaps"]))
     story.append(Paragraph("Contents", styles["section"]))
-    story.append(Paragraph("Subjects", ParagraphStyle(
-        "subjects", fontName="Cormorant-Bold", fontSize=10, leading=13,
+    story.append(Paragraph("Verses", ParagraphStyle(
+        "verse_contents", fontName="Cormorant-Bold", fontSize=10, leading=13,
         textColor=INK, spaceAfter=8,
     )))
-    entries = [Paragraph(f"{i:02d}  {escape(label)}", styles["subtoc"]) for i, label in enumerate(chapter_titles, 1)]
-    if len(entries) <= 16:
-        story.extend(entries)
-    else:
-        half = (len(entries) + 1) // 2
-        data = [[entries[i] if i < len(entries) else "", entries[i + half] if i + half < len(entries) else ""] for i in range(half)]
-        table = Table(data, colWidths=[(PAGE_W - 92) / 2] * 2)
-        table.setStyle(TableStyle([
-            ("VALIGN", (0, 0), (-1, -1), "TOP"),
-            ("LEFTPADDING", (0, 0), (-1, -1), 0),
-            ("RIGHTPADDING", (0, 0), (-1, -1), 10),
-            ("TOPPADDING", (0, 0), (-1, -1), 1),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
-        ]))
-        story.append(table)
+    entries = [
+        Paragraph(
+            f"<font name='Cormorant-Bold' color='#C95836'>{number}</font>)  {escape(label)}",
+            styles["subtoc"],
+        )
+        for number, label in enumerate(verse_titles, 1)
+    ]
+    half = (len(entries) + 1) // 2
+    data = [
+        [entries[i] if i < len(entries) else "", entries[i + half] if i + half < len(entries) else ""]
+        for i in range(half)
+    ]
+    table = Table(data, colWidths=[(PAGE_W - 92) / 2] * 2, repeatRows=0)
+    table.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+        ("TOPPADDING", (0, 0), (-1, -1), 1),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+    ]))
+    story.append(table)
     story.append(PageBreak())
 
 
@@ -726,8 +735,8 @@ def build() -> None:
             cache_path.write_text(translated, encoding="utf-8")
         if len(translated) < 80:
             raise RuntimeError(f"Translation too short for {item.title}: {len(translated)} chars")
-        chapters = make_chapters(translated, lines)
-        add_subcontents(story, item, chapters, styles)
+        verse_titles = make_verse_contents(translated, lines)
+        add_subcontents(story, item, verse_titles, styles)
         add_text(story, translated, item, styles)
         completed += 1
         print(f"Prepared {index:02d}/56 {item.title}: {len(lines)} source lines, {len(translated)} English characters ({source_type})", flush=True)
