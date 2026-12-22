@@ -309,6 +309,7 @@ def deva_lines(item: Smriti, volume_lines: list[str]) -> list[str]:
 def translate_chunk(text: str, session: requests.Session) -> str:
     url = "https://translate.googleapis.com/translate_a/single"
     alternate_url = "https://translate.google.com/translate_a/single"
+    dictionary_url = "https://clients5.google.com/translate_a/t"
     params = {"client": "gtx", "sl": "sa", "tl": "en", "dt": "t", "q": text}
     headers = {
         "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36",
@@ -332,6 +333,27 @@ def translate_chunk(text: str, session: requests.Session) -> str:
     def decoded(response) -> str:
         data = response.json()
         return " ".join(str(part[0]) for part in data[0] if part and part[0]).strip()
+
+    def dictionary_fallback() -> str | None:
+        params = {"client": "dict-chrome-ex", "sl": "sa", "tl": "en", "q": text}
+        for method in ("POST", "GET"):
+            try:
+                if method == "POST":
+                    response = paced_google_request(session, method, dictionary_url, data=params, headers=headers, timeout=90)
+                else:
+                    response = paced_google_request(session, method, dictionary_url, params=params, headers=headers, timeout=90)
+            except requests.RequestException:
+                continue
+            if response.status_code in (400, 405, 413, 414, 429):
+                continue
+            if response.status_code >= 400:
+                continue
+            try:
+                data = response.json()
+                return " ".join(str(item.get("trans", "")) for item in data.get("sentences", []) if item.get("trans")).strip()
+            except (ValueError, AttributeError):
+                continue
+        return None
 
     for attempt in range(8):
         try:
@@ -360,6 +382,9 @@ def translate_chunk(text: str, session: requests.Session) -> str:
                     return decoded(alternate)
             except requests.RequestException:
                 pass
+            dictionary = dictionary_fallback()
+            if dictionary:
+                return dictionary
             if len(text) > 80:
                 return split_and_translate()
             last_error = f"HTTP {response.status_code} from Google Translate"
@@ -368,6 +393,9 @@ def translate_chunk(text: str, session: requests.Session) -> str:
 
         if response.status_code == 429:
             last_error = "HTTP 429 from Google Translate"
+            dictionary = dictionary_fallback()
+            if dictionary:
+                return dictionary
             try:
                 alternate = paced_google_request(session, "GET", alternate_url, params=params, headers=headers, timeout=90)
                 if alternate.ok:
