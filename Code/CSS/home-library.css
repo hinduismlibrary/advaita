@@ -2,20 +2,26 @@
 /* Extra :is() specificity keeps the appended docs-design stylesheet from overriding these scoped rules. */
 body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-home {
   box-sizing: border-box !important;
-  width: min(64rem, calc(100% - 2.5rem)) !important;
+  width: min(64rem, 100%) !important;
   margin: 0 auto !important;
-  padding: 24px 0 40px !important;
+  padding: 0 1.25rem 40px !important;
   background: #fff !important;
   color: #16171a !important;
   font: 400 15px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+  font-feature-settings: "tnum" 1 !important;
 }
 
-body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-home > h1 {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: flex-start !important;
-  gap: 0 !important;
-  margin: 0 0 calc(1rem + 4px) !important;
+body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-home-header {
+  display: block !important;
+  margin: 0 0 1rem !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-home-header > h1 {
+  display: block !important;
+  margin: 0 0 4px !important;
   padding: 0 !important;
   color: #16171a !important;
   font: 700 1.45rem/1.2 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
@@ -27,13 +33,6 @@ body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,bo
   display: block !important;
   color: #16171a !important;
   font: inherit !important;
-}
-
-body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-home-title .hp-home-title-dev {
-  display: block !important;
-  margin-top: 2px !important;
-  color: #64666d !important;
-  font: 400 1rem/1.35 "Noto Serif Devanagari", "Nirmala UI", Mangal, serif !important;
 }
 
 body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-home-intro {
@@ -130,8 +129,8 @@ body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,bo
 
 @media (max-width: 680px) {
   body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-home {
-    width: calc(100% - 32px) !important;
-    padding: 20px 0 32px !important;
+    width: 100% !important;
+    padding: 0 1.25rem 32px !important;
   }
 
   body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-home > h1 {
