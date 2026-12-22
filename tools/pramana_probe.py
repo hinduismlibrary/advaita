@@ -1,10 +1,11 @@
 import requests,json
-s=requests.Session()
-texts=[
-("sa","yogīśvaraṃ yājñavalkyaṃ saṃpūjya munayo 'bruvan / varṇāśrametarāṇāṃ no brūhi dharmān aśeṣataḥ"),
-("auto","yogīśvaraṃ yājñavalkyaṃ saṃpūjya munayo 'bruvan / varṇāśrametarāṇāṃ no brūhi dharmān aśeṣataḥ"),
-("sa","योगीश्वरं याज्ञवल्क्यं सम्पूज्य मुनयोऽब्रुवन् । वर्णाश्रमेतराणां नो ब्रूहि धर्मानशेषतः ॥")
-]
-for sl,t in texts:
- r=s.get("https://translate.googleapis.com/translate_a/single",params={"client":"gtx","sl":sl,"tl":"en","dt":"t","q":t},timeout=60)
- print("GOOGLE",sl,r.status_code,len(r.content),r.text[:3000])
+BASE="https://indike.org/pramana/api"
+terms=["manu","narada","atri","visnu","samvarta","daksa","angiras","satatapa","parasara","harita","yajnavalkya","katyayana","apastamba","sankha","likhita","vasistha","usanas","brhaspati","vyasa","devala","prajapati","asvalayana","baudhayana","gautama","yama","aruna","pulastya","budha","kasyapa","vyaghrapada","kapila","vadhula","visvamitra","lohita","narayana","sandilya","kanva","dalbhya","bharadvaja","markandeya","laugakshi"]
+clauses=[]
+for t in terms:
+    clauses.append(f"lower(path) LIKE '%{t}%' OR lower(title) LIKE '%{t}%' OR lower(title_en) LIKE '%{t}%'")
+q="SELECT path,kind,title,title_en,summary,nseg,nwords,default_tr FROM doc WHERE path LIKE 'in.niti.dharma.%' AND kind='text' AND ("+" OR ".join(f"({c})" for c in clauses)+") ORDER BY path"
+r=requests.post(BASE+"/sql",json={"sql":q},timeout=120)
+print("STATUS",r.status_code,len(r.content))
+d=r.json()
+for row in d.get("rows",[]): print("DOC",json.dumps(row,ensure_ascii=False))
