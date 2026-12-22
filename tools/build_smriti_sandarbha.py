@@ -11,6 +11,7 @@ editorial notes.
 from __future__ import annotations
 
 import base64
+import hashlib
 import json
 import re
 import time
@@ -189,6 +190,17 @@ API_MT_PATHS = {
     "in.niti.dharma.acara.ahnika.sakhiya.nityakarmavidhi",
 }
 API_CACHE: dict[tuple[str, bool], list[dict]] = {}
+LAST_GOOGLE_REQUEST = 0.0
+GOOGLE_REQUEST_INTERVAL = 1.2
+
+
+def paced_google_request(session: requests.Session, method: str, url: str, **kwargs):
+    global LAST_GOOGLE_REQUEST
+    wait = GOOGLE_REQUEST_INTERVAL - (time.monotonic() - LAST_GOOGLE_REQUEST)
+    if wait > 0:
+        time.sleep(wait)
+    LAST_GOOGLE_REQUEST = time.monotonic()
+    return session.request(method, url, **kwargs)
 
 
 def archive_download(name: str, dest: Path) -> None:
@@ -323,7 +335,7 @@ def translate_chunk(text: str, session: requests.Session) -> str:
 
     for attempt in range(8):
         try:
-            response = session.post(url, data=params, headers=headers, timeout=90)
+            response = paced_google_request(session, "POST", url, data=params, headers=headers, timeout=90)
         except requests.RequestException as exc:
             last_error = exc
             time.sleep(min(2 ** attempt, 20))
@@ -333,7 +345,7 @@ def translate_chunk(text: str, session: requests.Session) -> str:
             return split_and_translate()
         if response.status_code in (400, 405, 413, 414):
             try:
-                response = session.get(url, params=params, headers=headers, timeout=90)
+                response = paced_google_request(session, "GET", url, params=params, headers=headers, timeout=90)
             except requests.RequestException as exc:
                 last_error = exc
                 time.sleep(min(2 ** attempt, 20))
@@ -343,7 +355,7 @@ def translate_chunk(text: str, session: requests.Session) -> str:
             # Try the web host for blocks rejected by the API host, then split
             # the OCR line further if it still exceeds the gateway's limit.
             try:
-                alternate = session.get(alternate_url, params=params, headers=headers, timeout=90)
+                alternate = paced_google_request(session, "GET", alternate_url, params=params, headers=headers, timeout=90)
                 if alternate.ok:
                     return decoded(alternate)
             except requests.RequestException:
@@ -357,7 +369,7 @@ def translate_chunk(text: str, session: requests.Session) -> str:
         if response.status_code == 429:
             last_error = "HTTP 429 from Google Translate"
             try:
-                alternate = session.get(alternate_url, params=params, headers=headers, timeout=90)
+                alternate = paced_google_request(session, "GET", alternate_url, params=params, headers=headers, timeout=90)
                 if alternate.ok:
                     return decoded(alternate)
             except requests.RequestException:
@@ -399,11 +411,23 @@ def translate_sanskrit(lines: list[str], title: str) -> str:
         chunks.append("\n".join(current))
     session = requests.Session()
     translated = []
+    safe_title = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+    block_cache = CACHE_DIR / "blocks"
+    block_cache.mkdir(parents=True, exist_ok=True)
     for i, chunk in enumerate(chunks, 1):
-        translated.append(translate_chunk(chunk, session))
+        digest = hashlib.sha256(chunk.encode("utf-8")).hexdigest()[:12]
+        block_path = block_cache / f"v1-{safe_title}-{i:04d}-{digest}.txt"
+        if block_path.exists() and block_path.stat().st_size:
+            block_translation = block_path.read_text(encoding="utf-8")
+        else:
+            block_translation = translate_chunk(chunk, session)
+            if block_translation:
+                temporary = block_path.with_suffix(".tmp")
+                temporary.write_text(block_translation, encoding="utf-8")
+                temporary.replace(block_path)
+        translated.append(block_translation)
         if i % 25 == 0:
             print(f"{title}: translated {i}/{len(chunks)} source blocks", flush=True)
-        time.sleep(0.18)
     return "\n\n".join(t for t in translated if t)
 
 
