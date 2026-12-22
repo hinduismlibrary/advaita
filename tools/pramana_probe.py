@@ -1,14 +1,31 @@
-import requests, json
+import requests, json, time
 
 BASE = "https://indike.org/pramana/api"
 PATH = "in.niti.dharma.upasmrti.samuccaya.smrtisandarbha"
 s = requests.Session()
 s.headers.update({"User-Agent": "SmritiSandarbhaTranslation/1.0"})
-r = s.get(BASE + "/schema", timeout=60)
-print("SCHEMA", r.status_code, r.text[:10000])
-q = """SELECT s.loc, s.parent, s.depth, s.kind, s.label, s.title, s.text
-FROM segment s JOIN doc d ON d.id=s.doc_id
-WHERE d.path='""" + PATH + """'
-ORDER BY s.ord LIMIT 5000"""
-r = s.post(BASE + "/sql", json={"sql": q}, timeout=120)
-print("SQL", r.status_code, r.headers.get("content-type"), len(r.content), r.text[:3000])
+offset = 0
+total = None
+rows = []
+while total is None or offset < total:
+    r = s.get(BASE + "/segments/" + PATH, params={"offset":offset,"limit":100}, timeout=60)
+    r.raise_for_status()
+    d = r.json()
+    total = int(d["total"])
+    rows.extend(d["segments"])
+    nxt = d.get("next")
+    if nxt is None:
+        break
+    offset = int(nxt)
+    time.sleep(0.35)
+print("FETCHED", total, len(rows))
+current = None
+for x in rows:
+    if x.get("depth") == 1 and not x.get("parent"):
+        if current:
+            print("ROOT", json.dumps(current, ensure_ascii=False))
+        current = {"loc":x.get("loc"),"title":x.get("title"),"label":x.get("label"),"first":None}
+    elif current and current["first"] is None and x.get("scan"):
+        current["first"] = {"loc":x.get("loc"),"scan":x.get("scan"),"text":(x.get("text") or "")[:120]}
+if current:
+    print("ROOT", json.dumps(current, ensure_ascii=False))
