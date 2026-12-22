@@ -124,7 +124,7 @@ def main():
                         if home_header_at_tablet:
                             assert not mobile_bar.is_visible() and not sidebar.is_visible(), (route, mobile_width)
                             assert page.locator("header.vd-global-header").is_visible(), (route, mobile_width)
-                            assert page.get_by_role("searchbox", name="Search the library").is_visible(), (route, mobile_width)
+                            assert page.locator("header.vd-global-header .vd-search-form input").is_visible(), (route, mobile_width)
                         else:
                             assert mobile_bar.is_visible() and not sidebar.is_visible(), (route, mobile_width)
                             assert mobile_bar.locator(".vd-mobile-search").is_visible(), (route, mobile_width)
