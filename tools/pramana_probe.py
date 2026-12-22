@@ -1,11 +1,16 @@
 import requests,json
 BASE="https://indike.org/pramana/api"
-terms=["manu","narada","atri","visnu","samvarta","daksa","angiras","satatapa","parasara","harita","yajnavalkya","katyayana","apastamba","sankha","likhita","vasistha","usanas","brhaspati","vyasa","devala","prajapati","asvalayana","baudhayana","gautama","yama","aruna","pulastya","budha","kasyapa","vyaghrapada","kapila","vadhula","visvamitra","lohita","narayana","sandilya","kanva","dalbhya","bharadvaja","markandeya","laugakshi"]
-clauses=[]
-for t in terms:
-    clauses.append(f"lower(path) LIKE '%{t}%' OR lower(title) LIKE '%{t}%' OR lower(title_en) LIKE '%{t}%'")
-q="SELECT path,kind,title,title_en,summary,nseg,nwords,default_tr FROM doc WHERE path LIKE 'in.niti.dharma.%' AND kind='text' AND ("+" OR ".join(f"({c})" for c in clauses)+") ORDER BY path"
-r=requests.post(BASE+"/sql",json={"sql":q},timeout=120)
-print("STATUS",r.status_code,len(r.content))
-d=r.json()
-for row in d.get("rows",[]): print("DOC",json.dumps(row,ensure_ascii=False))
+S=requests.Session()
+for path in ["in.niti.dharma.upasmrti.samuccaya.smrtisandarbha~en-mt","in.niti.dharma.yajnavalkya","in.niti.dharma.yajnavalkya~en-mt","in.niti.dharma.upasmrti.atri-works.atri~en-mt"]:
+    for kind in ["page","segments"]:
+        url=f"{BASE}/{kind}/{path}"
+        params={"offset":0,"limit":3} if kind=="segments" else {}
+        try:
+            r=S.get(url,params=params,timeout=60)
+            print("GET",kind,path,r.url,r.status_code,len(r.content))
+            d=r.json()
+            if kind=="page":
+                print("PAGE",json.dumps({k:d.get(k) for k in ["path","title","title_en","versions","toc"]},ensure_ascii=False)[:5000])
+            else:
+                print("SEGS",json.dumps(d,ensure_ascii=False)[:7000])
+        except Exception as e: print("ERROR",type(e).__name__,str(e))
