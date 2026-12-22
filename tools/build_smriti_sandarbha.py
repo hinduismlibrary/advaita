@@ -299,11 +299,14 @@ def translate_chunk(text: str, session: requests.Session) -> str:
     last_error = None
     for attempt in range(7):
         try:
-            r = session.get(url, params=params, timeout=90)
+            # Sanskrit in Devanagari expands several-fold when URL encoded;
+            # POST keeps these translation batches below the gateway URL limit.
+            r = session.post(url, data=params, timeout=90)
             if r.status_code in (429, 500, 502, 503, 504):
                 time.sleep(min(2 ** attempt, 25))
                 continue
-            r.raise_for_status()
+            if r.status_code >= 400:
+                raise RuntimeError(f"Translation endpoint returned HTTP {r.status_code}: {r.text[:160]}")
             data = r.json()
             return " ".join(str(part[0]) for part in data[0] if part and part[0]).strip()
         except Exception as exc:
