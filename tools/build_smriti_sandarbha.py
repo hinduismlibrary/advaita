@@ -187,6 +187,7 @@ API_MT_PATHS = {
     "in.niti.dharma.upasmrti.markandeya",
     "in.niti.dharma.acara.ahnika.sakhiya.nityakarmavidhi",
 }
+API_CACHE: dict[tuple[str, bool], list[dict]] = {}
 
 
 def archive_download(name: str, dest: Path) -> None:
@@ -211,6 +212,9 @@ def decode_assets() -> None:
 
 
 def fetch_segments(path: str, translated: bool = True) -> list[dict]:
+    cache_key = (path, translated)
+    if cache_key in API_CACHE:
+        return API_CACHE[cache_key]
     api_path = path + "~en-mt" if translated else path
     base = "https://indike.org/pramana/api/segments/"
     result: list[dict] = []
@@ -230,6 +234,7 @@ def fetch_segments(path: str, translated: bool = True) -> list[dict]:
         total = page.get("total", offset)
         if offset >= total:
             break
+    API_CACHE[cache_key] = result
     return result
 
 
@@ -451,7 +456,9 @@ def cover_page(canvas, doc):
 
 def on_page(canvas, doc):
     canvas.saveState()
-    if doc.page > 1:
+    if doc.page == 1:
+        cover_page(canvas, doc)
+    else:
         canvas.setFillColor(PAPER)
         canvas.rect(0, 0, PAGE_W, PAGE_H, stroke=0, fill=1)
         canvas.setFillColor(MUTED)
@@ -540,7 +547,6 @@ def build() -> None:
     story = []
     # The cover is drawn by the first-page callback; the cream/red/teal palette
     # and traditional painting follow the user's supplied paperback reference.
-    story.append(Spacer(1, 1))
     story.append(PageBreak())
     story.append(Paragraph("THE LAW BOOKS OF THE SAGES", ParagraphStyle(
         "title", fontName="Cormorant-Bold", fontSize=25, leading=30,
@@ -572,8 +578,7 @@ def build() -> None:
     template = PageTemplate(id="pages", frames=[frame], onPage=on_page)
     doc = BaseDocTemplate(str(OUTPUT), pagesize=(PAGE_W, PAGE_H), title="The Law Books of the Sages — Smriti Sandarbha", author="", pageCompression=1)
     doc.addPageTemplates([template])
-    # Draw the cover on page one in a dedicated one-page document pass.
-    doc.build(story, onFirstPage=cover_page)
+    doc.build(story)
     if completed != 56 or not OUTPUT.exists() or OUTPUT.stat().st_size < 1_000_000:
         raise RuntimeError("The complete 56-text book was not generated")
     print(f"BUILT {OUTPUT} ({OUTPUT.stat().st_size} bytes)", flush=True)
