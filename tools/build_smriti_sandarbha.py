@@ -546,7 +546,7 @@ def estimate_verse_count(lines: list[str]) -> int:
     if not lines:
         return 1
     devanagari_digits = str.maketrans("०१२३४५६७८९", "0123456789")
-    marker = re.compile(r"[॥।|]+\\s*([०-९0-9]{1,4})\\s*(?:[॥।|]+)?\\s*$")
+    marker = re.compile(r"[॥।|]+\s*([०-९0-9]{1,4})\s*(?:[॥।|]+)?\s*$")
     limit = min(600, max(50, (len(lines) + 1) // 2 + 20))
     numbers = set()
     for line in lines:
@@ -795,6 +795,7 @@ def build() -> None:
         if len(translated) < 80:
             raise RuntimeError(f"Translation too short for {item.title}: {len(translated)} chars")
         chapters = make_chapter_contents(lines)
+        print(f"Contents {item.title}: {chapters}", flush=True)
         add_subcontents(story, item, chapters, styles)
         add_text(story, translated, item, styles)
         completed += 1
