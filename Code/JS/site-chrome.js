@@ -289,52 +289,13 @@ function bindReaderDisclosureState(){
   if(details&&details.matches&&details.matches("details"))syncReaderDisclosure(details);
  },true);
 }
-function applyHomepageReferenceFormat(){
- if(!document.body?.classList.contains("home-page"))return;
- document.querySelectorAll(".hp-section-title").forEach(heading=>{
-  heading.style.setProperty("display","block","important");
-  heading.style.setProperty("color","#202122","important");
-  heading.querySelectorAll("a").forEach(link=>link.style.setProperty("color","#202122","important"));
-  heading.querySelectorAll(".hp-section-en,.vd-label-en,.vd-label-iast,[lang^='sa-Latn']").forEach(label=>{
-   label.style.setProperty("display","block","important");
-   label.style.setProperty("color","#202122","important");
-   label.style.setProperty("-webkit-text-fill-color","#202122","important");
-   label.style.setProperty("visibility","visible","important");
-   label.style.setProperty("opacity","1","important");
-   label.style.setProperty("-webkit-text-fill-color","#202122","important");
-  });
-  heading.querySelectorAll(".hp-section-dev,.vd-label-dev,[lang^='sa-Deva']").forEach(label=>{
-   label.style.setProperty("display","none","important");
-  });
- });
- document.querySelectorAll(".hp-link-list > li > a").forEach(link=>{
-  link.style.setProperty("display","flex","important");
-  link.style.setProperty("flex-direction","column","important");
-  link.style.setProperty("align-items","flex-start","important");
-  link.style.setProperty("gap","2px","important");
-  link.querySelectorAll(".hp-link-en,.vd-label-en,.vd-label-iast,[lang^='sa-Latn']").forEach(label=>{
-   label.style.setProperty("order","1","important");
-   label.style.setProperty("display","block","important");
-   label.style.setProperty("margin","0","important");
-   label.style.setProperty("color",document.body.dataset.vdDocs==="1"?"#5143b7":"#0645ad","important");
-   label.style.setProperty("-webkit-text-fill-color",document.body.dataset.vdDocs==="1"?"#5143b7":"#0645ad","important");
-   label.style.setProperty("visibility","visible","important");
-   label.style.setProperty("opacity","1","important");
-  });
-  link.querySelectorAll(".hp-link-dev,.vd-label-dev,[lang^='sa-Deva']").forEach(label=>{
-   label.style.setProperty("order","2","important");
-   label.style.setProperty("display","none","important");
-  });
- });
-}
-
 function applyPageLabels(scope){
  const root=scope&&scope.nodeType===1?scope:(document.querySelector("main.site-main")||document.body);
  normalizeReaderControls(root);
  const selector="h1,h2,.hp-section-title,.shankara-card strong,.shankara-author,.shankara-section-heading,a,.site-footer p";
  const elements=[...(root.matches&&root.matches(selector)?[root]:[]),...root.querySelectorAll(selector)];
  elements.forEach(element=>{
-  if(element.closest(".vd-global-header,.vd-topic-directory,.vd-docs-sidebar")||element.dataset.vdBilingual==="true")return;
+  if(element.closest(".vd-global-header,.vd-topic-directory,.vd-docs-sidebar,.hp-home")||element.dataset.vdBilingual==="true")return;
   if(element.matches("a")&&element.querySelector(".shankara-card strong"))return;
   let target=element;
   if(!element.matches("a")){const link=element.querySelector(":scope > a");if(link)target=link;}
@@ -349,7 +310,6 @@ function applyPageLabels(scope){
    stackLabel(target,original,devanagariFor(original)||devanagari,isOriginalSanskritTitle(original)?"original":"english");
   }
  });
- applyHomepageReferenceFormat();
 }
 
 function addLink(parent,href,label,current){
@@ -443,7 +403,72 @@ function makeHeader(path){
   button.textContent="Search";
   stackLabel(button,"Search","अन्वेषणम्");
   form.append(label,input,button);
-  row.append(brand,toggle,nav,form);
+  if(path==="/advaita"||path==="/"){
+    form.classList.add("hp-library-search");
+    form.id="hp-library-search";
+    button.replaceChildren(document.createTextNode("Search"));
+    const searchOpen=document.createElement("button");
+    searchOpen.className="hp-library-search-open";
+    searchOpen.type="button";
+    searchOpen.setAttribute("aria-label","Search");
+    searchOpen.setAttribute("aria-expanded","false");
+    searchOpen.setAttribute("aria-controls","hp-library-search");
+    const searchLabel=document.createElement("span");
+    searchLabel.textContent="Search";
+    const searchShortcut=document.createElement("kbd");
+    searchShortcut.textContent=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent||"")?"⌘K":"Ctrl K";
+    searchOpen.append(searchLabel,searchShortcut);
+    form.append(searchOpen);
+    const openHomeSearch=()=>{
+      form.classList.add("is-open");
+      searchOpen.setAttribute("aria-expanded","true");
+      input.focus();
+    };
+    const closeHomeSearch=()=>{
+      form.classList.remove("is-open");
+      searchOpen.setAttribute("aria-expanded","false");
+      searchOpen.focus();
+    };
+    searchOpen.addEventListener("click",openHomeSearch);
+    input.addEventListener("keydown",event=>{
+      if(event.key==="Escape"){
+        event.preventDefault();
+        closeHomeSearch();
+      }
+    });
+    document.addEventListener("keydown",event=>{
+      if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==="k"){
+        event.preventDefault();
+        if(form.classList.contains("is-open"))input.focus();
+        else openHomeSearch();
+      }
+    });
+
+    const themeButton=document.createElement("button");
+    themeButton.className="hp-library-theme-toggle";
+    themeButton.type="button";
+    themeButton.setAttribute("data-theme-toggle","");
+    themeButton.setAttribute("aria-label","Toggle dark mode");
+    themeButton.innerHTML='<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg>';
+    const homeDarkQuery=window.matchMedia?window.matchMedia("(prefers-color-scheme: dark)"):null;
+    const homeTheme=()=>document.documentElement.dataset.theme||(homeDarkQuery&&homeDarkQuery.matches?"dark":"light");
+    const syncHomeTheme=()=>{
+      const dark=homeTheme()==="dark";
+      themeButton.setAttribute("aria-pressed",String(dark));
+      themeButton.title=dark?"Switch to light mode":"Switch to dark mode";
+    };
+    themeButton.addEventListener("click",()=>{
+      const next=homeTheme()==="dark"?"light":"dark";
+      document.documentElement.dataset.theme=next;
+      try{localStorage.setItem("theme",next)}catch(e){}
+      syncHomeTheme();
+    });
+    if(homeDarkQuery&&homeDarkQuery.addEventListener)homeDarkQuery.addEventListener("change",syncHomeTheme);
+    syncHomeTheme();
+    row.append(brand,toggle,nav,form,themeButton);
+  }else{
+    row.append(brand,toggle,nav,form);
+  }
   header.append(row);
   const crumbs=(path==="/advaita"||path==="/")?[]:makeCrumbs(path);
   if(crumbs.length){
