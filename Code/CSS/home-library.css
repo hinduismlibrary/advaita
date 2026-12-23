@@ -1,66 +1,261 @@
-/* Home page only: use a quiet, text-first library index inspired by firehymn's Library page. */
-/* Extra :is() specificity keeps the appended docs-design stylesheet from overriding these scoped rules. */
-/* Match firehymn's light and dark palette inside the homepage content only. */
-body#home-directory.home-page {
-  --home-library-bg: #ffffff;
-  --home-library-fg: #16171a;
-  --home-library-muted: #64666d;
-  --home-library-faint: #9a9ca3;
-  --home-library-rule: #e6e6e9;
-  --home-library-hover: #f3f3f5;
-  --home-library-code: #f4f4f6;
-  --home-library-mark: #fff0b3;
-  --home-library-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
-  --home-library-accent: #2f5bd3;
+/* Homepage styling matched to Firehymn's Library page. */
+html.home-library-shell {
+  --hl-bg: #ffffff;
+  --hl-fg: #16171a;
+  --hl-muted: #64666d;
+  --hl-faint: #9a9ca3;
+  --hl-rule: #e6e6e9;
+  --hl-hover: #f3f3f5;
+  --hl-accent: #2f5bd3;
+  --hl-code: #f4f4f6;
+  --hl-mark: #fff0b3;
+  --hl-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
   color-scheme: light;
+  background: var(--hl-bg);
+  color: var(--hl-fg);
+  scroll-padding-top: 3.5rem;
+  -webkit-text-size-adjust: 100%;
 }
 
-html[data-theme="dark"] body#home-directory.home-page {
-  --home-library-bg: #111214;
-  --home-library-fg: #e4e4e7;
-  --home-library-muted: #9a9ba1;
-  --home-library-faint: #66676d;
-  --home-library-rule: #26272b;
-  --home-library-hover: #1b1c1f;
-  --home-library-code: #1a1b1e;
-  --home-library-mark: #4a3f12;
-  --home-library-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
-  --home-library-accent: #8aa9ff;
+html.home-library-shell[data-theme="dark"] {
+  --hl-bg: #111214;
+  --hl-fg: #e4e4e7;
+  --hl-muted: #9a9ba1;
+  --hl-faint: #66676d;
+  --hl-rule: #26272b;
+  --hl-hover: #1b1c1f;
+  --hl-accent: #8aa9ff;
+  --hl-code: #1a1b1e;
+  --hl-mark: #4a3f12;
+  --hl-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
   color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
-  html:not([data-theme="light"]) body#home-directory.home-page {
-    --home-library-bg: #111214;
-    --home-library-fg: #e4e4e7;
-    --home-library-muted: #9a9ba1;
-    --home-library-faint: #66676d;
-    --home-library-rule: #26272b;
-    --home-library-hover: #1b1c1f;
-  --home-library-code: #1a1b1e;
-  --home-library-mark: #4a3f12;
-  --home-library-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
-    --home-library-accent: #8aa9ff;
+  html.home-library-shell:not([data-theme="light"]) {
+    --hl-bg: #111214;
+    --hl-fg: #e4e4e7;
+    --hl-muted: #9a9ba1;
+    --hl-faint: #66676d;
+    --hl-rule: #26272b;
+    --hl-hover: #1b1c1f;
+    --hl-accent: #8aa9ff;
+    --hl-code: #1a1b1e;
+    --hl-mark: #4a3f12;
+    --hl-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
     color-scheme: dark;
   }
 }
 
-body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .site-main {
-  background: var(--home-library-bg) !important;
-}
-
-body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-home {
+html.home-library-shell body#home-directory.home-page {
   box-sizing: border-box !important;
-  width: min(64rem, 100%) !important;
+  width: 100% !important;
+  max-width: 64rem !important;
+  min-height: 100vh !important;
   margin: 0 auto !important;
-  padding: 0 1.25rem 40px !important;
-  background: var(--home-library-bg) !important;
-  color: var(--home-library-fg) !important;
-  font: 400 15px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+  padding: 0 1.25rem 2.5rem !important;
+  background: var(--hl-bg) !important;
+  color: var(--hl-fg) !important;
+  font: 14px/1.42 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
   font-feature-settings: "tnum" 1 !important;
 }
 
-body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-home-header {
+html.home-library-shell body#home-directory.home-page > header.vd-global-header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 20 !important;
+  display: block !important;
+  margin: 0 0 1rem !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--hl-rule) !important;
+  background: var(--hl-bg) !important;
+  color: var(--hl-fg) !important;
+  box-shadow: none !important;
+}
+
+html.home-library-shell body#home-directory.home-page > header.vd-global-header .vd-nav-wrap {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 1rem !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0.75rem 0 0.5rem !important;
+}
+
+html.home-library-shell body#home-directory.home-page > header.vd-global-header .brand {
+  display: inline-block !important;
+  flex: 0 0 auto !important;
+  color: var(--hl-fg) !important;
+  font: 650 15px/1.3 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+  letter-spacing: 0.01em !important;
+  text-decoration: none !important;
+}
+
+html.home-library-shell body#home-directory.home-page > header.vd-global-header .vd-menu-toggle,
+html.home-library-shell body#home-directory.home-page > header.vd-global-header .vd-primary-nav {
+  display: none !important;
+}
+
+html.home-library-shell body#home-directory.home-page > header.vd-global-header .vd-search-form.hp-library-search {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 6px !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 0 0 auto !important;
+  padding: 0 !important;
+  color: var(--hl-muted) !important;
+}
+
+html.home-library-shell body#home-directory.home-page .hp-library-search-open,
+html.home-library-shell body#home-directory.home-page .hp-library-theme-toggle {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  height: 24px !important;
+  margin: 0 !important;
+  padding: 2px 6px !important;
+  border: 1px solid var(--hl-rule) !important;
+  border-radius: 4px !important;
+  background: var(--hl-bg) !important;
+  color: var(--hl-muted) !important;
+  font: 12px/1 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+}
+
+html.home-library-shell body#home-directory.home-page .hp-library-search-open:hover,
+html.home-library-shell body#home-directory.home-page .hp-library-theme-toggle:hover {
+  background: var(--hl-hover) !important;
+  color: var(--hl-fg) !important;
+}
+
+html.home-library-shell body#home-directory.home-page .hp-library-search-open kbd {
+  padding: 2px 4px !important;
+  border: 1px solid var(--hl-rule) !important;
+  border-bottom-width: 2px !important;
+  border-radius: 3px !important;
+  background: var(--hl-bg) !important;
+  color: var(--hl-muted) !important;
+  font: 10.5px/1 ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace !important;
+}
+
+html.home-library-shell body#home-directory.home-page .hp-library-theme-toggle {
+  width: 24px !important;
+  min-width: 24px !important;
+  padding: 2px !important;
+}
+
+html.home-library-shell body#home-directory.home-page .hp-library-theme-toggle svg {
+  display: block !important;
+  width: 14px !important;
+  height: 14px !important;
+}
+
+html.home-library-shell body#home-directory.home-page .hp-library-search:not(.is-open) input,
+html.home-library-shell body#home-directory.home-page .hp-library-search:not(.is-open) > button:not(.hp-library-search-open) {
+  display: none !important;
+}
+
+html.home-library-shell body#home-directory.home-page .hp-library-search.is-open input {
+  display: block !important;
+  flex: 0 1 18rem !important;
+  width: clamp(9rem, 28vw, 18rem) !important;
+  min-width: 0 !important;
+  height: 24px !important;
+  margin: 0 !important;
+  padding: 2px 6px !important;
+  border: 1px solid var(--hl-rule) !important;
+  border-radius: 4px !important;
+  outline: 0 !important;
+  background: var(--hl-bg) !important;
+  color: var(--hl-fg) !important;
+  font: 12px/1.3 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+}
+
+html.home-library-shell body#home-directory.home-page .hp-library-search.is-open input::placeholder {
+  color: var(--hl-muted) !important;
+}
+
+html.home-library-shell body#home-directory.home-page .hp-library-search.is-open > button:not(.hp-library-search-open) {
+  display: inline-flex !important;
+  align-items: center !important;
+  height: 24px !important;
+  margin: 0 !important;
+  padding: 2px 6px !important;
+  border: 1px solid var(--hl-rule) !important;
+  border-radius: 4px !important;
+  background: var(--hl-bg) !important;
+  color: var(--hl-muted) !important;
+  font: 12px/1 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+  box-shadow: none !important;
+}
+
+html.home-library-shell body#home-directory.home-page .hp-library-search.is-open > button:not(.hp-library-search-open):hover {
+  background: var(--hl-hover) !important;
+  color: var(--hl-fg) !important;
+}
+
+html.home-library-shell body#home-directory.home-page .hp-library-search.is-open .hp-library-search-open {
+  display: none !important;
+}
+
+html.home-library-shell body#home-directory.home-page > .vd-mobile-bar {
+  display: none !important;
+}
+
+html.home-library-shell body#home-directory.home-page :is(
+  aside,
+  .sidebar,
+  .vd-docs-sidebar,
+  .vd-mobile-library,
+  .vd-page-toc,
+  .page-toc,
+  .contents-sidebar,
+  .contents-rail,
+  .contents-nav,
+  .side-contents,
+  .sidebar-contents,
+  [data-page-toc],
+  [aria-label*="contents" i],
+  [class*="toc" i],
+  [id*="toc" i]
+) {
+  display: none !important;
+}
+
+html.home-library-shell body#home-directory.home-page > main.site-main {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: var(--hl-bg) !important;
+  color: var(--hl-fg) !important;
+}
+
+html.home-library-shell body#home-directory.home-page .hp-home {
+  display: block !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: var(--hl-bg) !important;
+  color: var(--hl-fg) !important;
+  font: 15px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+  font-feature-settings: "tnum" 1 !important;
+}
+
+html.home-library-shell body#home-directory.home-page .hp-home-header {
   display: block !important;
   margin: 0 0 1rem !important;
   padding: 0 !important;
@@ -68,47 +263,41 @@ body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,bo
   background: transparent !important;
 }
 
-body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-home-header > h1 {
+html.home-library-shell body#home-directory.home-page .hp-home-header > h1 {
   display: block !important;
   margin: 0 0 4px !important;
   padding: 0 !important;
-  color: var(--home-library-fg) !important;
+  color: var(--hl-fg) !important;
   font: 700 1.45rem/1.2 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
   letter-spacing: -0.01em !important;
   text-align: left !important;
 }
 
-body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-home-title .hp-home-title-en {
-  display: block !important;
-  color: var(--home-library-fg) !important;
-  font: inherit !important;
-}
-
-body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-home-intro {
+html.home-library-shell body#home-directory.home-page .hp-home-intro {
   max-width: none !important;
   margin: 0 0 0.7em !important;
-  color: var(--home-library-fg) !important;
-  font: 400 15px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+  color: var(--hl-fg) !important;
+  font: inherit !important;
   text-align: left !important;
 }
 
-body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-home-intro p {
+html.home-library-shell body#home-directory.home-page .hp-home-intro p {
   margin: 0 !important;
   color: inherit !important;
 }
 
-body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-directory {
+html.home-library-shell body#home-directory.home-page .hp-directory {
   display: block !important;
   grid-template-columns: none !important;
   gap: 0 !important;
 }
 
-body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-column {
+html.home-library-shell body#home-directory.home-page .hp-column {
   display: contents !important;
   gap: 0 !important;
 }
 
-body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-panel {
+html.home-library-shell body#home-directory.home-page .hp-panel {
   display: block !important;
   margin: 0 !important;
   padding: 0 !important;
@@ -118,263 +307,99 @@ body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,bo
   box-shadow: none !important;
 }
 
-body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-section-title {
+html.home-library-shell body#home-directory.home-page .hp-section-title {
   margin: 1.4em 0 0.4em !important;
   padding: 0 !important;
   border: 0 !important;
-  color: var(--home-library-fg) !important;
+  color: var(--hl-fg) !important;
   font: 700 1.1rem/1.25 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
   letter-spacing: 0 !important;
   text-align: left !important;
 }
 
-body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-subsection-title {
+html.home-library-shell body#home-directory.home-page .hp-subsection-title {
   margin: 1.2em 0 0.3em !important;
   padding: 0 !important;
-  color: var(--home-library-fg) !important;
+  color: var(--hl-fg) !important;
   font: 700 1rem/1.3 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
   letter-spacing: 0 !important;
   text-align: left !important;
 }
 
-body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-section-title .hp-section-en {
+html.home-library-shell body#home-directory.home-page .hp-section-title .hp-section-en {
   display: inline !important;
-  color: var(--home-library-fg) !important;
-  -webkit-text-fill-color: var(--home-library-fg) !important;
+  color: var(--hl-fg) !important;
+  -webkit-text-fill-color: var(--hl-fg) !important;
   font: inherit !important;
   letter-spacing: 0 !important;
-  text-align: left !important;
 }
 
-body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-section-title a,
-body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-section-title a:visited {
-  color: var(--home-library-fg) !important;
+html.home-library-shell body#home-directory.home-page .hp-section-title a,
+html.home-library-shell body#home-directory.home-page .hp-section-title a:visited {
+  color: var(--hl-fg) !important;
   text-decoration: none !important;
 }
 
-body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-link-list {
+html.home-library-shell body#home-directory.home-page .hp-link-list {
   list-style: disc !important;
   margin: 0 0 0.7em !important;
   padding: 0 0 0 1.3em !important;
 }
 
-body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-link-list li {
+html.home-library-shell body#home-directory.home-page .hp-link-list li {
   margin: 0.15em 0 !important;
   padding: 0 !important;
   border: 0 !important;
   list-style: disc outside !important;
-  color: var(--home-library-fg) !important;
+  color: var(--hl-fg) !important;
   font: inherit !important;
 }
 
-body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-link-list a,
-body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-link-list a:visited {
+html.home-library-shell body#home-directory.home-page .hp-link-list a,
+html.home-library-shell body#home-directory.home-page .hp-link-list a:visited {
   display: inline !important;
   padding: 0 !important;
-  color: var(--home-library-accent) !important;
-  -webkit-text-fill-color: var(--home-library-accent) !important;
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
-  font-size: 15px !important;
-  font-style: normal !important;
-  font-weight: 400 !important;
-  line-height: 1.45 !important;
+  color: var(--hl-accent) !important;
+  -webkit-text-fill-color: var(--hl-accent) !important;
+  font: inherit !important;
   text-decoration: none !important;
   text-underline-offset: 2px !important;
 }
 
-body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-link-list a:hover,
-body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-link-list a:focus-visible {
-  color: var(--home-library-accent) !important;
-  -webkit-text-fill-color: var(--home-library-accent) !important;
+html.home-library-shell body#home-directory.home-page .hp-link-list a:hover,
+html.home-library-shell body#home-directory.home-page .hp-link-list a:focus-visible {
+  color: var(--hl-accent) !important;
+  -webkit-text-fill-color: var(--hl-accent) !important;
   text-decoration: underline !important;
 }
 
-@media (max-width: 680px) {
-  body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-home {
-    width: 100% !important;
-    padding: 0 1.25rem 32px !important;
-  }
-
-  body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-home > h1 {
-    font-size: 1.45rem !important;
-  }
+html.home-library-shell body#home-directory.home-page .hp-link-list .hp-link-desc {
+  color: var(--hl-fg) !important;
+  -webkit-text-fill-color: var(--hl-fg) !important;
+  font: inherit !important;
 }
 
-
-/* Reference shell and palette: remove the home-page contents rail and use the reference header colors. */
-html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) {
-  margin: 0 !important;
-  width: 100% !important;
-  max-width: none !important;
-  padding: 0 !important;
-  background: var(--home-library-bg) !important;
-  color: var(--home-library-fg) !important;
-}
-
-html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .vd-docs-sidebar,
-html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .vd-mobile-library {
-  display: none !important;
-}
-
-html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > header.vd-global-header {
-  position: sticky !important;
-  top: 0 !important;
-  z-index: 200 !important;
-  display: block !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  background: var(--home-library-bg) !important;
-  color: var(--home-library-fg) !important;
-  border: 0 !important;
-  border-bottom: 1px solid var(--home-library-rule) !important;
-  box-shadow: none !important;
-}
-
-html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > header.vd-global-header .vd-nav-wrap {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 1rem !important;
-  width: min(64rem, calc(100% - 2.5rem)) !important;
-  max-width: 64rem !important;
-  min-height: 0 !important;
-  margin: 0 auto !important;
-  padding: 0.75rem 0 0.5rem !important;
-}
-
-html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > header.vd-global-header .brand {
-  display: inline-block !important;
-  flex: 0 0 auto !important;
-  color: var(--home-library-fg) !important;
-  font: 650 15px/1.3 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
-  letter-spacing: 0.01em !important;
-  text-decoration: none !important;
-}
-
-html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > header.vd-global-header .vd-primary-nav,
-html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > header.vd-global-header .vd-menu-toggle {
-  display: none !important;
-}
-
-html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > header.vd-global-header .vd-search-form {
-  display: flex !important;
-  align-items: center !important;
-  gap: 6px !important;
-  flex: 0 1 34rem !important;
-  width: auto !important;
-  max-width: 34rem !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  color: var(--home-library-muted) !important;
-}
-
-html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > header.vd-global-header .vd-search-form input {
-  flex: 1 1 auto !important;
-  width: auto !important;
-  min-width: 0 !important;
-  height: 30px !important;
-  padding: 4px 8px !important;
-  border: 1px solid var(--home-library-rule) !important;
-  border-radius: 4px !important;
-  outline: 0 !important;
-  background: var(--home-library-bg) !important;
-  color: var(--home-library-fg) !important;
-  font: 14px/1.3 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
-}
-
-html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > header.vd-global-header .vd-search-form input::placeholder {
-  color: var(--home-library-muted) !important;
-}
-
-html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > header.vd-global-header .vd-search-form button {
-  flex: 0 0 auto !important;
-  height: 24px !important;
-  padding: 2px 6px !important;
-  border: 1px solid var(--home-library-rule) !important;
-  border-radius: 4px !important;
-  background: var(--home-library-bg) !important;
-  color: var(--home-library-muted) !important;
-  font: 12px/1 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
-  box-shadow: none !important;
-}
-
-html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > header.vd-global-header .vd-search-form button:hover,
-html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > header.vd-global-header .vd-search-form button:focus-visible {
-  background: var(--home-library-hover) !important;
-  color: var(--home-library-fg) !important;
-}
-
-html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) #vd-analytics-panel {
-  border-color: var(--home-library-rule) !important;
-  background: var(--home-library-bg) !important;
-  color: var(--home-library-fg) !important;
-}
-
-html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) #vd-analytics-panel a {
-  color: var(--home-library-accent) !important;
-}
-
-html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) :is(#vd-analytics-panel button, #vd-analytics-settings) {
-  border-color: var(--home-library-rule) !important;
-  background: var(--home-library-bg) !important;
-  color: var(--home-library-muted) !important;
-}
-
-html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) :is(#vd-analytics-panel button:hover, #vd-analytics-settings:hover) {
-  background: var(--home-library-hover) !important;
-  color: var(--home-library-fg) !important;
-}
-
-html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) :focus-visible {
-  outline: 2px solid var(--home-library-accent) !important;
+html.home-library-shell body#home-directory.home-page :focus-visible {
+  outline: 2px solid var(--hl-accent) !important;
   outline-offset: 1px !important;
   border-radius: 2px !important;
 }
 
-@media (min-width: 761px) {
-  html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > .vd-mobile-bar {
+@media (max-width: 620px) {
+  html.home-library-shell body#home-directory.home-page {
+    padding-right: 1.25rem !important;
+    padding-left: 1.25rem !important;
+  }
+
+  html.home-library-shell body#home-directory.home-page > header.vd-global-header .vd-nav-wrap {
+    gap: 0.5rem !important;
+  }
+
+  html.home-library-shell body#home-directory.home-page .hp-library-search-open kbd {
     display: none !important;
   }
-}
 
-@media (max-width: 760px) {
-  html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > header.vd-global-header {
-    display: none !important;
+  html.home-library-shell body#home-directory.home-page .hp-library-search.is-open input {
+    width: min(42vw, 12rem) !important;
   }
-
-  html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > .vd-mobile-bar {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) auto !important;
-    background: var(--home-library-bg) !important;
-    color: var(--home-library-fg) !important;
-    border-bottom: 1px solid var(--home-library-rule) !important;
-    box-shadow: none !important;
-  }
-
-  html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > .vd-mobile-bar .vd-mobile-brand {
-    grid-column: 1 !important;
-    justify-self: start !important;
-    color: var(--home-library-fg) !important;
-  }
-
-  html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > .vd-mobile-bar .vd-mobile-search {
-    grid-column: 2 !important;
-    color: var(--home-library-fg) !important;
-  }
-
-  html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > main.site-main {
-    width: 100% !important;
-    max-width: 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    background: var(--home-library-bg) !important;
-  }
-}
-
-
-/* Match Firehymn's inline white description after each blue title link. */
-body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-link-list .hp-link-desc {
-  color: var(--home-library-fg) !important;
-  -webkit-text-fill-color: var(--home-library-fg) !important;
-  font: inherit !important;
 }
