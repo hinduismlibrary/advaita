@@ -480,7 +480,7 @@ function makeHeader(path){
     syncHomeTheme();
     const homeHeader=header;
     const syncHomeLayout=()=>{
-      const desktop=window.innerWidth>760;
+      const desktop=window.innerWidth>740;
       homeHeader.style.setProperty("display",desktop?"block":"none","important");
       homeHeader.style.setProperty("visibility","visible","important");
       homeHeader.style.setProperty("opacity","1","important");
