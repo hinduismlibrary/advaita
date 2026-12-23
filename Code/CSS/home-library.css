@@ -477,3 +477,13 @@ body#home-directory.home-page .hp-mobile-home-bar {
     padding: 0 !important;
   }
 }
+
+@media (min-width: 761px) {
+  html body#home-directory.home-page[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > header.vd-global-header {
+    display: block !important;
+    position: sticky !important;
+    top: 0 !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+}
