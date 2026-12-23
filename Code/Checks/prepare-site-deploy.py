@@ -229,7 +229,10 @@ def ensure_docs_design(content: str, relative: str) -> str:
         f'<link rel="stylesheet" href="/advaita/assets/css/docs-design.css?v={DOCS_DESIGN_VERSION}">\n</head>',
         content, count=1)
     body = BODY_TAG.search(content)
-    content = content[:body.end()-1] + ' data-vd-docs="1">' + sidebar + mobile + content[body.end():]
+    # The homepage has its own single-column library layout; do not inject the
+    # shared desktop sidebar or mobile contents menu into it.
+    navigation = "" if not route else sidebar + mobile
+    content = content[:body.end()-1] + ' data-vd-docs="1">' + navigation + content[body.end():]
     return content
 
 
