@@ -87,7 +87,7 @@ def main():
                     if route:
                         assert sidebar.bounding_box()["width"] == 236, route
                     else:
-                        assert sidebar.bounding_box() is None, route
+                        assert sidebar.count() == 0, route
                     assert page.locator("main").first.is_visible(), route
                     main_x = page.locator("main").first.bounding_box()["x"]
                     assert main_x >= (235 if route else 0), (route, main_x)
