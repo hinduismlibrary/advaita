@@ -311,8 +311,10 @@ def prepare(site: Path) -> tuple[int, int]:
                     nav = nav.replace('<a href="/advaita/pages/indology/">Indology</a>', '<a href="/advaita/pages/purana-library/">Puranas</a><a href="/advaita/pages/indology/">Indology</a>')
                 return nav
             updated = re.sub(r'<nav aria-label="Primary navigation">[\s\S]*?</nav>', align_navigation, updated)
-        updated = ensure_varna_theme(updated, relative)
-        if HEAD_CLOSE.search(updated) and BODY_TAG.search(updated) and 'reading-layout.css' not in updated:
+        is_homepage = relative == "index.html" and 'id="home-directory"' in updated
+        if not is_homepage:
+            updated = ensure_varna_theme(updated, relative)
+        if not is_homepage and HEAD_CLOSE.search(updated) and BODY_TAG.search(updated) and 'reading-layout.css' not in updated:
             updated = HEAD_CLOSE.sub('<link rel="stylesheet" href="/advaita/assets/css/reading-layout.css?v=20261209-consistency-4">\\n</head>', updated, count=1)
         # Retain the historical #documents URL, but give legacy mobile headers
         # the same subject-based terminology as the new library.
