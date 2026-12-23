@@ -221,9 +221,15 @@ jobs:
           set -euo pipefail
           for attempt in $(seq 1 12); do
             if curl --fail --silent --show-error --location --max-time 20 "${PAGE_URL%/}/?release=${GITHUB_SHA}" -o /tmp/vd-subject-home.html \
-              && grep -Fq 'docs-design.css?v=20261216-defending-dharma-3' /tmp/vd-subject-home.html \
-              && grep -Fq 'Defending Dharma' /tmp/vd-subject-home.html \
-              && grep -Fq 'Theology &amp; Scriptural Authority' /tmp/vd-subject-home.html \
+              && ! grep -Fq 'docs-design.css?v=20261216-defending-dharma-3' /tmp/vd-subject-home.html \
+              && grep -Fq 'Index of Hindu Scriptures' /tmp/vd-subject-home.html \
+              && grep -Fq 'Varna and Social Topics' /tmp/vd-subject-home.html \
+              && grep -Fq 'Other Topics' /tmp/vd-subject-home.html \
+              && grep -Fq 'Advaita treatises and stotrams' /tmp/vd-subject-home.html \
+              && grep -Fq 'History &amp; Indology' /tmp/vd-subject-home.html \
+              && grep -Fq 'class="hp-mobile-home-bar"' /tmp/vd-subject-home.html \
+              && ! grep -Fq 'vd-docs-sidebar' /tmp/vd-subject-home.html \
+              && ! grep -Fq 'vd-mobile-library' /tmp/vd-subject-home.html \
               && grep -Fq 'vd-topic-directory' /tmp/vd-subject-home.html; then
               if curl --fail --silent --show-error --location --max-time 20 "${PAGE_URL%/}/articles/hinduism-on-women/?release=${GITHUB_SHA}" -o /tmp/vd-outline-page.html \
                 && grep -Fq 'docs-design.css?v=20261216-defending-dharma-3' /tmp/vd-outline-page.html \
