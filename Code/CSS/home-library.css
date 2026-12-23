@@ -433,7 +433,7 @@ body#home-directory.home-page .hp-mobile-home-bar {
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 700px) {
   body#home-directory.home-page > header.vd-global-header {
     display: none !important;
   }
