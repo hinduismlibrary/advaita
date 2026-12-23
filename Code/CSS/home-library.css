@@ -520,3 +520,56 @@ body#home-directory.home-page .hp-mobile-home-bar {
     opacity: 1 !important;
   }
 }
+
+
+/* Keep optional consent compact and on the homepage palette. */
+body#home-directory.home-page #vd-analytics-panel {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 0 1rem !important;
+  padding: 8px 10px !important;
+  border-color: var(--hl-rule) !important;
+  border-radius: 3px !important;
+  background: var(--hl-bg) !important;
+  color: var(--hl-muted) !important;
+  font: 12px/1.42 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif !important;
+}
+
+body#home-directory.home-page #vd-analytics-panel p {
+  margin: 0 0 6px !important;
+  color: var(--hl-muted) !important;
+  font: inherit !important;
+}
+
+body#home-directory.home-page #vd-analytics-panel a {
+  color: var(--hl-accent) !important;
+}
+
+body#home-directory.home-page #vd-analytics-panel .vd-analytics-actions {
+  gap: 6px !important;
+}
+
+body#home-directory.home-page #vd-analytics-panel button {
+  min-height: 28px !important;
+  padding: 3px 8px !important;
+  border-color: var(--hl-rule) !important;
+  border-radius: 3px !important;
+  background: var(--hl-bg) !important;
+  color: var(--hl-fg) !important;
+  font: 500 12px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif !important;
+}
+
+body#home-directory.home-page #vd-analytics-panel button:hover {
+  background: var(--hl-hover) !important;
+}
+
+body#home-directory.home-page #vd-analytics-settings-wrap {
+  margin: 8px 0 0 !important;
+  text-align: left !important;
+}
+
+body#home-directory.home-page #vd-analytics-settings {
+  padding: 2px 0 !important;
+  color: var(--hl-muted) !important;
+  font: 11px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif !important;
+}
