@@ -80,6 +80,7 @@ def run() -> None:
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(headless=True)
                 page = browser.new_page(viewport={"width": 1366, "height": 900})
+                page.emulate_media(color_scheme="dark")
                 browser_errors = []
                 javascript_errors = []
                 page.on("console", lambda message: browser_errors.append(message.text) if message.type == "error" else None)
@@ -149,6 +150,7 @@ def run() -> None:
                 assert page.locator("body > header.vd-global-header:visible").count() == 0, "Desktop header should be hidden on mobile"
                 assert page.locator(".vd-docs-sidebar:visible, .side-toc:visible, [data-page-toc]:visible").count() == 0
                 report["home_mobile"] = {"brand": "visible", "search": "visible", "contents_sidebar": "absent"}
+                page.emulate_media(color_scheme="light")
 
                 page.set_viewport_size({"width": 1366, "height": 900})
                 page.goto(base + "articles/a-defence-of-the-manusmriti/", wait_until="domcontentloaded")
