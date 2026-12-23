@@ -224,10 +224,12 @@ def ensure_docs_design(content: str, relative: str) -> str:
         '<a class="vd-mobile-search" href="/advaita/search/" aria-label="Search the library"><span aria-hidden="true"></span></a>'
         '</div>'
     )
-    # The new skin is intentionally a single, removable late stylesheet.
-    content = HEAD_CLOSE.sub(
-        f'<link rel="stylesheet" href="/advaita/assets/css/docs-design.css?v={DOCS_DESIGN_VERSION}">\n</head>',
-        content, count=1)
+    # The homepage has its own complete Firehymn-style skin; the shared docs
+    # stylesheet is reserved for the reading and index pages.
+    if route:
+        content = HEAD_CLOSE.sub(
+            f'<link rel="stylesheet" href="/advaita/assets/css/docs-design.css?v={DOCS_DESIGN_VERSION}">\n</head>',
+            content, count=1)
     body = BODY_TAG.search(content)
     # The homepage uses its own single-column library layout. Keep only the
     # compact mobile brand/search bar; omit both contents navigation menus.
