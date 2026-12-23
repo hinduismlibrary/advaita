@@ -401,10 +401,8 @@ body#home-directory.home-page :focus-visible {
   }
 }
 
-@media (min-width: 761px) {
-  body#home-directory.home-page .vd-mobile-bar {
-    display: none !important;
-  }
+body#home-directory.home-page .hp-mobile-home-bar {
+  display: none !important;
 }
 
 @media (min-width: 761px) and (max-width: 900px) {
@@ -432,24 +430,44 @@ body#home-directory.home-page :focus-visible {
     display: none !important;
   }
 
-  body#home-directory.home-page .vd-mobile-bar {
+  body#home-directory.home-page .hp-mobile-home-bar {
     display: grid !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 20 !important;
     grid-template-columns: minmax(0, 1fr) auto !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    min-height: 52px !important;
+    margin: 0 0 1rem !important;
+    padding: 0 !important;
+    border-bottom: 1px solid var(--hl-rule) !important;
     background: var(--hl-bg) !important;
     color: var(--hl-fg) !important;
-    border-bottom: 1px solid var(--hl-rule) !important;
     box-shadow: none !important;
+    font: 14px/1.42 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
   }
 
-  body#home-directory.home-page .vd-mobile-bar .vd-mobile-brand {
+  body#home-directory.home-page .hp-mobile-home-bar .vd-mobile-brand {
     grid-column: 1 !important;
     justify-self: start !important;
     color: var(--hl-fg) !important;
+    font: 650 15px/1.3 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+    letter-spacing: 0.01em !important;
+    text-decoration: none !important;
   }
 
-  body#home-directory.home-page .vd-mobile-bar .vd-mobile-search {
+  body#home-directory.home-page .hp-mobile-home-bar .vd-mobile-search {
+    display: flex !important;
     grid-column: 2 !important;
-    color: var(--hl-fg) !important;
+    justify-self: end !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 44px !important;
+    min-height: 44px !important;
+    color: var(--hl-muted) !important;
+    text-decoration: none !important;
   }
 
   body#home-directory.home-page > main.site-main {

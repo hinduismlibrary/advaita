@@ -229,7 +229,16 @@ def ensure_docs_design(content: str, relative: str) -> str:
         f'<link rel="stylesheet" href="/advaita/assets/css/docs-design.css?v={DOCS_DESIGN_VERSION}">\n</head>',
         content, count=1)
     body = BODY_TAG.search(content)
-    content = content[:body.end()-1] + ' data-vd-docs="1">' + sidebar + mobile + content[body.end():]
+    # The homepage uses its own single-column library layout. Keep only the
+    # compact mobile brand/search bar; omit both contents navigation menus.
+    home_mobile = (
+        '<div class="hp-mobile-home-bar" data-pagefind-ignore>'
+        '<a class="vd-mobile-brand" href="/advaita/">Vivekadrishti</a>'
+        '<a class="vd-mobile-search" href="/advaita/search/" aria-label="Search the library"><span aria-hidden="true"></span></a>'
+        '</div>'
+    )
+    navigation = home_mobile if not route else sidebar + mobile
+    content = content[:body.end()-1] + ' data-vd-docs="1">' + navigation + content[body.end():]
     return content
 
 
