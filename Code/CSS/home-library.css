@@ -213,7 +213,6 @@ body#home-directory.home-page :is(
   aside,
   .sidebar,
   .vd-docs-sidebar,
-  .vd-mobile-library,
   .vd-page-toc,
   .page-toc,
   .contents-sidebar,
@@ -426,6 +425,10 @@ body#home-directory.home-page :focus-visible {
 
 @media (max-width: 760px) {
   body#home-directory.home-page > header.vd-global-header {
+    display: none !important;
+  }
+
+  body#home-directory.home-page .vd-mobile-library {
     display: none !important;
   }
 
