@@ -63,6 +63,10 @@ function addFavicon(){
 }
 function addStyles(){
   const homePage=!!document.body&&document.body.id==="home-directory";
+  if(homePage){
+    document.querySelectorAll('link[data-viveka-site-chrome],link[href*="site-chrome.css"]').forEach(node=>node.remove());
+    return;
+  }
   let link=document.querySelector('link[data-viveka-site-chrome],link[href*="site-chrome.css"]');
   const placeStyles=()=>{
     const homeStyles=document.querySelector('link[href*="home-library.css"]');

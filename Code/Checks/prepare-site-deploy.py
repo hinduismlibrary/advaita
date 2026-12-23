@@ -70,22 +70,26 @@ def ensure_shared_chrome(content: str) -> str:
     if 'data-article-standard="1"' in content or 'data-article-tool="1"' in content:
         return content
 
-    versioned_href = f'/advaita/assets/css/site-chrome.css?v={CACHE_VERSION}'
-    chrome_link = CHROME_LINK_TAG.search(content)
-    if chrome_link:
-        tag = chrome_link.group(0)
-        if CHROME_LINK_HREF.search(tag):
-            tag = CHROME_LINK_HREF.sub(f'href="{versioned_href}"', tag, count=1)
-            content = content[:chrome_link.start()] + tag + content[chrome_link.end():]
+    is_homepage = 'id="home-directory"' in content
+    if is_homepage:
+        content = CHROME_LINK_TAG.sub("", content)
     else:
-        link = f'  <link rel="stylesheet" href="{versioned_href}">\n'
-        head_close = HEAD_CLOSE.search(content)
-        if head_close:
-            content = content[:head_close.start()] + link + content[head_close.start():]
+        versioned_href = f'/advaita/assets/css/site-chrome.css?v={CACHE_VERSION}'
+        chrome_link = CHROME_LINK_TAG.search(content)
+        if chrome_link:
+            tag = chrome_link.group(0)
+            if CHROME_LINK_HREF.search(tag):
+                tag = CHROME_LINK_HREF.sub(f'href="{versioned_href}"', tag, count=1)
+                content = content[:chrome_link.start()] + tag + content[chrome_link.end():]
         else:
-            head_open = HEAD_OPEN.search(content)
-            if head_open:
-                content = content[:head_open.end()] + "\n" + link + content[head_open.end():]
+            link = f'  <link rel="stylesheet" href="{versioned_href}">\n'
+            head_close = HEAD_CLOSE.search(content)
+            if head_close:
+                content = content[:head_close.start()] + link + content[head_close.start():]
+            else:
+                head_open = HEAD_OPEN.search(content)
+                if head_open:
+                    content = content[:head_open.end()] + "\n" + link + content[head_open.end():]
 
     body = BODY_TAG.search(content)
     if body:
