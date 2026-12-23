@@ -153,8 +153,16 @@ for path in SITE.rglob("*.html"):
         continue
     if not (expected_loader if prepared else LOADER).search(source):
         missing.append(relative)
-    if prepared and (expected_css not in source or 'vd-chrome-page' not in source):
-        missing.append(relative + ' (shared CSS or body class missing)')
+    if prepared:
+        has_chrome_body = 'vd-chrome-page' in source
+        is_standalone_home = relative == "index.html" and 'id="home-directory"' in source
+        if is_standalone_home:
+            if expected_css in source or 'home-library.css' not in source:
+                missing.append(relative + ' (standalone homepage stylesheet missing or shared chrome CSS present)')
+            if not has_chrome_body:
+                missing.append(relative + ' (shared body class missing)')
+        elif expected_css not in source or not has_chrome_body:
+            missing.append(relative + ' (shared CSS or body class missing)')
 
 if missing:
     print(f"{len(missing)} of {checked} page documents lack the shared chrome at supported cache versions {SUPPORTED_THEME_VERSIONS}:")
