@@ -46,7 +46,7 @@ def main():
                     response = page.goto(base + route, wait_until="domcontentloaded")
                     assert response and response.ok, route
                     sidebar = page.locator(".vd-docs-sidebar")
-                    assert sidebar.is_visible(), route
+                    assert sidebar.is_visible() == bool(route), route
                     assert sidebar.locator('nav[aria-label="Library navigation"]').count() == 1, route
                     assert sidebar.locator("a").count() >= 20, route
                     expected_subjects = ["Defending Dharma", "Scriptures", "Learn Sanskrit", "Advaita Vedānta", "Theology & Scriptural Authority", "Eastern Philosophy", "History & Indology"]
@@ -70,9 +70,13 @@ def main():
                         assert page.locator("#documents").count() == 1
                     if route == "articles/hinduism-on-women/":
                         assert sidebar.locator(".vd-docs-group[open] > summary").all_text_contents() == ["Defending Dharma"]
-                    assert sidebar.bounding_box()["width"] == 236, route
+                    if route:
+                        assert sidebar.bounding_box()["width"] == 236, route
+                    else:
+                        assert sidebar.bounding_box() is None, route
                     assert page.locator("main").first.is_visible(), route
-                    assert page.locator("main").first.bounding_box()["x"] >= 235, route
+                    main_x = page.locator("main").first.bounding_box()["x"]
+                    assert main_x >= (235 if route else 0), (route, main_x)
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (route, "desktop overflow")
                     if route.startswith("articles/"):
                         assert page.locator("#source-content").is_visible(), route
@@ -116,11 +120,17 @@ def main():
                         mobile_bar = page.locator(".vd-mobile-bar")
                         menu = mobile_bar.locator(".vd-mobile-library")
                         mobile_nav = menu.locator(".vd-mobile-nav")
-                        assert mobile_bar.is_visible() and not sidebar.is_visible(), (route, mobile_width)
-                        assert mobile_bar.locator(".vd-mobile-search").is_visible(), (route, mobile_width)
+                        home_header_at_tablet = not route and mobile_width > 760
+                        if home_header_at_tablet:
+                            assert not mobile_bar.is_visible() and not sidebar.is_visible(), (route, mobile_width)
+                            assert page.locator("header.vd-global-header").is_visible(), (route, mobile_width)
+                            assert page.locator("header.vd-global-header .vd-search-form input").is_visible(), (route, mobile_width)
+                        else:
+                            assert mobile_bar.is_visible() and not sidebar.is_visible(), (route, mobile_width)
+                            assert mobile_bar.locator(".vd-mobile-search").is_visible(), (route, mobile_width)
                         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (route, mobile_width, "mobile overflow")
                         assert not mobile_nav.is_visible(), (route, mobile_width)
-                        if mobile_width == 390:
+                        if mobile_width == 390 and route:
                             menu.locator(":scope > summary").click()
                             assert mobile_nav.is_visible(), route
                             assert mobile_nav.locator(".vd-docs-group > summary").all_text_contents() == expected_subjects, route
@@ -128,6 +138,8 @@ def main():
                             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (route, "open mobile menu overflow")
                             menu.locator(":scope > summary").click()
                             assert not mobile_nav.is_visible(), route
+                        elif mobile_width == 390:
+                            assert not menu.is_visible(), route
                         if route.startswith("articles/"):
                             mobile_outline = page.locator("details.mobile-toc")
                             assert mobile_outline.is_visible() and not outline.is_visible(), (route, mobile_width)

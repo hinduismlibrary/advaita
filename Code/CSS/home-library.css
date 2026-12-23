@@ -8,6 +8,9 @@ body#home-directory.home-page {
   --home-library-faint: #9a9ca3;
   --home-library-rule: #e6e6e9;
   --home-library-hover: #f3f3f5;
+  --home-library-code: #f4f4f6;
+  --home-library-mark: #fff0b3;
+  --home-library-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
   --home-library-accent: #2f5bd3;
   color-scheme: light;
 }
@@ -19,6 +22,9 @@ html[data-theme="dark"] body#home-directory.home-page {
   --home-library-faint: #66676d;
   --home-library-rule: #26272b;
   --home-library-hover: #1b1c1f;
+  --home-library-code: #1a1b1e;
+  --home-library-mark: #4a3f12;
+  --home-library-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
   --home-library-accent: #8aa9ff;
   color-scheme: dark;
 }
@@ -31,6 +37,9 @@ html[data-theme="dark"] body#home-directory.home-page {
     --home-library-faint: #66676d;
     --home-library-rule: #26272b;
     --home-library-hover: #1b1c1f;
+  --home-library-code: #1a1b1e;
+  --home-library-mark: #4a3f12;
+  --home-library-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
     --home-library-accent: #8aa9ff;
     color-scheme: dark;
   }
@@ -188,5 +197,176 @@ body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,bo
 
   body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-home > h1 {
     font-size: 1.45rem !important;
+  }
+}
+
+
+/* Reference shell and palette: remove the home-page contents rail and use the reference header colors. */
+html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) {
+  margin: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  padding: 0 !important;
+  background: var(--home-library-bg) !important;
+  color: var(--home-library-fg) !important;
+}
+
+html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .vd-docs-sidebar,
+html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .vd-mobile-library {
+  display: none !important;
+}
+
+html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > header.vd-global-header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 200 !important;
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: var(--home-library-bg) !important;
+  color: var(--home-library-fg) !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--home-library-rule) !important;
+  box-shadow: none !important;
+}
+
+html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > header.vd-global-header .vd-nav-wrap {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 1rem !important;
+  width: min(64rem, calc(100% - 2.5rem)) !important;
+  max-width: 64rem !important;
+  min-height: 0 !important;
+  margin: 0 auto !important;
+  padding: 0.75rem 0 0.5rem !important;
+}
+
+html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > header.vd-global-header .brand {
+  display: inline-block !important;
+  flex: 0 0 auto !important;
+  color: var(--home-library-fg) !important;
+  font: 650 15px/1.3 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+  letter-spacing: 0.01em !important;
+  text-decoration: none !important;
+}
+
+html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > header.vd-global-header .vd-primary-nav,
+html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > header.vd-global-header .vd-menu-toggle {
+  display: none !important;
+}
+
+html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > header.vd-global-header .vd-search-form {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex: 0 1 34rem !important;
+  width: auto !important;
+  max-width: 34rem !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: var(--home-library-muted) !important;
+}
+
+html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > header.vd-global-header .vd-search-form input {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 30px !important;
+  padding: 4px 8px !important;
+  border: 1px solid var(--home-library-rule) !important;
+  border-radius: 4px !important;
+  outline: 0 !important;
+  background: var(--home-library-bg) !important;
+  color: var(--home-library-fg) !important;
+  font: 14px/1.3 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+}
+
+html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > header.vd-global-header .vd-search-form input::placeholder {
+  color: var(--home-library-muted) !important;
+}
+
+html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > header.vd-global-header .vd-search-form button {
+  flex: 0 0 auto !important;
+  height: 24px !important;
+  padding: 2px 6px !important;
+  border: 1px solid var(--home-library-rule) !important;
+  border-radius: 4px !important;
+  background: var(--home-library-bg) !important;
+  color: var(--home-library-muted) !important;
+  font: 12px/1 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+  box-shadow: none !important;
+}
+
+html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > header.vd-global-header .vd-search-form button:hover,
+html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > header.vd-global-header .vd-search-form button:focus-visible {
+  background: var(--home-library-hover) !important;
+  color: var(--home-library-fg) !important;
+}
+
+html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) #vd-analytics-panel {
+  border-color: var(--home-library-rule) !important;
+  background: var(--home-library-bg) !important;
+  color: var(--home-library-fg) !important;
+}
+
+html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) #vd-analytics-panel a {
+  color: var(--home-library-accent) !important;
+}
+
+html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) :is(#vd-analytics-panel button, #vd-analytics-settings) {
+  border-color: var(--home-library-rule) !important;
+  background: var(--home-library-bg) !important;
+  color: var(--home-library-muted) !important;
+}
+
+html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) :is(#vd-analytics-panel button:hover, #vd-analytics-settings:hover) {
+  background: var(--home-library-hover) !important;
+  color: var(--home-library-fg) !important;
+}
+
+html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) :focus-visible {
+  outline: 2px solid var(--home-library-accent) !important;
+  outline-offset: 1px !important;
+  border-radius: 2px !important;
+}
+
+@media (min-width: 761px) {
+  html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > .vd-mobile-bar {
+    display: none !important;
+  }
+}
+
+@media (max-width: 760px) {
+  html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > header.vd-global-header {
+    display: none !important;
+  }
+
+  html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > .vd-mobile-bar {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    background: var(--home-library-bg) !important;
+    color: var(--home-library-fg) !important;
+    border-bottom: 1px solid var(--home-library-rule) !important;
+    box-shadow: none !important;
+  }
+
+  html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > .vd-mobile-bar .vd-mobile-brand {
+    grid-column: 1 !important;
+    justify-self: start !important;
+    color: var(--home-library-fg) !important;
+  }
+
+  html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > .vd-mobile-bar .vd-mobile-search {
+    grid-column: 2 !important;
+    color: var(--home-library-fg) !important;
+  }
+
+  html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) > main.site-main {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: var(--home-library-bg) !important;
   }
 }
