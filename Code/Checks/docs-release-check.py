@@ -132,13 +132,17 @@ def main():
                     for mobile_width in (320, 390, 430, 768):
                         page.set_viewport_size({"width":mobile_width,"height":844})
                         mobile_bar = page.locator(".vd-mobile-bar")
+                        home_mobile_bar = page.locator(".hp-mobile-home-bar")
                         menu = mobile_bar.locator(".vd-mobile-library")
                         mobile_nav = menu.locator(".vd-mobile-nav")
                         home_header_at_tablet = not route and mobile_width > 760
                         if home_header_at_tablet:
-                            assert not mobile_bar.is_visible() and not sidebar.is_visible(), (route, mobile_width)
+                            assert not mobile_bar.is_visible() and not home_mobile_bar.is_visible() and not sidebar.is_visible(), (route, mobile_width)
                             assert page.locator("header.vd-global-header").is_visible(), (route, mobile_width)
                             assert page.locator("header.vd-global-header .vd-search-form input").is_visible(), (route, mobile_width)
+                        elif not route:
+                            assert not mobile_bar.is_visible() and home_mobile_bar.is_visible() and not sidebar.is_visible(), (route, mobile_width)
+                            assert home_mobile_bar.locator(".vd-mobile-search").is_visible(), (route, mobile_width)
                         else:
                             assert mobile_bar.is_visible() and not sidebar.is_visible(), (route, mobile_width)
                             assert mobile_bar.locator(".vd-mobile-search").is_visible(), (route, mobile_width)
