@@ -62,18 +62,27 @@ function addFavicon(){
   });
 }
 function addStyles(){
+  const homePage=!!document.body&&document.body.id==="home-directory";
   let link=document.querySelector('link[data-viveka-site-chrome],link[href*="site-chrome.css"]');
+  const placeStyles=()=>{
+    const homeStyles=document.querySelector('link[href*="home-library.css"]');
+    if(homePage&&homeStyles&&homeStyles!==link){
+      document.head.insertBefore(link,homeStyles);
+      return;
+    }
+    document.head.append(link);
+  };
   if(link){
     link.href=CSS;
     link.dataset.vivekaSiteChrome="true";
-    document.head.append(link);
+    placeStyles();
     return;
   }
   link=document.createElement("link");
   link.rel="stylesheet";
   link.href=CSS;
   link.dataset.vivekaSiteChrome="true";
-  document.head.append(link);
+  placeStyles();
 }
 function addFonts(){
   if(document.querySelector('link[data-viveka-site-fonts]'))return;
