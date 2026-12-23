@@ -1,5 +1,5 @@
 /* Homepage styling matched to Firehymn's Library page. */
-:root {
+html.home-library-shell {
   --hl-bg: #ffffff;
   --hl-fg: #16171a;
   --hl-muted: #64666d;
@@ -17,7 +17,7 @@
   -webkit-text-size-adjust: 100%;
 }
 
-:root[data-theme="dark"] {
+html.home-library-shell[data-theme="dark"] {
   --hl-bg: #111214;
   --hl-fg: #e4e4e7;
   --hl-muted: #9a9ba1;
@@ -32,7 +32,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  html.home-library-shell:not([data-theme="light"]) {
     --hl-bg: #111214;
     --hl-fg: #e4e4e7;
     --hl-muted: #9a9ba1;
