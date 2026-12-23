@@ -59,7 +59,7 @@ def main():
                         assert home_titles == expected_home_titles, home_titles
                         home_index = page.locator(".hp-home-index")
                         assert home_index.count() == 1
-                        assert home_index.locator("a").all_text_contents() == ["Index of Hindu Scripture"]
+                        assert home_index.locator("a").all_text_contents() == ["Index of Hindu Scriptures"]
                         assert home_index.locator(".hp-link-desc").count() == 1
                         assert [home_groups.nth(i).locator(".hp-link-list li").count() for i in range(len(expected_home_titles))] == [3, 2, 3, 2, 2, 4]
                         assert home_groups.locator(".hp-subsection-title").count() == 0
