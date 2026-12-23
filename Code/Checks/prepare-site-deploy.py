@@ -82,14 +82,14 @@ def ensure_shared_chrome(content: str) -> str:
                 tag = CHROME_LINK_HREF.sub(f'href="{versioned_href}"', tag, count=1)
                 content = content[:chrome_link.start()] + tag + content[chrome_link.end():]
         else:
-            link = f'  <link rel="stylesheet" href="{versioned_href}">\\n'
+            link = f'  <link rel="stylesheet" href="{versioned_href}">\n'
             head_close = HEAD_CLOSE.search(content)
             if head_close:
                 content = content[:head_close.start()] + link + content[head_close.start():]
             else:
                 head_open = HEAD_OPEN.search(content)
                 if head_open:
-                    content = content[:head_open.end()] + "\\n" + link + content[head_open.end():]
+                    content = content[:head_open.end()] + "\n" + link + content[head_open.end():]
 
     body = BODY_TAG.search(content)
     if body:
