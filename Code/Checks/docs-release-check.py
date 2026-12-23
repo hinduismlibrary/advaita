@@ -46,11 +46,14 @@ def main():
                     response = page.goto(base + route, wait_until="domcontentloaded")
                     assert response and response.ok, route
                     sidebar = page.locator(".vd-docs-sidebar")
-                    assert sidebar.is_visible() == bool(route), route
-                    assert sidebar.locator('nav[aria-label="Library navigation"]').count() == 1, route
-                    assert sidebar.locator("a").count() >= 20, route
                     expected_subjects = ["Defending Dharma", "Scriptures", "Learn Sanskrit", "Advaita Vedānta", "Theology & Scriptural Authority", "Eastern Philosophy", "History & Indology"]
-                    assert sidebar.locator(".vd-docs-group > summary").all_text_contents() == expected_subjects, route
+                    if route:
+                        assert sidebar.is_visible(), route
+                        assert sidebar.locator('nav[aria-label="Library navigation"]').count() == 1, route
+                        assert sidebar.locator("a").count() >= 20, route
+                        assert sidebar.locator(".vd-docs-group > summary").all_text_contents() == expected_subjects, route
+                    else:
+                        assert sidebar.count() == 0, "homepage must not receive the shared contents sidebar"
                     if not route:
                         home_groups = page.locator(".vd-topic-directory .hp-panel")
                         expected_home_titles = ["Varna and Social Topics", "Other Topics", "Scriptures", "Advaita treatises and stotrams", "Buddhism", "History & Indology"]
@@ -65,7 +68,6 @@ def main():
                         assert home_groups.locator(".hp-subsection-title").count() == 0
                         assert home_groups.locator(".hp-link-desc").count() == 16
                         home_links = page.locator(".hp-home .hp-link-list a").evaluate_all("nodes=>nodes.map(a=>a.getAttribute('href'))")
-                        nav_links = sidebar.locator(".vd-docs-group a").evaluate_all("nodes=>nodes.map(a=>a.getAttribute('href'))")
                         hidden_home_links = {
                             "/advaita/articles/a-defence-of-the-manusmriti/",
                             "/advaita/articles/a-vaishnava-lens-on-vishnu-as-the-supreme-deity/",
@@ -75,7 +77,7 @@ def main():
                             "/advaita/articles/a-case-for-the-scriptural-validity-of-the-agamas/",
                             "/advaita/pages/purana-library/",
                         }
-                        assert len(home_links) == len(set(home_links)) == 17 and set(home_links) <= set(nav_links), (home_links, nav_links)
+                        assert len(home_links) == len(set(home_links)) == 17, home_links
                         assert home_links[0] == "/advaita/articles/scripture/", home_links
                         assert page.locator(".hp-home .hp-link-desc").count() == 17
                         assert not (set(home_links) & hidden_home_links), home_links
