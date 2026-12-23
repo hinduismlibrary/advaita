@@ -92,7 +92,7 @@ def run() -> None:
                 assert "___MASK_" not in page.content() and "</script>___" not in page.content(), "Homepage contains mask artifacts"
                 assert "Vivekadrishti" in page.title(), page.title()
                 assert page.locator(".hp-home-title-iast").count() == 0
-                assert page.locator(".hp-home > h1").inner_text().strip() == "Library"
+                assert page.locator(".hp-home-title").inner_text().strip() == "Library"
                 assert page.locator(".hp-home-intro").count() == 1
                 assert page.locator(".site-footer").count() == 0
                 home_text = page.locator(".hp-home").inner_text().lower()
