@@ -53,19 +53,31 @@ def main():
                     assert sidebar.locator(".vd-docs-group > summary").all_text_contents() == expected_subjects, route
                     if not route:
                         home_groups = page.locator(".vd-topic-directory .hp-panel")
-                        expected_home_titles = ["Varna and Social Topics", "Other Topics", "Learn Sanskrit", "Scriptures", "Advaita Vedānta", "Eastern Philosophy", "History & Indology"]
+                        expected_home_titles = ["Varna and Social Topics", "Other Topics", "Scriptures", "Advaita treatises and stotrams", "Buddhism", "History & Indology"]
                         assert home_groups.count() == len(expected_home_titles)
                         home_titles = home_groups.locator(".hp-section-en").all_text_contents()
                         assert home_titles == expected_home_titles, home_titles
-                        home_links = page.locator(".vd-topic-directory .hp-link-list a").evaluate_all("nodes=>nodes.map(a=>a.getAttribute('href'))")
+                        home_index = page.locator(".hp-home-index")
+                        assert home_index.count() == 1
+                        assert home_index.locator("a").all_text_contents() == ["Index of Hindu Scriptures"]
+                        assert home_index.locator(".hp-link-desc").count() == 1
+                        assert [home_groups.nth(i).locator(".hp-link-list li").count() for i in range(len(expected_home_titles))] == [3, 2, 3, 2, 2, 4]
+                        assert home_groups.locator(".hp-subsection-title").count() == 0
+                        assert home_groups.locator(".hp-link-desc").count() == 16
+                        home_links = page.locator(".hp-home .hp-link-list a").evaluate_all("nodes=>nodes.map(a=>a.getAttribute('href'))")
                         nav_links = sidebar.locator(".vd-docs-group a").evaluate_all("nodes=>nodes.map(a=>a.getAttribute('href'))")
                         hidden_home_links = {
                             "/advaita/articles/a-defence-of-the-manusmriti/",
                             "/advaita/articles/a-vaishnava-lens-on-vishnu-as-the-supreme-deity/",
                             "/advaita/articles/a-shaiva-lens-on-shiva-as-the-supreme-deity/",
                             "/advaita/pages/vishnu-purana/",
+                            "/advaita/pages/introduction-to-hinduism/",
+                            "/advaita/articles/a-case-for-the-scriptural-validity-of-the-agamas/",
+                            "/advaita/pages/purana-library/",
                         }
-                        assert len(home_links) == len(set(home_links)) == 20 and set(home_links) <= set(nav_links), (home_links, nav_links)
+                        assert len(home_links) == len(set(home_links)) == 17 and set(home_links) <= set(nav_links), (home_links, nav_links)
+                        assert home_links[0] == "/advaita/articles/scripture/", home_links
+                        assert page.locator(".hp-home .hp-link-desc").count() == 17
                         assert not (set(home_links) & hidden_home_links), home_links
                         assert page.locator("#documents").count() == 1
                     if route == "articles/hinduism-on-women/":
