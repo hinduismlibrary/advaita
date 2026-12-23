@@ -232,7 +232,7 @@ def ensure_docs_design(content: str, relative: str) -> str:
     # The homepage uses its own single-column library layout. Keep only the
     # compact mobile brand/search bar; omit both contents navigation menus.
     home_mobile = (
-        '<div class="vd-mobile-bar" data-pagefind-ignore>'
+        '<div class="hp-mobile-home-bar" data-pagefind-ignore>'
         '<a class="vd-mobile-brand" href="/advaita/">Vivekadrishti</a>'
         '<a class="vd-mobile-search" href="/advaita/search/" aria-label="Search the library"><span aria-hidden="true"></span></a>'
         '</div>'
