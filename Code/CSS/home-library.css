@@ -370,3 +370,11 @@ html body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-do
     background: var(--home-library-bg) !important;
   }
 }
+
+
+/* Match Firehymn's inline white description after each blue title link. */
+body#home-directory.home-page:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) .hp-link-list .hp-link-desc {
+  color: var(--home-library-fg) !important;
+  -webkit-text-fill-color: var(--home-library-fg) !important;
+  font: inherit !important;
+}
