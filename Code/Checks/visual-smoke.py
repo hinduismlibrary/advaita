@@ -86,53 +86,69 @@ def run() -> None:
                 page.on("pageerror", lambda error: javascript_errors.append(str(error)))
                 page.goto(base, wait_until="domcontentloaded")
                 page.wait_for_function("""() => {
-                    const link = document.querySelector('link[data-viveka-site-chrome]');
+                    const link = document.querySelector('link[rel="stylesheet"][href*="home-library.css"]');
                     return Boolean(link?.sheet && link.sheet.cssRules.length > 0);
                 }""", timeout=20000)
-                home_title_dev = page.locator(".hp-home-title-dev")
-                assert home_title_dev.count() == 1 and not home_title_dev.is_visible(), "Homepage Devanagari title should be hidden"
                 assert "___MASK_" not in page.content() and "</script>___" not in page.content(), "Homepage contains mask artifacts"
                 assert "Vivekadrishti" in page.title(), page.title()
                 assert page.locator(".hp-home-title-iast").count() == 0
-                assert page.locator(".hp-home-intro").count() == 0
+                assert page.locator(".hp-home > h1").inner_text().strip() == "Library"
+                assert page.locator(".hp-home-intro").count() == 1
                 assert page.locator(".site-footer").count() == 0
-                assert page.locator(".hp-home > h1").inner_text().strip() == "Vivekadrishti"
                 home_text = page.locator(".hp-home").inner_text().lower()
                 for note in ("reference library for hindu scripture", "verification in progress", "pinned source mirror", "audit log", "translation review is ongoing"):
                     assert note not in home_text, note
+                assert page.locator("a[href='/advaita/pages/introduction-to-hinduism/']").count() == 0
+                assert page.locator("a[href='/advaita/articles/a-case-for-the-scriptural-validity-of-the-agamas/']").count() == 0
+                assert page.locator("a[href='/advaita/articles/a-shaiva-lens-on-shiva-as-the-supreme-deity/']").count() == 0
+                assert page.locator("a[href='/advaita/articles/a-vaishnava-lens-on-vishnu-as-the-supreme-deity/']").count() == 0
+                assert page.locator("a[href='/advaita/articles/a-defence-of-the-manusmriti/']").count() == 0
                 page.evaluate("() => document.fonts.ready")
-                assert_site_palette(page)
+                home_style = page.evaluate("""() => {
+                    const body = getComputedStyle(document.body);
+                    const link = getComputedStyle(document.querySelector('.hp-home-index a'));
+                    return {font: body.fontFamily, background: body.backgroundColor,
+                        foreground: body.color, accent: link.color,
+                        mainBackground: getComputedStyle(document.querySelector('.hp-home')).backgroundColor};
+                }""")
+                assert "system-ui" in home_style["font"], home_style
+                assert home_style["background"] in ("rgb(255, 255, 255)", "rgb(17, 18, 20)"), home_style
+                assert home_style["mainBackground"] == home_style["background"], home_style
+                assert home_style["foreground"] in ("rgb(22, 23, 26)", "rgb(228, 228, 231)"), home_style
+                assert home_style["accent"] in ("rgb(47, 91, 211)", "rgb(138, 169, 255)"), home_style
                 header = page.locator("body > header.vd-global-header")
                 assert header.count() == 1 and header.is_visible(), "Homepage header is missing"
-                assert page.locator(".vd-docs-sidebar .vd-docs-nav:visible").count() == 1, "Library navigation is missing"
+                assert page.locator(".vd-docs-sidebar:visible, .side-toc:visible, [data-page-toc]:visible").count() == 0, "Homepage contents sidebar should be absent"
                 assert header.locator(".vd-search-form:visible").count() == 1, "Homepage search is missing"
-                # Subject-led homepage replaces the old Documents list.
                 panels = page.locator(".vd-topic-directory .hp-column > .hp-panel")
-                assert panels.count() == 7
-                expected_subjects = {"Scriptures", "Advaita Vedānta", "Defending Dharma", "Theology & Scriptural Authority", "Learn Sanskrit", "Eastern Philosophy", "History & Indology"}
+                assert panels.count() == 6
+                expected_subjects = {"Varna and Social Topics", "Other Topics", "Scriptures", "Advaita treatises and stotrams", "Buddhism", "History & Indology"}
                 assert set(panels.locator(".hp-section-en").all_text_contents()) == expected_subjects
-                home_links = panels.locator(".hp-link-list a").evaluate_all("nodes => nodes.map(a=>a.getAttribute('href'))")
-                sidebar_links = page.locator(".vd-docs-sidebar .vd-docs-group a").evaluate_all("nodes => nodes.map(a=>a.getAttribute('href'))")
-                assert len(home_links) == len(set(home_links)) == 24 and set(home_links) == set(sidebar_links)
+                assert page.locator(".hp-home-index a").count() == 1
+                assert page.locator(".hp-home-index a").inner_text().strip() == "Index of Hindu Scriptures"
+                assert page.locator(".hp-link-list a").count() == 17
+                assert page.locator(".hp-link-desc").count() == 17
+                assert panels.locator(".hp-link-list a").count() == 16
+                assert panels.locator(".hp-link-list a").evaluate_all("nodes => nodes.every(a => a.nextElementSibling?.classList.contains('hp-link-desc'))")
                 assert page.locator("#dharma a[href='/advaita/articles/hinduism-on-women/']").count() == 1
                 assert page.locator("#dharma a[href='/advaita/articles/varna-vicara/']").count() == 1
-                assert page.locator("#theology a[href='/advaita/articles/a-case-for-the-scriptural-validity-of-the-agamas/']").count() == 1
-                report["home"] = {"categories": 7, "links": 24, "navigation_visible": True, "search_visible": True}
+                assert page.locator("#other-topics a[href='/advaita/articles/meat-eating-in-hinduism-through-the-lens-of-shastra/']").count() == 1
+                assert page.locator("#other-topics a[href='/advaita/articles/practical-guide-to-learning-sanskrit/']").count() == 1
+                assert page.locator("#shastras a").count() == 3
+                report["home"] = {"categories": 6, "documents": 16, "top_index": True, "contents_sidebar": "absent", "search_visible": True}
                 page.screenshot(path=str(OUT / "home.png"))
                 page.set_viewport_size({"width": 390, "height": 844})
                 page.reload(wait_until="domcontentloaded")
                 page.wait_for_function("""() => {
-                    const link = document.querySelector('link[data-viveka-site-chrome]');
+                    const link = document.querySelector('link[rel="stylesheet"][href*="home-library.css"]');
                     return Boolean(link?.sheet && link.sheet.cssRules.length > 0);
                 }""", timeout=20000)
-                mobile_toggle = page.locator(".vd-menu-toggle")
-                mobile_nav = page.locator(".vd-primary-nav")
-                assert mobile_toggle.is_visible(), "Mobile menu button is hidden"
-                assert not mobile_nav.is_visible(), "Mobile menu should start closed"
-                mobile_toggle.click()
-                assert mobile_nav.is_visible(), "Mobile menu did not open"
-                assert page.locator(".vd-search-form:visible").count() == 1
-                report["home_mobile"] = {"menu": "opens", "search": "visible"}
+                assert page.locator(".hp-mobile-home-bar").is_visible(), "Mobile homepage bar is hidden"
+                assert page.locator(".hp-mobile-home-bar .vd-mobile-brand").inner_text().strip() == "Vivekadrishti"
+                assert page.locator(".hp-mobile-home-bar .vd-mobile-search").is_visible(), "Mobile search link is hidden"
+                assert page.locator("body > header.vd-global-header:visible").count() == 0, "Desktop header should be hidden on mobile"
+                assert page.locator(".vd-docs-sidebar:visible, .side-toc:visible, [data-page-toc]:visible").count() == 0
+                report["home_mobile"] = {"brand": "visible", "search": "visible", "contents_sidebar": "absent"}
 
                 page.set_viewport_size({"width": 1366, "height": 900})
                 page.goto(base + "articles/a-defence-of-the-manusmriti/", wait_until="domcontentloaded")
