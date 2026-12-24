@@ -426,6 +426,19 @@ function installReaderSearch(header){
     });
   }
 }
+function ensureReaderBrand(header){
+  if(!header||document.body.classList.contains("home-page"))return;
+  const brand=header.querySelector(".brand");
+  if(!brand)return;
+  if(brand.querySelector('[lang$="-Deva"]')&&!/[A-Za-z]/.test(brand.textContent||"")&&!brand.querySelector(".vd-reader-brand-label")){
+    const label=document.createElement("span");
+    label.className="vd-reader-brand-label";
+    label.lang="en";
+    label.textContent="Vivekadrishti";
+    brand.append(label);
+    if(!brand.hasAttribute("aria-label"))brand.setAttribute("aria-label","Vivekadrishti home");
+  }
+}
 function makeHeader(path){
   const header=document.createElement("header");
   header.className="site-header vd-global-header";
@@ -746,7 +759,9 @@ function docsTocSource(){
   const selectors=[".gita-reader-toc",".side-toc .toc",".side-toc #desktop-toc","#desktop-toc","#canto-nav",".gita-contents",".mmk-reader-toc","#reader-toc","main article nav.toc","main article .toc"];
   for(const selector of selectors){
     const node=document.querySelector(selector);
-    if(node&&!node.closest(".vd-docs-toc-float"))return node;
+    if(!node||node.closest(".vd-docs-toc-float"))continue;
+    if(node.querySelector(".reader-jump-form,#reader-jump-input"))continue;
+    return node;
   }
   return null;
 }
@@ -763,7 +778,17 @@ function docsTocAnchorTarget(link){
     return document.getElementById(id);
   }catch(_error){return null}
 }
-function docsTocIsAnchorRail(links){return links.length>0&&links.every(link=>!!docsTocAnchorTarget(link))}
+function docsTocIsAnchorRail(links){
+  if(!links.length)return false;
+  return links.every(link=>{
+    try{
+      const url=new URL(link.getAttribute("href")||"",location.href),current=new URL(location.href);
+      return url.origin===current.origin
+        &&url.pathname.replace(/\/+$/,"")===current.pathname.replace(/\/+$/,"")
+        &&url.search===current.search&&!!url.hash;
+    }catch(_error){return false}
+  });
+}
 function docsTocRemoveIds(root){
   if(root.nodeType===Node.ELEMENT_NODE)root.removeAttribute("id");
   root.querySelectorAll("[id]").forEach(node=>node.removeAttribute("id"));
@@ -915,7 +940,10 @@ function mount(){
     const row=header.querySelector(".vd-nav-wrap")||header;
     row.append(makeReaderThemeToggle());
   }
-  if(!homePage)installReaderSearch(header);
+  if(!homePage){
+    ensureReaderBrand(header);
+    installReaderSearch(header);
+  }
   applyPageLabels();
   normalizeScriptureIndexLabels();
   enhancePuranaChapterLabels();
