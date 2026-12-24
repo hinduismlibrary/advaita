@@ -259,6 +259,18 @@ def main():
                         assert_in_flow_contents(page, route, 390)
                         assert page.locator("#source-content").is_visible(), route
                     report.append({"route":route or "/", "desktop":"pass", "mobile":"pass"})
+                # Exercise the largest async Gītā chapter, including its reader styling and mobile layout.
+                page.set_viewport_size({"width":1366,"height":900})
+                page.goto(base+"articles/bhagavad-gita-chapter-18/",wait_until="domcontentloaded")
+                page.wait_for_function("""() => document.querySelectorAll('.gita-verse').length === 78 || document.querySelector('.gita-no-source')""",timeout=90000)
+                gita_verses=page.locator(".gita-verse")
+                assert gita_verses.count()==78, "Gītā chapter 18 did not render all 78 verses"
+                assert page.locator("body.gita-page").count()==1
+                assert page.locator(".gita-sanskrit").first.evaluate("node=>getComputedStyle(node).textAlign")=="left"
+                assert page.locator(".gita-translation").first.evaluate("node=>getComputedStyle(node).textAlign")=="left"
+                page.set_viewport_size({"width":390,"height":844})
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "Gītā chapter 18 mobile overflow"
+                assert gita_verses.first.is_visible()
                 # Exercise the existing verse controls and search, not their old colour palette.
                 page.set_viewport_size({"width":1366,"height":900})
                 page.goto(base+"articles/vishnu-purana-book-1-chapter-1/",wait_until="domcontentloaded")
