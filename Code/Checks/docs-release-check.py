@@ -52,7 +52,8 @@ def assert_in_flow_contents(page, route: str, viewport: int) -> None:
             const outline=document.querySelector('.reader-grid > .side-toc');
             return {mainLeft:main?.getBoundingClientRect().left,mainWidth:main?.getBoundingClientRect().width,
                 railLeft:rail?.getBoundingClientRect().left,railWidth:rail?.getBoundingClientRect().width,
-                shown:rail?.classList.contains('shown'),sourceHidden:outline?getComputedStyle(outline).display==='none':null};
+                shown:rail?.classList.contains('shown'),sourceHidden:outline?getComputedStyle(outline).display==='none':null,
+                sourceClass:outline?.className,sourceAriaHidden:outline?.getAttribute('aria-hidden'),sourceInlineDisplay:outline?.style.display};
         }""")
         assert rail.is_visible() and not outline.is_visible(), (route, viewport, wide_state)
         rail_box = rail.evaluate("""node => {
