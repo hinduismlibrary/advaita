@@ -56,6 +56,11 @@ def main():
                     page.set_viewport_size({"width": 1366, "height": 900})
                     response = page.goto(base + route, wait_until="domcontentloaded")
                     assert response and response.ok, route
+                    if route and route not in home_template_routes:
+                        page.wait_for_function("""() => {
+                            const link = document.querySelector('link[rel~="stylesheet"][href*="docs-design.css"]');
+                            return !!(link && link.sheet && link.sheet.cssRules.length);
+                        }""", timeout=15000)
                     sidebar = page.locator(".vd-docs-sidebar")
                     assert sidebar.count() == 0, route
                     if not route:
