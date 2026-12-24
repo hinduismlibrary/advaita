@@ -168,7 +168,81 @@
     root.querySelectorAll('.bp-verse').forEach(initialiseVerse);
   }
 
+
+  function chapterTocConfig(){
+    const pathname=String(window.location.pathname||'').replace(/\/+$/,'');
+    const marker='/articles/';
+    const markerAt=pathname.indexOf(marker);
+    if(markerAt<0)return null;
+    const routeSlug=pathname.slice(markerAt+marker.length).split('/')[0].replace(/\.html$/,'');
+    const siteRoot=pathname.slice(0,markerAt);
+    const brahmaparvan=routeSlug.match(/^bhavishya-purana-brahmaparvan-chapter-(\d+)$/);
+    if(brahmaparvan){
+      return {
+        indexUrl:siteRoot+'/pages/bhavishya-purana-brahmaparvan/',
+        routePrefix:'bhavishya-purana-brahmaparvan-chapter-',
+        currentSlug:routeSlug
+      };
+    }
+    const pratisarga=routeSlug.match(/^bhavishya-purana-pratisargaparvan-part-(\d+)-chapter-(\d+)$/);
+    if(pratisarga){
+      return {
+        indexUrl:siteRoot+'/pages/bhavishya-purana-pratisargaparvan/',
+        routePrefix:'bhavishya-purana-pratisargaparvan-part-'+pratisarga[1]+'-chapter-',
+        currentSlug:routeSlug
+      };
+    }
+    return null;
+  }
+
+  async function initialiseChapterToc(){
+    const reader=document.querySelector('.bp-reader');
+    const config=chapterTocConfig();
+    if(!reader||reader.querySelector('#bp-chapter-toc')||!config)return;
+    try{
+      const response=await fetch(config.indexUrl,{credentials:'same-origin'});
+      if(!response.ok)return;
+      const source=new DOMParser().parseFromString(await response.text(),'text/html');
+      const entries=[...source.querySelectorAll('.hp-link-list a[href]')].map(anchor=>{
+        const url=new URL(anchor.getAttribute('href'),config.indexUrl);
+        const marker='/articles/';
+        const markerAt=url.pathname.indexOf(marker);
+        const slug=markerAt<0?'':url.pathname.slice(markerAt+marker.length).replace(/\/+$/,'').split('/')[0].replace(/\.html$/,'');
+        const section=anchor.closest('.hp-panel');
+        const sectionTitle=section?.querySelector('.hp-section-title')?.textContent.trim()||'';
+        return {href:url.href,slug,label:anchor.textContent.trim(),sectionTitle};
+      }).filter(entry=>entry.slug.startsWith(config.routePrefix));
+      if(!entries.length||!entries.some(entry=>entry.slug===config.currentSlug))return;
+
+      const sectionTitle=entries.find(entry=>entry.slug===config.currentSlug)?.sectionTitle||'Chapters';
+      const nav=document.createElement('nav');
+      nav.className='bp-chapter-toc toc';
+      nav.id='bp-chapter-toc';
+      nav.setAttribute('aria-label',sectionTitle+' chapters');
+      const heading=document.createElement('h2');
+      heading.className='side-toc-title';
+      heading.textContent=sectionTitle+' chapters';
+      nav.appendChild(heading);
+      const list=document.createElement('ul');
+      entries.forEach(entry=>{
+        const item=document.createElement('li');
+        const link=document.createElement('a');
+        link.href=entry.href;
+        link.textContent=entry.label;
+        if(entry.slug===config.currentSlug)link.setAttribute('aria-current','page');
+        item.appendChild(link);
+        list.appendChild(item);
+      });
+      nav.appendChild(list);
+      reader.insertBefore(nav,reader.firstChild);
+      window.VDInitDocsToc?.();
+    }catch(error){
+      return;
+    }
+  }
+
   document.querySelectorAll('.bp-verse').forEach(initialiseVerse);
+  initialiseChapterToc();
   if(window.MutationObserver&&document.documentElement){
     const observer=new MutationObserver(records=>{
       const added=new Set();

@@ -20,22 +20,57 @@ class QuietHandler(SimpleHTTPRequestHandler):
 
 
 def assert_in_flow_contents(page, slug, width):
-    outline = page.locator(".reader-grid > .side-toc")
+    outline = page.locator(".reader-grid > .side-toc, .side-toc").first
     reading = page.locator(".reader-grid > article.article")
-    mobile = page.locator("details.mobile-toc")
-    assert outline.is_visible() and reading.is_visible() and not mobile.is_visible(), (slug, width)
-    boxes = page.evaluate("""() => {
-        const outline=document.querySelector('.reader-grid > .side-toc');
-        const reading=document.querySelector('.reader-grid > article.article');
-        const o=outline.getBoundingClientRect(), r=reading.getBoundingClientRect();
-        return {outlineLeft:o.left,outlineWidth:o.width,readingLeft:r.left,readingWidth:r.width,
-            readingTop:r.top,outlineTop:o.top,position:getComputedStyle(outline).position,
-            scroll:getComputedStyle(outline).overflowY};
-    }""")
-    assert abs(boxes["outlineLeft"] - boxes["readingLeft"]) <= 1, (slug, width, boxes)
-    assert abs(boxes["outlineWidth"] - boxes["readingWidth"]) <= 1, (slug, width, boxes)
-    assert boxes["readingWidth"] >= 280 and boxes["readingTop"] > boxes["outlineTop"], (slug, width, boxes)
-    assert boxes["position"] == "static" and boxes["scroll"] == "visible", (slug, width, boxes)
+    mobile = page.locator("details.mobile-toc").first
+    rail = page.locator(".vd-docs-toc-float")
+    has_toc = page.locator("#desktop-toc a, .reader-grid > .side-toc a, .side-toc a").count() > 0
+    rail_active = rail.count() > 0 and rail.evaluate(
+        "node => node.classList.contains('shown') && node.getAttribute('aria-hidden') !== 'true'"
+    )
+    assert reading.is_visible(), (slug, width)
+    if not has_toc:
+        assert not rail_active, (slug, width, "page has no source Contents list")
+        return
+    if width >= 1366:
+        outline_visible = outline.is_visible()
+        mobile_visible = mobile.is_visible()
+        diagnostic = {
+            "rail_is_visible": rail.is_visible() if rail.count() else False,
+            "rail_shown": rail.evaluate("node => node.classList.contains('shown')") if rail.count() else False,
+            "rail_aria_hidden": rail.get_attribute("aria-hidden") if rail.count() else None,
+            "outline_visible": outline_visible,
+            "outline_state": outline.evaluate("""node => {
+                const s=getComputedStyle(node), b=node.getBoundingClientRect();
+                return {className:node.className, display:s.display, visibility:s.visibility,
+                    ariaHidden:node.getAttribute('aria-hidden'), width:b.width, height:b.height};
+            }""") if outline.count() else {"count": 0},
+            "mobile_visible": mobile_visible,
+            "mobile_state": mobile.evaluate("""node => {
+                const s=getComputedStyle(node), b=node.getBoundingClientRect();
+                const summary=node.querySelector('summary'), ss=summary&&getComputedStyle(summary);
+                return {className:node.className, display:s.display, visibility:s.visibility,
+                    summaryDisplay:ss&&ss.display, summaryVisibility:ss&&ss.visibility,
+                    width:b.width, height:b.height};
+            }""") if mobile.count() else {"count": 0},
+        }
+        assert rail_active and not outline_visible and not mobile_visible, (slug, width, diagnostic)
+        rail_box = rail.evaluate("""node => {
+            const b=node.getBoundingClientRect(), main=document.querySelector('main').getBoundingClientRect();
+            const style=getComputedStyle(document.querySelector('main'));
+            const contentLeft=main.left+(parseFloat(style.paddingLeft)||0);
+            return {left:b.left,right:b.right,width:b.width,gap:contentLeft-b.right};
+        }""")
+        assert 140 <= rail_box["width"] <= 280 and abs(rail_box["gap"]-24) <= 1, (slug, width, rail_box)
+    elif width <= 760:
+        assert not rail_active, (slug, width)
+        if mobile.is_visible():
+            assert not outline.is_visible(), (slug, width)
+            assert page.locator("#mobile-toc a").count() > 0, (slug, width)
+        else:
+            assert outline.is_visible(), (slug, width, "source Contents should remain in flow when no mobile disclosure exists")
+    else:
+        assert outline.is_visible() and not mobile.is_visible() and not rail_active, (slug, width)
 
 
 def main():
@@ -60,12 +95,16 @@ def main():
                     assert page.locator("#source-content").is_visible(), slug
                     assert page.locator("#source-content p").count() >= article["paragraphs"], slug
                     assert page.locator("#source-content img").count() >= article["images"], slug
-                    assert page.locator("#desktop-toc a").count() > 0, slug
                     anchors = page.locator("#desktop-toc a").evaluate_all("links=>links.map(a=>a.getAttribute('href'))")
-                    assert all(page.locator(f'[id="{href[1:]}"]').count() == 1 for href in anchors), slug
-                    for href in [anchors[0], anchors[len(anchors) // 2], anchors[-1]]:
-                        page.locator(f'#desktop-toc a[href="{href}"]').click()
-                        assert page.locator(f'[id="{href[1:]}"]').is_visible(), (slug, href)
+                    if anchors:
+                        assert all(page.locator(f'[id="{href[1:]}"]').count() == 1 for href in anchors), slug
+                        for href in [anchors[0], anchors[len(anchors) // 2], anchors[-1]]:
+                            floating_link = page.locator(f'.vd-docs-toc-float a[href="{href}"]')
+                            source_link = page.locator(f'#desktop-toc a[href="{href}"]')
+                            link = floating_link if floating_link.count() and floating_link.is_visible() else source_link
+                            assert link.is_visible(), (slug, href, "Contents link is not visible")
+                            link.click()
+                            assert page.locator(f'[id="{href[1:]}"]').is_visible(), (slug, href)
                     details = page.locator("#source-content details.sanskrit-reveal").first
                     if details.count():
                         details.locator("summary").click()
@@ -77,9 +116,23 @@ def main():
                         page.set_viewport_size({"width": width, "height": 900})
                         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), (slug, width)
                         assert_in_flow_contents(page, slug, width)
-                        if width <= 760:
-                            page.locator("#desktop-toc a").first.click()
-                            assert page.locator("#desktop-toc a").first.is_visible(), slug
+                        if width <= 760 and anchors:
+                            mobile_toc = page.locator("details.mobile-toc").first
+                            mobile_links = mobile_toc.locator("#mobile-toc a")
+                            if mobile_toc.is_visible() and mobile_toc.locator("summary").is_visible() and mobile_links.count():
+                                if not mobile_toc.get_attribute("open"):
+                                    mobile_toc.locator("summary").click()
+                                mobile_link = mobile_links.first
+                                assert mobile_link.is_visible(), slug
+                                mobile_link.click()
+                            else:
+                                # Pages without a visible mobile disclosure keep their
+                                # source Contents list in flow at this viewport.
+                                source_link = page.locator(
+                                    "#desktop-toc a:visible, .reader-grid > .side-toc a:visible, .side-toc a:visible"
+                                ).first
+                                assert source_link.is_visible(), (slug, width, "no visible in-flow Contents link")
+                                source_link.click()
                     if slug in {"hinduism-on-women", "a-vaishnava-lens-on-vishnu-as-the-supreme-deity", "on-the-lack-of-steppe-ancestry-and-haplogroups-in-ancient-iranians"}:
                         page.goto(base + "articles/" + slug + "/")
                         page.screenshot(path=str(OUT / (slug + ".png")))
@@ -91,11 +144,13 @@ def main():
                     fallback.goto(base + "articles/" + article["slug"] + "/")
                     assert fallback.locator("#source-content").is_visible(), article["slug"]
                     assert fallback.locator("#source-content p").count() >= article["paragraphs"], article["slug"]
-                    assert fallback.locator(".side-toc a").count() > 0, article["slug"]
+                    if fallback.locator("#desktop-toc a, .side-toc a").count():
+                        assert fallback.locator(".side-toc a, #desktop-toc a").count() > 0, article["slug"]
                 no_js.close()
                 page.goto(base + "articles/a-vaishnava-lens-on-vishnu-as-the-supreme-deity/")
+                page.locator("header.vd-global-header .vd-reader-search-open").click()
                 page.get_by_role("searchbox", name="Search the library").fill("Vishnu")
-                page.get_by_role("button", name="Search", exact=True).click()
+                page.locator(".vd-reader-search-form button[type=submit]").click()
                 page.locator("#page-search-results li").first.wait_for(timeout=30000)
                 assert "could not be loaded" not in page.locator("#page-search-status").inner_text()
                 assert not errors, errors

@@ -415,6 +415,23 @@
       chapterTitle.hidden = !chapterTitle.textContent;
       document.title = selectedTitle + " — " + metadata.iast + " — Viveka Dṛṣṭi";
       contentNode.replaceChildren();
+      if (contentsItems.length) {
+        var readerToc = document.createElement("nav");
+        readerToc.className = "gita-contents shankara-reader-toc";
+        readerToc.setAttribute("aria-label", "Contents of " + metadata.iast);
+        var readerTocList = document.createElement("ol");
+        contentsItems.forEach(function (item, index) {
+          var entry = document.createElement("li");
+          var link = document.createElement("a");
+          link.href = chapterUrl(item.id);
+          link.textContent = item.label;
+          if (index === selectedIndex) link.setAttribute("aria-current", "page");
+          entry.append(link);
+          readerTocList.append(entry);
+        });
+        readerToc.append(readerTocList);
+        contentNode.append(readerToc);
+      }
 
       selectedUnits.forEach(function (unit, index) {
         contentNode.append(renderUnit(unit, isFullText ? index : selectedStart + index, metadata));
@@ -422,6 +439,7 @@
       configureJumpControl(selectedUnits, metadata);
       var pager = renderPager(items, selectedIndex, isFullText);
       if (pager) contentNode.append(pager);
+      window.VDInitDocsToc?.();
       if (isFullText && (requestedUnitIndex >= 0 || legacyTargetIndex >= 0)) {
         var anchorIndex = requestedUnitIndex >= 0 ? requestedUnitIndex : legacyTargetIndex;
         var anchorId = String(units[anchorIndex].id);
