@@ -689,7 +689,7 @@ html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader)
 }
 html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader)>header.site-header.vd-global-header .brand,
 html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader)>header.vd-global-header .brand{
-  margin:0 auto 0 0!important;color:var(--vd-reader-fg)!important;
+  display:block!important;flex:0 0 auto!important;margin:0 auto 0 0!important;color:var(--vd-reader-fg)!important;
   font:650 14px/1.35 var(--vd-docs-ui)!important;letter-spacing:.01em!important;
 }
 html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader)>header.site-header.vd-global-header .vd-menu-toggle,
