@@ -11,7 +11,7 @@ from site_seo import base_url_for, prepare_site_seo, url_for_page
 from generate_advaita_editions import generate_editions
 import json
 
-CACHE_VERSION = "20261224-firehymn-reader-2"
+CACHE_VERSION = "20261224-firehymn-reader-3"
 ARTICLE_STANDARD_ASSET_VERSION = "20261121-joined-quote-rail-1"
 DEFAULT_REPOSITORY = "hinduismlibrary/advaita"
 ROOT_HOME_PATHS = frozenset({"index.html", "Website/index.html"})
@@ -177,7 +177,7 @@ def ensure_varna_theme(content: str, relative: str) -> str:
 
 
 
-DOCS_DESIGN_VERSION = "20261224-home-style-reader-skin-13"
+DOCS_DESIGN_VERSION = "20261224-home-style-reader-skin-14"
 def ensure_docs_design(content: str, relative: str) -> str:
     """Apply the shared reading skin and mark each page for its matching rules."""
     if not BODY_TAG.search(content) or not HEAD_CLOSE.search(content):
