@@ -178,13 +178,4 @@ def generate_editions(site: Path) -> tuple[int, int]:
     listing.append('</ul>')
     (target / "index.html").write_text(page("Advaita Vedanta Text Editions: Sanskrit and English", "Read individual Advaita Vedanta works in accessible Sanskrit and English editions, with source attribution and links to interactive study readers.", "\n".join(listing)), encoding="utf-8")
 
-    # A visible link from the existing catalogue makes every new edition
-    # reachable through ordinary HTML anchors while preserving reader links.
-    directory = site / "books/adi-shankaracharya/index.html"
-    original = directory.read_text(encoding="utf-8")
-    if EDITIONS not in original:
-        marker = '<nav id="collection-navigation"'
-        at = original.index(marker)
-        original = original[:at] + f'<p class="ad-directory-intro"><a href="{EDITIONS}">Browse Sanskrit and English text editions</a></p>\n      ' + original[at:]
-        directory.write_text(original, encoding="utf-8")
     return len(inventory), total

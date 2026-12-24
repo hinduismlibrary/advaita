@@ -125,21 +125,26 @@ def run() -> None:
                 assert panels.count() == 6
                 expected_subjects = {"Varna and Social Topics", "Other Topics", "Scriptures", "Advaita treatises and stotrams", "Buddhism", "History & Indology"}
                 assert set(panels.locator(".hp-section-en").all_text_contents()) == expected_subjects
+                advaita_home_link = page.locator("#advaita .hp-link-list a")
+                assert advaita_home_link.count() == 1
+                assert advaita_home_link.get_attribute("href") == "/advaita/books/adi-shankaracharya/"
+                assert advaita_home_link.inner_text().strip() == "Browse the collection"
+                assert page.locator("#advaita .hp-link-desc").inner_text().strip() == ", with 30 Sanskrit and English treatises and stotrams."
                 assert page.locator(".hp-home a[href='/advaita/articles/scripture/']").count() == 0
                 assert page.locator(".hp-home a[href='/advaita/pages/indology/']").count() == 0
                 assert page.locator(".hp-home a[href='/advaita/pages/introduction-to-eastern-philosophy/']").count() == 0
-                assert page.locator("#buddhism .hp-link-list a").all_text_contents() == ["Mūlamadhyamakakārikā with Candrakīrti"]
+                assert page.locator("#buddhism .hp-link-list a").all_text_contents() == ["Mūlamadhyamakakārikā"]
                 assert page.locator("#buddhism .hp-link-desc").count() == 0
-                assert page.locator(".hp-link-list a").count() == 42
-                assert page.locator(".hp-link-desc").count() == 41
-                assert panels.locator(".hp-link-list a").count() == 42
+                assert page.locator(".hp-link-list a").count() == 13
+                assert page.locator(".hp-link-desc").count() == 12
+                assert panels.locator(".hp-link-list a").count() == 13
                 assert panels.locator(".hp-link-list a").evaluate_all("nodes => nodes.every(a => a.closest('#buddhism') ? !a.nextElementSibling?.classList.contains('hp-link-desc') : a.nextElementSibling?.classList.contains('hp-link-desc'))")
                 assert page.locator("#dharma a[href='/advaita/articles/hinduism-on-women/']").count() == 1
                 assert page.locator("#dharma a[href='/advaita/articles/varna-vicara/']").count() == 1
                 assert page.locator("#other-topics a[href='/advaita/articles/meat-eating-in-hinduism-through-the-lens-of-shastra/']").count() == 1
                 assert page.locator("#other-topics a[href='/advaita/articles/practical-guide-to-learning-sanskrit/']").count() == 1
                 assert page.locator("#shastras a").count() == 3
-                report["home"] = {"categories": 6, "documents": 42, "scripture_index": "hidden", "contents_sidebar": "absent", "search_visible": True}
+                report["home"] = {"categories": 6, "documents": 13, "scripture_index": "hidden", "contents_sidebar": "absent", "search_visible": True}
                 page.screenshot(path=str(OUT / "home.png"))
                 page.set_viewport_size({"width": 390, "height": 844})
                 page.reload(wait_until="domcontentloaded")
@@ -192,13 +197,19 @@ def run() -> None:
                 assert advaita_links.count() == 30
                 assert advaita_links.first.inner_text() == "Advaitamakaranda"
                 assert page.locator("#stotrams a").inner_text() == "Advaitapañcaratnam"
+                assert page.locator("#advaita-texts .hp-section-title").count() == 0
+                assert page.locator("#text-editions").count() == 0
+                advaita_hrefs = advaita_links.evaluate_all("nodes => nodes.map(a => a.getAttribute('href'))")
+                assert len(advaita_hrefs) == 30 and len(set(advaita_hrefs)) == 30
+                assert all(href.startswith("/advaita/books/adi-shankaracharya/book-contents.html?work=") for href in advaita_hrefs), advaita_hrefs
+                assert all("full=" not in href for href in advaita_hrefs), advaita_hrefs
                 assert page.locator(".vd-docs-sidebar:visible, .side-toc:visible, [data-page-toc]:visible").count() == 0
                 page.evaluate("() => document.fonts.ready")
                 assert "system-ui" in page.locator("body").evaluate("(el)=>getComputedStyle(el).fontFamily")
                 assert page.locator("body").evaluate("(el)=>getComputedStyle(el).backgroundColor") in ("rgb(255, 255, 255)", "rgb(17, 18, 20)")
                 advaita_link_color = advaita_links.first.evaluate("(el)=>getComputedStyle(el).color")
                 assert advaita_link_color in ("rgb(47, 91, 211)", "rgb(138, 169, 255)"), advaita_link_color
-                report["directory"] = {"entries_checked": advaita_links.count(), "layout": "homepage list", "palette": "Firehymn blue links and theme"}
+                report["directory"] = {"entries_checked": advaita_links.count(), "layout": "dedicated homepage-style list", "palette": "Firehymn blue links and theme"}
                 page.screenshot(path=str(OUT / "advaita-directory.png"))
 
                 page.goto(base + "pages/purana-library/", wait_until="domcontentloaded")

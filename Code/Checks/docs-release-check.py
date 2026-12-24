@@ -88,17 +88,22 @@ def main():
                         assert home_groups.count() == len(expected_home_titles)
                         home_titles = home_groups.locator(".hp-section-en").all_text_contents()
                         assert home_titles == expected_home_titles, home_titles
+                        advaita_home_link = page.locator("#advaita .hp-link-list a")
+                        assert advaita_home_link.count() == 1
+                        assert advaita_home_link.get_attribute("href") == "/advaita/books/adi-shankaracharya/"
+                        assert advaita_home_link.inner_text().strip() == "Browse the collection"
+                        assert page.locator("#advaita .hp-link-desc").inner_text().strip() == ", with 30 Sanskrit and English treatises and stotrams."
                         home_index = page.locator(".hp-home-index")
                         assert home_index.count() == 0
                         assert page.locator(".hp-home-intro").count() == 0
                         assert page.locator(".hp-home a[href='/advaita/articles/scripture/']").count() == 0
                         assert page.locator(".hp-home a[href='/advaita/pages/indology/']").count() == 0
-                        assert page.locator("#buddhism .hp-link-list a").all_text_contents() == ["Mūlamadhyamakakārikā with Candrakīrti"]
+                        assert page.locator("#buddhism .hp-link-list a").all_text_contents() == ["Mūlamadhyamakakārikā"]
                         assert page.locator("#buddhism .hp-link-desc").count() == 0
                         assert page.locator("#buddhism a[href='/advaita/pages/introduction-to-eastern-philosophy/']").count() == 0
-                        assert [home_groups.nth(i).locator(".hp-link-list li").count() for i in range(len(expected_home_titles))] == [3, 2, 3, 30, 1, 3]
+                        assert [home_groups.nth(i).locator(".hp-link-list li").count() for i in range(len(expected_home_titles))] == [3, 2, 3, 1, 1, 3]
                         assert home_groups.locator(".hp-subsection-title").count() == 0
-                        assert home_groups.locator(".hp-link-desc").count() == 41
+                        assert home_groups.locator(".hp-link-desc").count() == 12
                         home_links = page.locator(".hp-home .hp-link-list a").evaluate_all("nodes=>nodes.map(a=>a.getAttribute('href'))")
                         hidden_home_links = {
                             "/advaita/articles/a-defence-of-the-manusmriti/",
@@ -109,9 +114,9 @@ def main():
                             "/advaita/articles/a-case-for-the-scriptural-validity-of-the-agamas/",
                             "/advaita/pages/purana-library/",
                         }
-                        assert len(home_links) == len(set(home_links)) == 42, home_links
+                        assert len(home_links) == len(set(home_links)) == 13, home_links
                         assert home_links[0] == "/advaita/articles/varna-vicara/", home_links
-                        assert page.locator(".hp-home .hp-link-desc").count() == 41
+                        assert page.locator(".hp-home .hp-link-desc").count() == 12
                         assert not (set(home_links) & hidden_home_links), home_links
                         assert page.locator("#documents").count() == 1
                     assert page.locator("main").first.is_visible(), route
@@ -178,7 +183,11 @@ def main():
                 assert controls.first.get_attribute("open") is not None
                 controls.first.locator("summary").click()
                 assert controls.first.get_attribute("open") is None
-                page.goto(base+"books/adi-shankaracharya/tattvabodha/",wait_until="domcontentloaded")
+                page.goto(base+"books/adi-shankaracharya/book-contents.html?work=tattvabodha",wait_until="domcontentloaded")
+                complete=page.locator("#sections .chapter-link").first
+                complete.wait_for(timeout=20000)
+                assert "book-chapter.html" in complete.get_attribute("href") and "full=1" in complete.get_attribute("href")
+                complete.click()
                 reader=page.locator('.shankara-content[data-work="tattvabodha"]')
                 reader.locator(".gita-verse").first.wait_for(timeout=20000)
                 assert reader.locator(".gita-verse").count()==44
