@@ -95,7 +95,7 @@ def main():
                         if width <= 760 and anchors:
                             mobile_toc = page.locator("details.mobile-toc").first
                             mobile_links = mobile_toc.locator("#mobile-toc a")
-                            if mobile_toc.is_visible() and mobile_links.count():
+                            if mobile_toc.is_visible() and mobile_toc.locator("summary").is_visible() and mobile_links.count():
                                 if not mobile_toc.get_attribute("open"):
                                     mobile_toc.locator("summary").click()
                                 mobile_link = mobile_links.first
