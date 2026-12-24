@@ -773,11 +773,11 @@ function constrainReaderMain(){
   const main=document.querySelector("main.site-main")||document.querySelector("main");
   if(!main)return false;
   main.style.setProperty("box-sizing","border-box","important");
-  main.style.setProperty("width","min(64rem, calc(100% - 2rem))","important");
-  main.style.setProperty("max-width","64rem","important");
+  main.style.setProperty("width","100%","important");
+  main.style.setProperty("max-width","100%","important");
   main.style.setProperty("min-width","0","important");
-  main.style.setProperty("padding-left","1.25rem","important");
-  main.style.setProperty("padding-right","1.25rem","important");
+  main.style.setProperty("padding-left","0","important");
+  main.style.setProperty("padding-right","0","important");
   main.style.setProperty("margin-left","auto","important");
   main.style.setProperty("margin-right","auto","important");
   return true;
@@ -898,6 +898,10 @@ function docsTocUpdate(state){
   const visible=width>=140;
   state.float.style.width=(visible?width:Math.max(140,width))+"px";
   state.float.style.left=Math.max(0,contentLeft-(visible?width:140)-24)+"px";
+  state.float.style.setProperty("display",visible?"block":"none","important");
+  state.float.style.setProperty("opacity",visible?"1":"0","important");
+  state.float.style.setProperty("visibility",visible?"visible":"hidden","important");
+  state.float.style.setProperty("pointer-events",visible?"auto":"none","important");
   state.float.classList.toggle("shown",visible);
   state.float.setAttribute("aria-hidden",String(!visible));
   state.float.inert=!visible;
