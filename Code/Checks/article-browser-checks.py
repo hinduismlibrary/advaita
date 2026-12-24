@@ -22,15 +22,39 @@ class QuietHandler(SimpleHTTPRequestHandler):
 def assert_in_flow_contents(page, slug, width):
     outline = page.locator(".reader-grid > .side-toc, .side-toc").first
     reading = page.locator(".reader-grid > article.article")
-    mobile = page.locator("details.mobile-toc")
+    mobile = page.locator("details.mobile-toc").first
     rail = page.locator(".vd-docs-toc-float")
     has_toc = page.locator("#desktop-toc a, .reader-grid > .side-toc a, .side-toc a").count() > 0
+    rail_active = rail.count() > 0 and rail.evaluate(
+        "node => node.classList.contains('shown') && node.getAttribute('aria-hidden') !== 'true'"
+    )
     assert reading.is_visible(), (slug, width)
     if not has_toc:
-        assert not rail.is_visible(), (slug, width, "page has no source Contents list")
+        assert not rail_active, (slug, width, "page has no source Contents list")
         return
     if width >= 1366:
-        assert rail.is_visible() and not outline.is_visible() and not mobile.is_visible(), (slug, width)
+        outline_visible = outline.is_visible()
+        mobile_visible = mobile.is_visible()
+        diagnostic = {
+            "rail_is_visible": rail.is_visible() if rail.count() else False,
+            "rail_shown": rail.evaluate("node => node.classList.contains('shown')") if rail.count() else False,
+            "rail_aria_hidden": rail.get_attribute("aria-hidden") if rail.count() else None,
+            "outline_visible": outline_visible,
+            "outline_state": outline.evaluate("""node => {
+                const s=getComputedStyle(node), b=node.getBoundingClientRect();
+                return {className:node.className, display:s.display, visibility:s.visibility,
+                    ariaHidden:node.getAttribute('aria-hidden'), width:b.width, height:b.height};
+            }""") if outline.count() else {"count": 0},
+            "mobile_visible": mobile_visible,
+            "mobile_state": mobile.evaluate("""node => {
+                const s=getComputedStyle(node), b=node.getBoundingClientRect();
+                const summary=node.querySelector('summary'), ss=summary&&getComputedStyle(summary);
+                return {className:node.className, display:s.display, visibility:s.visibility,
+                    summaryDisplay:ss&&ss.display, summaryVisibility:ss&&ss.visibility,
+                    width:b.width, height:b.height};
+            }""") if mobile.count() else {"count": 0},
+        }
+        assert rail_active and not outline_visible and not mobile_visible, (slug, width, diagnostic)
         rail_box = rail.evaluate("""node => {
             const b=node.getBoundingClientRect(), main=document.querySelector('main').getBoundingClientRect();
             const style=getComputedStyle(document.querySelector('main'));
@@ -39,14 +63,14 @@ def assert_in_flow_contents(page, slug, width):
         }""")
         assert 140 <= rail_box["width"] <= 280 and abs(rail_box["gap"]-24) <= 1, (slug, width, rail_box)
     elif width <= 760:
-        assert not rail.is_visible(), (slug, width)
+        assert not rail_active, (slug, width)
         if mobile.is_visible():
             assert not outline.is_visible(), (slug, width)
             assert page.locator("#mobile-toc a").count() > 0, (slug, width)
         else:
             assert outline.is_visible(), (slug, width, "source Contents should remain in flow when no mobile disclosure exists")
     else:
-        assert outline.is_visible() and not mobile.is_visible() and not rail.is_visible(), (slug, width)
+        assert outline.is_visible() and not mobile.is_visible() and not rail_active, (slug, width)
 
 
 def main():
