@@ -61,6 +61,7 @@ def main():
                           "pages/bhavishya-purana/", "pages/bhavishya-purana-brahmaparvan/",
                           "pages/bhavishya-purana-pratisargaparvan/",
                           "pages/bhavishya-purana-brahmaparvan-181-189/",
+                          "pages/advaita-treatises-and-stotrams/",
                           "books/", "books/adi-shankaracharya/", "pages/indology/"]
                 home_template_routes = {
                     "pages/purana-library/", "pages/vishnu-purana/",
@@ -119,6 +120,9 @@ def main():
                         assert page.locator(".hp-home .hp-link-desc").count() == 12
                         assert not (set(home_links) & hidden_home_links), home_links
                         assert page.locator("#documents").count() == 1
+                    if route == "pages/advaita-treatises-and-stotrams/":
+                        assert page.get_by_role("heading", name="Advaita treatises and stotrams", level=1).count() == 1
+                        assert page.locator("main .hp-link-list a").count() == 30
                     assert page.locator("main").first.is_visible(), route
                     assert page.locator("body.vd-docs-reader").count() == 1, (route, "reader marker missing")
                     main_x = page.locator("main").first.bounding_box()["x"]
