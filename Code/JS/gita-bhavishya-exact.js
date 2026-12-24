@@ -1,4 +1,7 @@
 (() => {
+  // Gītā chapters render their own verse cards and use the Gītā stylesheet. The legacy Purāṇa observer would restyle every inserted verse and override that reader presentation.
+  if (document.querySelector('[data-gita-chapter]')) return;
+
   const root = document.querySelector('.gita-content') || document.querySelector('.article-body');
   if (!root) return;
 
