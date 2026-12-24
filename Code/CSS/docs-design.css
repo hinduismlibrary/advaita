@@ -892,3 +892,9 @@ html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader)
     padding-left:1rem!important;padding-right:1rem!important;
   }
 }
+/* Hide mobile-only disclosure navigation at tablet and desktop widths. */
+@media (min-width:761px) {
+  html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) .mobile-toc {
+    display:none!important;
+  }
+}
