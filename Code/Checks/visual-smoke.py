@@ -128,7 +128,8 @@ def run() -> None:
                 advaita_home_link = page.locator("#advaita .hp-link-list a")
                 assert advaita_home_link.count() == 1
                 assert advaita_home_link.get_attribute("href") == "/advaita/books/adi-shankaracharya/"
-                assert advaita_home_link.inner_text().strip() == "Advaita treatises and stotrams"
+                assert advaita_home_link.inner_text().strip() == "Browse the collection"
+                assert page.locator("#advaita .hp-link-desc").inner_text().strip() == ", with 30 Sanskrit and English treatises and stotrams."
                 assert page.locator(".hp-home a[href='/advaita/articles/scripture/']").count() == 0
                 assert page.locator(".hp-home a[href='/advaita/pages/indology/']").count() == 0
                 assert page.locator(".hp-home a[href='/advaita/pages/introduction-to-eastern-philosophy/']").count() == 0
@@ -196,13 +197,19 @@ def run() -> None:
                 assert advaita_links.count() == 30
                 assert advaita_links.first.inner_text() == "Advaitamakaranda"
                 assert page.locator("#stotrams a").inner_text() == "Advaitapañcaratnam"
+                assert page.locator("#advaita-texts .hp-section-title").count() == 0
+                assert page.locator("#text-editions").count() == 0
+                advaita_hrefs = advaita_links.evaluate_all("nodes => nodes.map(a => a.getAttribute('href'))")
+                assert len(advaita_hrefs) == 30 and len(set(advaita_hrefs)) == 30
+                assert all(href.startswith("/advaita/books/adi-shankaracharya/book-contents.html?work=") for href in advaita_hrefs), advaita_hrefs
+                assert all("full=" not in href for href in advaita_hrefs), advaita_hrefs
                 assert page.locator(".vd-docs-sidebar:visible, .side-toc:visible, [data-page-toc]:visible").count() == 0
                 page.evaluate("() => document.fonts.ready")
                 assert "system-ui" in page.locator("body").evaluate("(el)=>getComputedStyle(el).fontFamily")
                 assert page.locator("body").evaluate("(el)=>getComputedStyle(el).backgroundColor") in ("rgb(255, 255, 255)", "rgb(17, 18, 20)")
                 advaita_link_color = advaita_links.first.evaluate("(el)=>getComputedStyle(el).color")
                 assert advaita_link_color in ("rgb(47, 91, 211)", "rgb(138, 169, 255)"), advaita_link_color
-                report["directory"] = {"entries_checked": advaita_links.count(), "layout": "homepage list", "palette": "Firehymn blue links and theme"}
+                report["directory"] = {"entries_checked": advaita_links.count(), "layout": "dedicated homepage-style list", "palette": "Firehymn blue links and theme"}
                 page.screenshot(path=str(OUT / "advaita-directory.png"))
 
                 page.goto(base + "pages/purana-library/", wait_until="domcontentloaded")

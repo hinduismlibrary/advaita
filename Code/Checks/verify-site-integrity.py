@@ -155,9 +155,6 @@ def main():
         errors.append("Searchable Advaita editions index missing")
     else:
         index = (edition_root / "index.html").read_text(encoding="utf-8")
-        directory = (SITE / "books/adi-shankaracharya/index.html").read_text(encoding="utf-8")
-        if "/advaita/books/adi-shankaracharya/editions/" not in directory:
-            errors.append("Advaita library has no crawlable editions link")
         for source_file in source_files:
             work = source_file.stem
             data = json.loads(source_file.read_text(encoding="utf-8"))
