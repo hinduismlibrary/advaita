@@ -221,12 +221,12 @@ jobs:
           set -euo pipefail
           for attempt in $(seq 1 12); do
             if curl --fail --silent --show-error --location --max-time 20 "${PAGE_URL%/}/?release=${GITHUB_SHA}" -o /tmp/vd-subject-home.html \
-              && ! grep -Fq 'docs-design.css?v=20261224-home-style-reader-skin-11' /tmp/vd-subject-home.html \
+              && ! grep -Fq 'docs-design.css?v=20261224-home-style-reader-skin-12' /tmp/vd-subject-home.html \
               && ! grep -Fq 'Index of Hindu Scriptures' /tmp/vd-subject-home.html \
                && ! grep -Fq 'A library of Hindu scriptures in Sanskrit and English' /tmp/vd-subject-home.html \
                && ! grep -Fq 'Indology Research Index' /tmp/vd-subject-home.html \
                && ! grep -Fq 'Introduction to Eastern Philosophy' /tmp/vd-subject-home.html \
-               && grep -Fq 'Mūlamadhyamakakārikā with Candrakīrti</a></li>' /tmp/vd-subject-home.html \
+               && grep -Fq 'Mūlamadhyamakakārikā</a></li>' /tmp/vd-subject-home.html \
                && grep -Fq 'Buddhism' /tmp/vd-subject-home.html \
               && grep -Fq 'Varna and Social Topics' /tmp/vd-subject-home.html \
               && grep -Fq 'Other Topics' /tmp/vd-subject-home.html \
@@ -237,9 +237,9 @@ jobs:
               && ! grep -Fq 'vd-mobile-library' /tmp/vd-subject-home.html \
               && grep -Fq 'vd-topic-directory' /tmp/vd-subject-home.html; then
               if curl --fail --silent --show-error --location --max-time 20 "${PAGE_URL%/}/articles/hinduism-on-women/?release=${GITHUB_SHA}" -o /tmp/vd-outline-page.html \
-                && grep -Fq 'docs-design.css?v=20261224-home-style-reader-skin-11' /tmp/vd-outline-page.html \
+                && grep -Fq 'docs-design.css?v=20261224-home-style-reader-skin-12' /tmp/vd-outline-page.html \
                 && grep -Fq 'id="desktop-toc"' /tmp/vd-outline-page.html \
-                && curl --fail --silent --show-error --location --max-time 20 "${PAGE_URL%/}/assets/css/docs-design.css?v=20261224-home-style-reader-skin-11" -o /tmp/vd-outline.css \
+                && curl --fail --silent --show-error --location --max-time 20 "${PAGE_URL%/}/assets/css/docs-design.css?v=20261224-home-style-reader-skin-12" -o /tmp/vd-outline.css \
                 && ! grep -Fq 'class="vd-docs-sidebar"' /tmp/vd-outline-page.html \
                 && ! grep -Fq 'class="vd-mobile-bar"' /tmp/vd-outline-page.html \
                 && grep -Fq 'Firehymn reading palette' /tmp/vd-outline.css \
@@ -248,7 +248,7 @@ jobs:
                 && grep -Fq 'mobile-toc' /tmp/vd-outline.css \
                 && curl --fail --silent --show-error --location --max-time 20 "${PAGE_URL%/}/articles/srimad-bhagavatam-canto-01-sridhara-svami/?release=${GITHUB_SHA}" -o /tmp/vd-canto-reader.html \
                 && grep -Fq 'data-bhagavatam-reader' /tmp/vd-canto-reader.html \
-                && grep -Fq 'docs-design.css?v=20261224-home-style-reader-skin-11' /tmp/vd-canto-reader.html; then
+                && grep -Fq 'docs-design.css?v=20261224-home-style-reader-skin-12' /tmp/vd-canto-reader.html; then
                 echo "The Firehymn palette, document contents, and reader templates are publicly accessible."
                 exit 0
               fi
