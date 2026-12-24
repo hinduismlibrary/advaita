@@ -91,6 +91,7 @@ def main():
                         assert not (set(home_links) & hidden_home_links), home_links
                         assert page.locator("#documents").count() == 1
                     assert page.locator("main").first.is_visible(), route
+                    assert page.locator("body.vd-docs-reader").count() == 1, (route, "reader marker missing")
                     main_x = page.locator("main").first.bounding_box()["x"]
                     assert main_x < 236, (route, main_x)
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (route, "desktop overflow")

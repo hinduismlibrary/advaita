@@ -139,36 +139,71 @@ def ensure_varna_theme(content: str, relative: str) -> str:
 
 
 
-DOCS_DESIGN_VERSION = "20261224-home-style-reader-skin-5"
+DOCS_DESIGN_VERSION = "20261224-home-style-reader-skin-6"
 def ensure_docs_design(content: str, relative: str) -> str:
-    """Apply the shared reading skin without touching text or route content."""
+    """Apply the shared reading skin and mark each page for its matching rules."""
     if not BODY_TAG.search(content) or not HEAD_CLOSE.search(content):
         return content
-    if relative.startswith(("assets/", "articles/source")) or 'data-vd-docs="1"' in content:
+    if relative.startswith(("assets/", "articles/source")):
         return content
     if re.search(r'<meta\b[^>]*http-equiv=["\x27]refresh', content, re.I):
         return content
+
     route = relative.removesuffix("index.html").removesuffix(".html").rstrip("/")
     # Catalogue pages keep the homepage skin. Bhāgavatam canto pages share
     # that shell but are readers, so they also receive the reading stylesheet.
     is_home_template = 'id="home-directory"' in content
     is_home_reader = 'data-bhagavatam-reader' in content
-    if route and (not is_home_template or is_home_reader):
-        content = HEAD_CLOSE.sub(
-            f'<link rel="stylesheet" href="/advaita/assets/css/docs-design.css?v={DOCS_DESIGN_VERSION}">\n</head>',
-            content, count=1)
+    needs_reader_skin = bool(route) and (not is_home_template or is_home_reader)
+
+    # Some generated pages already contain the marker or an older stylesheet
+    # link. Keep this step idempotent while still refreshing that link version.
+    docs_link = re.compile(
+        r'<link\b(?=[^>]*\bhref\s*=\s*["\x27][^"\x27]*docs-design\.css(?:\?[^"\x27]*)?["\x27])[^>]*>',
+        re.IGNORECASE,
+    )
+    if needs_reader_skin:
+        match = docs_link.search(content)
+        if match:
+            tag = match.group(0)
+            href = re.compile(r'(\bhref\s*=\s*["\x27])[^"\x27]*docs-design\.css(?:\?[^"\x27]*)?(["\x27])', re.IGNORECASE)
+            tag = href.sub(lambda m: m.group(1) + f"/advaita/assets/css/docs-design.css?v={DOCS_DESIGN_VERSION}" + m.group(2), tag, count=1)
+            content = content[:match.start()] + tag + content[match.end():]
+        else:
+            content = HEAD_CLOSE.sub(
+                f'<link rel="stylesheet" href="/advaita/assets/css/docs-design.css?v={DOCS_DESIGN_VERSION}">\n</head>',
+                content, count=1)
+
     body = BODY_TAG.search(content)
-    # The homepage uses its own single-column library layout. Keep only the
-    # compact mobile brand/search bar; omit both contents navigation menus.
+    if not body:
+        return content
+    tag = body.group(0)
+    class_match = CLASS_ATTR.search(tag)
+    if class_match:
+        classes = class_match.group(2).split()
+        if "vd-docs-reader" not in classes:
+            classes.append("vd-docs-reader")
+        tag = tag[:class_match.start(2)] + " ".join(classes) + tag[class_match.end(2):]
+    else:
+        tag = tag[:-1] + ' class="vd-docs-reader">'
+
+    if not re.search(r'\bdata-vd-docs\s*=', tag, re.IGNORECASE):
+        tag = tag[:-1] + ' data-vd-docs="1">'
+
+    # Keep only the compact mobile brand/search bar on the homepage. Reader
+    # pages keep their chapter and verse contents in the reading flow.
     home_mobile = (
         '<div class="hp-mobile-home-bar" data-pagefind-ignore>'
         '<a class="vd-mobile-brand" href="/advaita/">Vivekadrishti</a>'
         '<a class="vd-mobile-search" href="/advaita/search/" aria-label="Search the library"><span aria-hidden="true"></span></a>'
         '</div>'
     )
-    # Ordinary pages rely on their page header; no global side contents rail is injected.
-    navigation = home_mobile if not route or is_home_template else ""
-    content = content[:body.end()-1] + ' data-vd-docs="1">' + navigation + content[body.end():]
+    add_home_mobile = (
+        (not route or is_home_template)
+        and not re.search(r'class=["\x27][^"\x27]*\bhp-mobile-home-bar\b', content, re.IGNORECASE)
+    )
+    prefix = home_mobile if add_home_mobile else ""
+    content = content[:body.start()] + tag + prefix + content[body.end():]
     return content
 
 
