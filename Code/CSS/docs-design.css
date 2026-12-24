@@ -1,5 +1,5 @@
 /* Documentation-style shell. One reversible layer; source readers remain intact. */
-:root { --vd-docs-sidebar:236px; --vd-docs-ink:var(--vd-reader-fg); --vd-docs-link:var(--vd-reader-accent); --vd-docs-line:var(--vd-reader-rule); --vd-docs-ui:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+:root { --vd-docs-sidebar:236px; --vd-docs-ink:var(--vd-reader-fg); --vd-docs-link:var(--vd-reader-accent); --vd-docs-line:var(--vd-reader-rule); --vd-docs-ui:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --vd-docs-mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace; }
 html body.vd-docs-reader:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body) {
   background:var(--vd-reader-bg)!important; color:var(--vd-docs-ink)!important;
   --outer:var(--vd-reader-bg)!important; --paper:var(--vd-reader-bg)!important; --vd-reading-paper:var(--vd-reader-bg)!important;
@@ -592,4 +592,84 @@ html body.vd-docs-reader:not(#never-reader):not(#never-reader):not(#never-reader
   border-left:3px solid var(--vd-reader-rule)!important;
   padding-left:.8em!important;
   font-weight:700!important;
+}
+
+
+/* Firehymn typography scale for reader and contents pages. */
+html body.vd-docs-reader:not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) {
+  font:400 14px/1.42 var(--vd-docs-ui)!important;
+  font-feature-settings:"tnum" 1!important;
+}
+html body.vd-docs-reader:not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) :is(.article-shell,.article-body,article.article,.article,.document-content,.gita-content,.bp-reader,.shankara-content,.mmk-content,.home-content,.sections,.contents-group,.reading-grid,.reader-grid,.mmk-reader-main,.post) {
+  font:400 15px/1.45 var(--vd-docs-ui)!important;
+}
+html body.vd-docs-reader:not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) #source-content :is(.document-section>p:not(.reference,.translation,[lang^="sa-Deva"]),.document-section>ul>li,.document-section>ol>li) {
+  font:400 15px/1.45 var(--vd-docs-ui)!important;
+}
+html body.vd-docs-reader:not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) :is(header.site-header .brand,header.sitebar .brand,header.vd-global-header .brand,.site-title) {
+  font:650 14px/1.42 var(--vd-docs-ui)!important;
+  letter-spacing:.01em!important;
+}
+html body.vd-docs-reader:not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) :is(.article-head,.post>header) {
+  margin:0 0 1rem!important;
+}
+html body.vd-docs-reader:not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) :is(h1,h2,h3,h4,h5,.hp-home-title,.article-head h1,.hero h1,#work-title,.document-group-heading,.document-section-title) {
+  color:var(--vd-reader-fg)!important;
+  font-family:var(--vd-docs-ui)!important;
+  font-weight:700!important;
+  text-align:left!important;
+}
+html body.vd-docs-reader:not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) :is(h1,.hp-home-title,.article-head h1,.hero h1,#work-title) {
+  margin:0 0 4px!important;
+  font-size:1.45rem!important;
+  line-height:1.2!important;
+  letter-spacing:-.01em!important;
+  overflow-wrap:anywhere!important;
+}
+html body.vd-docs-reader:not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) :is(h2,.document-group-heading,.hp-section-title,.hp-section-en) {
+  margin:1.4em 0 .4em!important;
+  font-size:1.1rem!important;
+  line-height:1.25!important;
+}
+html body.vd-docs-reader:not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) :is(h3,.document-section-title) {
+  margin:1.2em 0 .3em!important;
+  font-size:1rem!important;
+  line-height:1.3!important;
+}
+html body.vd-docs-reader:not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) :is(time,.post .updated,.post .updated time,#chapter-title) {
+  color:var(--vd-reader-muted)!important;
+  font:400 12px/1.42 var(--vd-docs-mono)!important;
+}
+html body.vd-docs-reader:not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) :is(.post .meta,.article-head .meta) {
+  display:flex!important;
+  flex-wrap:wrap!important;
+  align-items:baseline!important;
+  gap:4px 10px!important;
+  margin:0!important;
+}
+html body.vd-docs-reader:not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) a {
+  color:var(--vd-reader-accent)!important;
+  text-decoration:none!important;
+  overflow-wrap:anywhere!important;
+}
+html body.vd-docs-reader:not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) a:hover {
+  text-decoration:underline!important;
+  text-underline-offset:2px!important;
+}
+html body.vd-docs-reader:not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) :focus-visible {
+  outline:2px solid var(--vd-reader-accent)!important;
+  outline-offset:1px!important;
+  border-radius:2px!important;
+}
+/* Advaita contents lists use the same one-column flow as Firehymn's .toc. */
+html body.vd-docs-reader:not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) #sections .chapter-list {
+  columns:1!important;
+  column-count:1!important;
+  column-gap:normal!important;
+  column-fill:auto!important;
+  font:400 14px/1.42 var(--vd-docs-ui)!important;
+}
+html body.vd-docs-reader:not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) #sections .chapter-list>li {
+  break-inside:avoid!important;
+  margin:.15em 0!important;
 }
