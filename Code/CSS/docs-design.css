@@ -773,6 +773,10 @@ html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader)
 html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader)>header.sitebar.vd-global-header>nav{
   display:none!important;
 }
+html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) main{
+  box-sizing:border-box!important;width:min(64rem,calc(100% - 2rem))!important;max-width:64rem!important;
+  margin-left:auto!important;margin-right:auto!important;
+}
 /* Keep readers aligned to Firehymn's centered 64rem text column. */
 html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) main.site-main,
 html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader)>main{
