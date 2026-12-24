@@ -109,9 +109,22 @@ def main():
                             const outline = document.querySelector('.reader-grid > .side-toc');
                             const reading = document.querySelector('.reader-grid > article.article');
                             const o=outline.getBoundingClientRect(), r=reading.getBoundingClientRect();
+                            const positionRules=[];
+                            for(const sheet of document.styleSheets){
+                                const walk=rules=>{for(const rule of rules){
+                                    if(rule.selectorText&&rule.style?.getPropertyValue("position")&&outline.matches(rule.selectorText)){
+                                        positionRules.push({sheet:sheet.href||"inline",selector:rule.selectorText,
+                                            position:rule.style.getPropertyValue("position"),
+                                            important:rule.style.getPropertyPriority("position")});
+                                    }else if(rule.cssRules)walk(rule.cssRules);
+                                }};
+                                try{walk(sheet.cssRules)}catch(_error){}
+                            }
                             return {outlineLeft:o.left,outlineWidth:o.width,readingLeft:r.left,readingWidth:r.width,
                                 readingTop:r.top,outlineTop:o.top,position:getComputedStyle(outline).position,
-                                scroll:getComputedStyle(outline).overflowY};
+                                scroll:getComputedStyle(outline).overflowY,inlineStyle:outline.getAttribute("style")||"",
+                                stylesheets:[...document.styleSheets].map(sheet=>sheet.href||"inline").filter(href=>/docs-design|varna-vicara|article-standard|article-reader|site-chrome/.test(href)),
+                                positionRules:positionRules.slice(-20)};
                         }""")
                         assert abs(boxes["outlineLeft"] - boxes["readingLeft"]) <= 1, (route, boxes)
                         assert abs(boxes["outlineWidth"] - boxes["readingWidth"]) <= 1, (route, boxes)
