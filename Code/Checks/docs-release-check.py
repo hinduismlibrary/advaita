@@ -35,6 +35,8 @@ def assert_in_flow_contents(page, route: str, viewport: int) -> None:
     assert reading.is_visible() and not mobile.is_visible(), (route, viewport)
     assert page.locator("header.vd-global-header").evaluate("(node)=>getComputedStyle(node).position") == "sticky", (route, viewport)
     assert page.locator("header.vd-global-header .vd-reader-theme-toggle").is_visible(), (route, viewport)
+    brand = page.locator("header.vd-global-header .brand, header.vd-global-header > a:first-child, header.vd-global-header .vd-nav-wrap > a:first-child").first
+    assert brand.is_visible() and brand.inner_text().strip(), (route, viewport, "reader brand is missing")
     assert page.locator("header.vd-global-header .vd-reader-search-open").is_visible(), (route, viewport)
     if wide:
         wide_state = page.evaluate("""() => {
@@ -221,8 +223,14 @@ def main():
                 reader.locator(".gita-verse").first.wait_for(timeout=20000)
                 assert reader.locator(".gita-verse").count()==44
                 page.goto(base+"articles/a-vaishnava-lens-on-vishnu-as-the-supreme-deity/")
-                page.get_by_role("searchbox",name="Search the library").fill("Vishnu")
-                page.get_by_role("button",name="Search",exact=True).click()
+                search_trigger=page.locator("header.vd-global-header .vd-reader-search-open")
+                search_trigger.wait_for(state="visible",timeout=20000)
+                search_trigger.click()
+                assert search_trigger.get_attribute("aria-expanded")=="true"
+                search_box=page.get_by_role("searchbox",name="Search the library")
+                assert search_box.is_visible()
+                search_box.fill("Vishnu")
+                page.locator("header.vd-global-header .vd-reader-search-form button[type=submit]").click()
                 page.locator("#page-search-results li").first.wait_for(timeout=30000)
                 assert not errors, errors
                 browser.close()
