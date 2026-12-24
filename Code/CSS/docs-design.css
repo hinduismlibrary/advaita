@@ -793,7 +793,7 @@ html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader)
   box-sizing:border-box!important;min-width:140px!important;max-width:280px!important;
   max-height:calc(100vh - 2.5rem)!important;overflow-y:auto!important;overflow-x:hidden!important;
   overscroll-behavior:contain!important;scrollbar-width:thin!important;padding:0!important;margin:0!important;
-  border:0!important;border-left:2px solid var(--vd-reader-rule)!important;
+  border:0!important;
   background:var(--vd-reader-bg)!important;color:var(--vd-reader-fg)!important;
   font:400 13px/1.35 var(--vd-docs-ui)!important;text-align:left!important;
   opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:translateY(3px)!important;
