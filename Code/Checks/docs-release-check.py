@@ -30,6 +30,7 @@ def assert_in_flow_contents(page, route: str, viewport: int) -> None:
     reading = page.locator(".reader-grid > article.article")
     mobile = page.locator("details.mobile-toc")
     rail = page.locator(".vd-docs-toc-float")
+    rail.wait_for(state="attached", timeout=20000)
     assert outline.is_visible() and reading.is_visible() and not mobile.is_visible(), (route, viewport)
     boxes = page.evaluate("""() => {
         const outline=document.querySelector('.reader-grid > .side-toc');
