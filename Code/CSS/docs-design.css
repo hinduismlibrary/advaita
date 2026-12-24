@@ -727,6 +727,8 @@ html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader)
 html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader)>header.vd-global-header .vd-breadcrumb-inner{
   width:min(64rem,calc(100% - 2rem))!important;margin:0 auto!important;
 }
+html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader)>header.site-header.vd-global-header .vd-breadcrumb-row,
+html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader)>header.vd-global-header .vd-breadcrumb-row{display:none!important}
 /* Keep readers aligned to Firehymn's centered 64rem text column. */
 html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) main.site-main,
 html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader)>main{
