@@ -150,7 +150,7 @@ def main():
                 page.goto(base + "articles/a-vaishnava-lens-on-vishnu-as-the-supreme-deity/")
                 page.locator("header.vd-global-header .vd-reader-search-open").click()
                 page.get_by_role("searchbox", name="Search the library").fill("Vishnu")
-                page.get_by_role("button", name="Search", exact=True).click()
+                page.locator(".vd-reader-search-form button[type=submit]").click()
                 page.locator("#page-search-results li").first.wait_for(timeout=30000)
                 assert "could not be loaded" not in page.locator("#page-search-status").inner_text()
                 assert not errors, errors
