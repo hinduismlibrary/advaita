@@ -75,12 +75,10 @@ def inspect_all_work(page, work: str, errors: list[str]) -> None:
             )
             units = data.get("units", [])
             directory_href = directory_link.get_attribute("href") or ""
-            if "book-chapter.html" in directory_href:
-                require("full=1" in directory_href,
-                        f"{work}: direct directory route does not open the full text")
-            else:
-                require("book-contents.html" in directory_href,
-                        f"{work}: directory link is neither a full-text nor a contents route")
+            require("book-contents.html" in directory_href,
+                    f"{work}: directory link must open its contents page")
+            require(parse_qs(urlparse(directory_href).query).get("work") == [work],
+                    f"{work}: directory contents link names the wrong work")
             directory_link.click()
             found = True
             break
@@ -90,39 +88,47 @@ def inspect_all_work(page, work: str, errors: list[str]) -> None:
     require(units and len(units) == data.get("expectedUnits"),
             f"{work}: contents page source has incomplete units")
 
+    page.wait_for_function(
+        "() => location.pathname.endsWith('/book-contents.html') && new URLSearchParams(location.search).has('work')",
+        timeout=30000,
+    )
+    require(parse_qs(urlparse(page.url).query).get("work") == [work],
+            f"{work}: collection did not open this work's contents page")
     section_links = page.locator("#sections a.chapter-link")
     contents_count = page.evaluate(
         "payload => window.AdvaitaReaderNavigation.itemsForContents(payload.work,payload.data).length",
         {"work": work, "data": data},
     )
-    opens_directly = len(units) <= 50 or contents_count == 0
-    if opens_directly:
-        page.wait_for_function(
-            "() => location.pathname.endsWith('/book-chapter.html') && new URLSearchParams(location.search).has('full')",
-            timeout=30000,
-        )
-        require(not page.locator("#work-author, .reader-citation-details, .reader-verse-link").count(),
-                f"{work}: direct text page still shows contents or metadata boilerplate")
-        require(not page.locator("#sections .work-description, #sections .editorial-note").count(),
-                f"{work}: short-text route displayed a redundant contents page")
-    else:
-        page.wait_for_function(
-            "expected => document.querySelectorAll('#sections a.chapter-link').length === expected",
-            arg=contents_count,
-            timeout=30000,
-        )
-        require(not page.locator("#work-author, #sections .work-description, #sections .editorial-note").count(),
-                f"{work}: contents page displays authorship or editorial boilerplate")
-        require(page.locator("#complete-link").get_attribute("href").find("full=1") >= 0,
-                f"{work}: contents page has no full-text link")
-    if not opens_directly and contents_count:
-        targets = page.locator("#sections a.chapter-link").evaluate_all(
-            "links => links.map(a => new URL(a.href).searchParams.get('unit'))"
-        )
-        ids = {str(unit.get("id")) for unit in units}
-        require(all(target in ids for target in targets),
+    expected_contents_links = max(contents_count, 1)
+    page.wait_for_function(
+        "expected => document.querySelectorAll('#sections a.chapter-link').length === expected",
+        arg=expected_contents_links,
+        timeout=30000,
+    )
+    require(not page.locator("#work-author, #sections .work-description, #sections .editorial-note").count(),
+            f"{work}: contents page displays authorship or editorial boilerplate")
+    require(page.locator("#complete-link").get_attribute("href").find("full=1") >= 0,
+            f"{work}: contents page has no full-text link")
+
+    targets = section_links.evaluate_all(
+        "links => links.map(a => new URL(a.href).searchParams.get('unit'))"
+    )
+    ids = {str(unit.get("id")) for unit in units}
+    if contents_count:
+        require(len(targets) == contents_count and all(target in ids for target in targets),
                 f"{work}: contents page links to a missing source unit")
-        section_links.first.click()
+        selected_unit = targets[0]
+    else:
+        fallback_routes = section_links.evaluate_all(
+            "links => links.map(a => {const url=new URL(a.href);return {work:url.searchParams.get('work'),full:url.searchParams.get('full'),unit:url.searchParams.get('unit')}})"
+        )
+        require(len(fallback_routes) == 1
+                and fallback_routes[0]["work"] == work
+                and fallback_routes[0]["full"] == "1"
+                and fallback_routes[0]["unit"] is None,
+                f"{work}: empty contents fallback does not link to the full text")
+        selected_unit = None
+    section_links.first.click()
     try:
         page.wait_for_selector("#chapter-content > .shankara-verse", timeout=30000)
     except Exception as error:
@@ -142,9 +148,12 @@ def inspect_all_work(page, work: str, errors: list[str]) -> None:
     )
     selected_query = parse_qs(urlparse(page.url).query)
     require(selected_query.get("work") == [work], f"{work}: contents link routed to the wrong work")
-    if section_links.count():
-        require(selected_query.get("unit") and selected_query["unit"][0] in {str(u["id"]) for u in units},
-                f"{work}: section link has no exact unit target")
+    if contents_count:
+        require(selected_query.get("unit") == [selected_unit],
+                f"{work}: contents link did not open its exact selected unit")
+    else:
+        require(selected_query.get("full") == ["1"] and not selected_query.get("unit"),
+                f"{work}: full-text fallback link did not open the full reader")
 
     first_order = page.locator("#chapter-content > .shankara-verse").first.evaluate(
         """card => {
@@ -166,7 +175,7 @@ def inspect_all_work(page, work: str, errors: list[str]) -> None:
     require(first_order["ordered"], f"{work}: Sanskrit → transliteration control → IAST → English rendering order is wrong")
     page_errors(page, work, errors)
 
-    # Long works can begin in a selected section; short works already opened continuously.
+    # Every work begins on its contents page; continue to the full reader when available.
     if page.locator("#full-text-link").is_visible():
         page.locator("#full-text-link").click()
     page.wait_for_function(
@@ -323,7 +332,7 @@ def inspect_all_work(page, work: str, errors: list[str]) -> None:
             timeout=120000,
         )
 
-    print(f"PASS {work}: {len(units)} source entries, {contents_count or 'continuous'} contents links, full reader, references, notes, citations, gloss, 320 px")
+    print(f"PASS {work}: {len(units)} source entries, {expected_contents_links} contents links, selected-unit/full-text reader, references, notes, citations, gloss, 320 px")
 
 
 def main() -> None:
