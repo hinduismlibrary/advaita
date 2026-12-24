@@ -226,7 +226,7 @@ jobs:
                && ! grep -Fq 'A library of Hindu scriptures in Sanskrit and English' /tmp/vd-subject-home.html \
                && ! grep -Fq 'Indology Research Index' /tmp/vd-subject-home.html \
                && ! grep -Fq 'Introduction to Eastern Philosophy' /tmp/vd-subject-home.html \
-               && grep -Fq 'Mūlamadhyamakakārikā with Candrakīrti</a></li>' /tmp/vd-subject-home.html \
+               && grep -Fq 'Mūlamadhyamakakārikā</a></li>' /tmp/vd-subject-home.html \
                && grep -Fq 'Buddhism' /tmp/vd-subject-home.html \
               && grep -Fq 'Varna and Social Topics' /tmp/vd-subject-home.html \
               && grep -Fq 'Other Topics' /tmp/vd-subject-home.html \
