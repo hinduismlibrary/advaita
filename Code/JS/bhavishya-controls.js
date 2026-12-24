@@ -241,7 +241,8 @@
     }
   }
 
-  document.querySelectorAll('.bp-verse').forEach(initialiseVerse);\n  initialiseChapterToc();
+  document.querySelectorAll('.bp-verse').forEach(initialiseVerse);
+  initialiseChapterToc();
   if(window.MutationObserver&&document.documentElement){
     const observer=new MutationObserver(records=>{
       const added=new Set();
