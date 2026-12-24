@@ -93,11 +93,22 @@ def main():
                         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), (slug, width)
                         assert_in_flow_contents(page, slug, width)
                         if width <= 760 and anchors:
-                            mobile_toc = page.locator("details.mobile-toc")
-                            if not mobile_toc.get_attribute("open"):
-                                mobile_toc.locator("summary").click()
-                            mobile_toc.locator("#mobile-toc a").first.click()
-                            assert mobile_toc.locator("#mobile-toc a").first.is_visible(), slug
+                            mobile_toc = page.locator("details.mobile-toc").first
+                            mobile_links = mobile_toc.locator("#mobile-toc a")
+                            if mobile_toc.is_visible() and mobile_links.count():
+                                if not mobile_toc.get_attribute("open"):
+                                    mobile_toc.locator("summary").click()
+                                mobile_link = mobile_links.first
+                                assert mobile_link.is_visible(), slug
+                                mobile_link.click()
+                            else:
+                                # Pages without a visible mobile disclosure keep their
+                                # source Contents list in flow at this viewport.
+                                source_link = page.locator(
+                                    "#desktop-toc a:visible, .reader-grid > .side-toc a:visible, .side-toc a:visible"
+                                ).first
+                                assert source_link.is_visible(), (slug, width, "no visible in-flow Contents link")
+                                source_link.click()
                     if slug in {"hinduism-on-women", "a-vaishnava-lens-on-vishnu-as-the-supreme-deity", "on-the-lack-of-steppe-ancestry-and-haplogroups-in-ancient-iranians"}:
                         page.goto(base + "articles/" + slug + "/")
                         page.screenshot(path=str(OUT / (slug + ".png")))
