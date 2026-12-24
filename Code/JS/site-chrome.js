@@ -776,6 +776,8 @@ function constrainReaderMain(){
   main.style.setProperty("width","min(64rem, calc(100% - 2rem))","important");
   main.style.setProperty("max-width","64rem","important");
   main.style.setProperty("min-width","0","important");
+  main.style.setProperty("padding-left","1.25rem","important");
+  main.style.setProperty("padding-right","1.25rem","important");
   main.style.setProperty("margin-left","auto","important");
   main.style.setProperty("margin-right","auto","important");
   return true;
