@@ -103,7 +103,12 @@ def check():
                 assert toggle.inner_text() == "Word for Word"
                 assert toggle.get_attribute("aria-expanded") == "false"
                 assert not reveal.is_visible()
-                assert abs(desktop.locator("#reader-toc").bounding_box()["x"] - card.bounding_box()["x"]) <= 3
+                rail = desktop.locator(".vd-docs-toc-float")
+                rail.wait_for(state="visible", timeout=20000)
+                rail_box = rail.bounding_box()
+                card_box = card.bounding_box()
+                assert rail_box and card_box and rail_box["x"] + rail_box["width"] < card_box["x"]
+                assert not desktop.locator("#reader-toc").is_visible()
                 assert desktop.locator("#chapter-list, .reader-verse-link").count() == 0
                 toggle.click()
                 assert toggle.get_attribute("aria-expanded") == "true"
@@ -138,6 +143,8 @@ def check():
                 mobile = browser.new_page(viewport={"width": 390, "height": 844})
                 mobile.on("pageerror", lambda error: errors.append(str(error)))
                 loaded(mobile, reader_url + "&unit=" + CHAPTERS[4][0]["id"], 100)
+                assert mobile.locator("#reader-toc").is_visible()
+                assert not mobile.locator(".vd-docs-toc-float").is_visible()
                 report["mobile_overflow_px"] = no_overflow(mobile, 390)
                 assert mobile.locator("#reader-jump-input").is_visible()
                 assert mobile.locator("#reader-jump-input").get_attribute("max") == "100"
