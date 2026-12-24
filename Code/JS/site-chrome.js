@@ -768,6 +768,18 @@ function docsTocSource(){
 function docsTocMain(){
   return document.querySelector("main.site-main")||document.querySelector("main")||document.querySelector("article");
 }
+function constrainReaderMain(){
+  if(!document.body||document.body.classList.contains("home-page")||document.body.id==="home-directory")return false;
+  const main=document.querySelector("main.site-main")||document.querySelector("main");
+  if(!main)return false;
+  main.style.setProperty("box-sizing","border-box","important");
+  main.style.setProperty("width","min(64rem, calc(100% - 2rem))","important");
+  main.style.setProperty("max-width","64rem","important");
+  main.style.setProperty("min-width","0","important");
+  main.style.setProperty("margin-left","auto","important");
+  main.style.setProperty("margin-right","auto","important");
+  return true;
+}
 function docsTocLinks(root){return root?[...root.querySelectorAll("a[href]")]:[]}
 function docsTocAnchorTarget(link){
   try{
@@ -926,6 +938,7 @@ function mount(){
   addStyles();
   placeDocsDesignLast();
   document.body.classList.add("vd-chrome-page");
+  constrainReaderMain();
   initializePrimaryShastraContents();
   const homePage=document.body.classList.contains("home-page");
   let header=document.querySelector("body > header.vd-global-header");
