@@ -784,6 +784,21 @@
     return response.text();
   });
 
+  // Keep the largest chapter from opening dozens of source connections at once.
+  const fetchJsonLimited = async (urls, concurrency = 8) => {
+    const results = new Array(urls.length);
+    let nextIndex = 0;
+    const workers = Array.from({length: Math.min(concurrency, urls.length)}, async () => {
+      while (nextIndex < urls.length) {
+        const index = nextIndex;
+        nextIndex += 1;
+        results[index] = await fetchJson(urls[index]);
+      }
+    });
+    await Promise.all(workers);
+    return results;
+  };
+
   const sourceHeadingRe = /^##\s+([0-9०-९]+)[।.]\s*([0-9०-९]+)(?:\s*[-–—]\s*([0-9०-९]+))?/gmu;
   const sourceLabelRe = /^[ \t]*(श्रीधर|मधुसूदन|विश्वनाथ|बलदेव)(?:ः[ \t]*-[ \t]*|[ \t]+-[ \t]*|[ \t]+:[ \t]*)/gmu;
   const sourceVerseMarkerRe = /॥\s*([0-9०-९]+)(?:\s*[-–—]\s*([0-9०-९]+))?\s*(?:॥|।)/g;
@@ -1258,7 +1273,7 @@
       fetchJson(GITA_DATA_BASE + 'common/common_en.json'),
       fetchJson(GITA_DATA_BASE + 'authors/author_22_en.json'),
       fetchText(vasukiUrl),
-      Promise.all(Array.from({length: vedicRecordCount}, (_, index) => fetchJson(verseUrl(index + 1))))
+      fetchJsonLimited(Array.from({length: vedicRecordCount}, (_, index) => verseUrl(index + 1)))
     ]);
     const commonChapter = (common.chapters || []).find((entry) => Number(entry.chapter_number) === chapter) || {};
     const mukChapter = (mukundananda.chapters || []).find((entry) => Number(entry.chapter_number) === chapter) || {};
