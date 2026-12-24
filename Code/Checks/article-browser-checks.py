@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise article reading, mobile contents, disclosures, and local search in CI."""
+"""Exercise article reading, in-flow contents, disclosures, and local search in CI."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -17,6 +17,25 @@ OUT.mkdir(exist_ok=True)
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, *_args):
         pass
+
+
+def assert_in_flow_contents(page, slug, width):
+    outline = page.locator(".reader-grid > .side-toc")
+    reading = page.locator(".reader-grid > article.article")
+    mobile = page.locator("details.mobile-toc")
+    assert outline.is_visible() and reading.is_visible() and not mobile.is_visible(), (slug, width)
+    boxes = page.evaluate("""() => {
+        const outline=document.querySelector('.reader-grid > .side-toc');
+        const reading=document.querySelector('.reader-grid > article.article');
+        const o=outline.getBoundingClientRect(), r=reading.getBoundingClientRect();
+        return {outlineLeft:o.left,outlineWidth:o.width,readingLeft:r.left,readingWidth:r.width,
+            readingTop:r.top,outlineTop:o.top,position:getComputedStyle(outline).position,
+            scroll:getComputedStyle(outline).overflowY};
+    }""")
+    assert abs(boxes["outlineLeft"] - boxes["readingLeft"]) <= 1, (slug, width, boxes)
+    assert abs(boxes["outlineWidth"] - boxes["readingWidth"]) <= 1, (slug, width, boxes)
+    assert boxes["readingWidth"] >= 280 and boxes["readingTop"] > boxes["outlineTop"], (slug, width, boxes)
+    assert boxes["position"] == "static" and boxes["scroll"] == "visible", (slug, width, boxes)
 
 
 def main():
@@ -42,7 +61,6 @@ def main():
                     assert page.locator("#source-content p").count() >= article["paragraphs"], slug
                     assert page.locator("#source-content img").count() >= article["images"], slug
                     assert page.locator("#desktop-toc a").count() > 0, slug
-                    assert page.locator(".side-toc").is_visible(), slug
                     anchors = page.locator("#desktop-toc a").evaluate_all("links=>links.map(a=>a.getAttribute('href'))")
                     assert all(page.locator(f'[id="{href[1:]}"]').count() == 1 for href in anchors), slug
                     for href in [anchors[0], anchors[len(anchors) // 2], anchors[-1]]:
@@ -58,13 +76,10 @@ def main():
                     for width in (390, 760, 1366):
                         page.set_viewport_size({"width": width, "height": 900})
                         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), (slug, width)
+                        assert_in_flow_contents(page, slug, width)
                         if width <= 760:
-                            mobile = page.locator("details.mobile-toc")
-                            assert mobile.is_visible(), (slug, width)
-                            mobile.locator(":scope>summary").click()
-                            assert mobile.locator("a").first.is_visible(), slug
-                            mobile.locator("a").first.click()
-                            assert mobile.get_attribute("open") is None, slug
+                            page.locator("#desktop-toc a").first.click()
+                            assert page.locator("#desktop-toc a").first.is_visible(), slug
                     if slug in {"hinduism-on-women", "a-vaishnava-lens-on-vishnu-as-the-supreme-deity", "on-the-lack-of-steppe-ancestry-and-haplogroups-in-ancient-iranians"}:
                         page.goto(base + "articles/" + slug + "/")
                         page.screenshot(path=str(OUT / (slug + ".png")))
@@ -76,7 +91,7 @@ def main():
                     fallback.goto(base + "articles/" + article["slug"] + "/")
                     assert fallback.locator("#source-content").is_visible(), article["slug"]
                     assert fallback.locator("#source-content p").count() >= article["paragraphs"], article["slug"]
-                    assert fallback.locator("details.mobile-toc a").count() > 0, article["slug"]
+                    assert fallback.locator(".side-toc a").count() > 0, article["slug"]
                 no_js.close()
                 page.goto(base + "articles/a-vaishnava-lens-on-vishnu-as-the-supreme-deity/")
                 page.get_by_role("searchbox", name="Search the library").fill("Vishnu")
@@ -88,7 +103,7 @@ def main():
         finally:
             server.shutdown()
     (OUT / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2))
-    print(f"Passed desktop, mobile, no-JavaScript reading, contents, and Sanskrit controls for {len(articles)} articles; local search returns results.")
+    print(f"Passed desktop, mobile, no-JavaScript reading, in-flow contents, and Sanskrit controls for {len(articles)} articles; local search returns results.")
 
 
 if __name__ == "__main__":

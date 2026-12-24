@@ -8,18 +8,24 @@
   var isFullText = params.get("full") === "1";
   var root = document.getElementById("chapter-reader");
   var titleNode = document.getElementById("work-title");
-  // The site chrome is injected by site.js after the document stylesheets. Keep
-  // the reader stylesheet last in the cascade when that late chrome arrives.
-  if (root) root.style.setProperty("background-color", "#fffdfa", "important");
-  if (titleNode) titleNode.style.setProperty("color", "#496b6c", "important");
+  // The shared reading skin owns the palette and stays last after the
+  // reader stylesheet and the site chrome that site.js loads dynamically.
   function placeReaderStylesLast() {
-    var readerStyle = document.querySelector('link[href*="shankara-reader-standard.css"]');
-    if (!readerStyle || !document.head) return;
+    if (!document.head) return;
     function moveAfterChrome() {
       var chromeStyle = document.querySelector('link[data-viveka-site-chrome],link[href*="site-chrome.css"]');
-      if (!chromeStyle) return false;
-      if (chromeStyle.nextElementSibling !== readerStyle) chromeStyle.after(readerStyle);
-      return true;
+      var readerStyle = document.querySelector('link[href*="shankara-reader-standard.css"]');
+      var docsStyle = document.querySelector('link[href*="docs-design.css"]');
+      if (chromeStyle && readerStyle && chromeStyle.nextElementSibling !== readerStyle) {
+        chromeStyle.after(readerStyle);
+      }
+      if (docsStyle) {
+        var styleNodes = Array.from(document.head.querySelectorAll('link[rel~="stylesheet"],style'));
+        if (styleNodes.length && styleNodes[styleNodes.length - 1] !== docsStyle) {
+          document.head.appendChild(docsStyle);
+        }
+      }
+      return !!chromeStyle;
     }
     var observer = new MutationObserver(moveAfterChrome);
     observer.observe(document.head, { childList: true });

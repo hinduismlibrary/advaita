@@ -11,7 +11,7 @@ from site_seo import base_url_for, prepare_site_seo, url_for_page
 from generate_advaita_editions import generate_editions
 import json
 
-CACHE_VERSION = "20261216-defending-dharma-3"
+CACHE_VERSION = "20261224-firehymn-reader-1"
 ARTICLE_STANDARD_ASSET_VERSION = "20261121-joined-quote-rail-1"
 DEFAULT_REPOSITORY = "hinduismlibrary/advaita"
 TEXT_SUFFIXES = frozenset({".html", ".css", ".js", ".mjs", ".json", ".xml", ".svg", ".txt", ".md", ".csv", ".webmanifest", ".map"})
@@ -28,6 +28,10 @@ BHAVISHYA_CONTROLS_URL = re.compile(
 )
 SHANKARA_READER_URL = re.compile(
     r"""/advaita/assets/js/shankara-reader\.js(?:\?[^"'\s>]*)?""",
+    re.IGNORECASE,
+)
+SHANKARA_READER_RUNTIME_URL = re.compile(
+    r"""/advaita/assets/js/shankara-reader-runtime\.js(?:\?[^"'\s>]*)?""",
     re.IGNORECASE,
 )
 SITE_CHROME_JS_URL = re.compile(
@@ -139,113 +143,63 @@ def ensure_varna_theme(content: str, relative: str) -> str:
 
 
 
-DOCS_DESIGN_VERSION = "20261216-defending-dharma-3"
-DOCS_GROUPS = (
-    ("Defending Dharma", (
-        ("Women's Dharma", "articles/hinduism-on-women/"),
-        ("Inquiry into Varṇa", "articles/varna-vicara/"),
-        ("A Śāstric Lens of Varṇa — Part One", "articles/a-shashtric-lens-of-varna-part-one/"),
-        ("A Defence of the Manusmṛti", "articles/a-defence-of-the-manusmriti/"),
-        ("Meat-Eating in Hinduism", "articles/meat-eating-in-hinduism-through-the-lens-of-shastra/"),
-        ("Introduction to Hinduism", "pages/introduction-to-hinduism/"),
-    )),
-    ("Scriptures", (
-        ("Index of Hindu Scripture", "articles/scripture/"),
-        ("Bhagavad Gītā", "pages/bhagavad-gita/"),
-        ("Purāṇa Library", "pages/purana-library/"),
-        ("Viṣṇu Purāṇa", "pages/vishnu-purana/"),
-        ("Śrīmad Bhāgavatam with Śrīdhara Bhāṣya", "pages/bhagavatam-with-sridhara-bhasya/"),
-        ("Bhaviṣya Purāṇa", "pages/bhavishya-purana/"),
-    )),
-    ("Learn Sanskrit", (
-        ("A Practical Guide to Learning Sanskrit", "articles/practical-guide-to-learning-sanskrit/"),
-    )),
-    ("Advaita Vedānta", (
-        ("Texts and Commentaries", "books/adi-shankaracharya/"),
-        ("Stotras and Hymns", "books/adi-shankaracharya/stotrams/"),
-    )),
-    ("Theology & Scriptural Authority", (
-        ("Viṣṇu Supremacy: A Vaiṣṇava Perspective", "articles/a-vaishnava-lens-on-vishnu-as-the-supreme-deity/"),
-        ("Śiva Supremacy: A Śaiva Perspective", "articles/a-shaiva-lens-on-shiva-as-the-supreme-deity/"),
-        ("The Scriptural Validity of the Āgamas", "articles/a-case-for-the-scriptural-validity-of-the-agamas/"),
-    )),
-    ("Eastern Philosophy", (
-        ("Introduction to Eastern Philosophy", "pages/introduction-to-eastern-philosophy/"),
-        ("Mūlamadhyamakakārikā with Candrakīrti", "articles/mulamadhyamakakarika-with-chandrakirti/"),
-    )),
-    ("History & Indology", (
-        ("Indology Research Index", "pages/indology/"),
-        ("Purāṇa Attestation Heatmap", "articles/purana-analysis/"),
-        ("Ancient Iranian Ancestry and Haplogroups", "articles/on-the-lack-of-steppe-ancestry-and-haplogroups-in-ancient-iranians/"),
-        ("Research on Aryan Migration Theory", "articles/compilation-of-peer-reviewed-citations-against-aryan-migration-theory/"),
-    )),
-)
-
-
+DOCS_DESIGN_VERSION = "20261224-home-style-reader-skin-11"
 def ensure_docs_design(content: str, relative: str) -> str:
-    """Build a real accessible site directory without touching reader content."""
+    """Apply the shared reading skin and mark each page for its matching rules."""
     if not BODY_TAG.search(content) or not HEAD_CLOSE.search(content):
         return content
-    if relative.startswith(("assets/", "articles/source")) or 'data-vd-docs="1"' in content:
+    if relative.startswith(("assets/", "articles/source")):
         return content
     if re.search(r'<meta\b[^>]*http-equiv=["\x27]refresh', content, re.I):
         return content
+
     route = relative.removesuffix("index.html").removesuffix(".html").rstrip("/")
-    def selected(path):
-        return route == path.rstrip("/")
-    def anchor(label, path):
-        active = ' aria-current="page"' if selected(path) else ""
-        return f'<a href="/advaita/{escape(path, quote=True)}"{active}>{escape(label)}</a>'
-    groups = []
-    for name, links in DOCS_GROUPS:
-        is_current = any(selected(path) for _, path in links)
-        if name == "Scriptures" and re.search(r"^(?:pages/|articles/|books/puranas/)(?:purana|vishnu-purana|bhavishya-purana|bhagavatam|srimad-bhagavatam|bhagavad-gita)", route, re.I):
-            is_current = True
-        if name == "Advaita Vedānta" and route.startswith("books/adi-shankaracharya"):
-            is_current = True
-        if name == "Eastern Philosophy" and "mulamadhyamakakarika" in route:
-            is_current = True
-        expanded = " open" if is_current else ""
-        items = "".join(f"<li>{anchor(label, path)}</li>" for label, path in links)
-        groups.append(f'<details class="vd-docs-group"{expanded}><summary>{escape(name)}</summary><ul>{items}</ul></details>')
-    sidebar = (
-        '<aside class="vd-docs-sidebar" data-pagefind-ignore>'
-        '<a class="vd-docs-brand" href="/advaita/">Vivekadrishti</a>'
-        '<nav class="vd-docs-nav" aria-label="Library navigation">'
-        + anchor("Home", "") + "".join(groups) + anchor("Search", "search/") +
-        '</nav></aside>'
-    )
-    # Use the same subject tree on phones, with native disclosures that work
-    # without JavaScript. Keep the desktop sidebar and its semantics intact.
-    mobile = (
-        '<div class="vd-mobile-bar" data-pagefind-ignore>'
-        '<details class="vd-mobile-library">'
-        '<summary aria-label="Library menu"><span class="vd-mobile-menu-icon" aria-hidden="true"></span>Menu</summary>'
-        '<nav class="vd-docs-nav vd-mobile-nav" aria-label="Mobile library navigation">'
-        + anchor("Home", "") + "".join(groups) +
-        '</nav></details>'
-        '<a class="vd-mobile-brand" href="/advaita/">Vivekadrishti</a>'
-        '<a class="vd-mobile-search" href="/advaita/search/" aria-label="Search the library"><span aria-hidden="true"></span></a>'
-        '</div>'
-    )
-    # The homepage has its own complete Firehymn-style skin; the shared docs
-    # stylesheet is reserved for the reading and index pages.
+    # Catalogue pages keep the homepage skin. Bhāgavatam canto pages share
+    # that shell but are readers, so they also receive the reading stylesheet.
     is_home_template = 'id="home-directory"' in content
-    if route and not is_home_template:
+    is_home_reader = 'data-bhagavatam-reader' in content
+    needs_reader_skin = bool(route) and (not is_home_template or is_home_reader)
+
+    # Some generated pages already contain the marker or an older stylesheet
+    # link. Keep this step idempotent while still refreshing that link version.
+    docs_link = re.compile(r'<link\b[^>]*docs-design\.css[^>]*>', re.IGNORECASE)
+    if needs_reader_skin:
+        # Put the shared reader skin after every legacy stylesheet so its
+        # palette and layout rules consistently win the page cascade.
+        content = docs_link.sub("", content)
         content = HEAD_CLOSE.sub(
             f'<link rel="stylesheet" href="/advaita/assets/css/docs-design.css?v={DOCS_DESIGN_VERSION}">\n</head>',
             content, count=1)
     body = BODY_TAG.search(content)
-    # The homepage uses its own single-column library layout. Keep only the
-    # compact mobile brand/search bar; omit both contents navigation menus.
+    if not body:
+        return content
+    tag = body.group(0)
+    class_match = CLASS_ATTR.search(tag)
+    if class_match:
+        classes = class_match.group(2).split()
+        if "vd-docs-reader" not in classes:
+            classes.append("vd-docs-reader")
+        tag = tag[:class_match.start(2)] + " ".join(classes) + tag[class_match.end(2):]
+    else:
+        tag = tag[:-1] + ' class="vd-docs-reader">'
+
+    if not re.search(r'\bdata-vd-docs\s*=', tag, re.IGNORECASE):
+        tag = tag[:-1] + ' data-vd-docs="1">'
+
+    # Keep only the compact mobile brand/search bar on the homepage. Reader
+    # pages keep their chapter and verse contents in the reading flow.
     home_mobile = (
         '<div class="hp-mobile-home-bar" data-pagefind-ignore>'
         '<a class="vd-mobile-brand" href="/advaita/">Vivekadrishti</a>'
         '<a class="vd-mobile-search" href="/advaita/search/" aria-label="Search the library"><span aria-hidden="true"></span></a>'
         '</div>'
     )
-    navigation = home_mobile if not route or is_home_template else sidebar + mobile
-    content = content[:body.end()-1] + ' data-vd-docs="1">' + navigation + content[body.end():]
+    add_home_mobile = (
+        (not route or is_home_template)
+        and not re.search(r'class=["\x27][^"\x27]*\bhp-mobile-home-bar\b', content, re.IGNORECASE)
+    )
+    prefix = home_mobile if add_home_mobile else ""
+    content = content[:body.start()] + tag + prefix + content[body.end():]
     return content
 
 
@@ -282,6 +236,7 @@ def prepare(site: Path) -> tuple[int, int]:
         updated = re.sub(r'/advaita/assets/css/varna-vicara-editorial\.css(?:\?[^"\'\s>]*)?', '/advaita/assets/css/varna-vicara-editorial.css?v=20261213-grouped-contents-3', updated)
         updated = BHAVISHYA_CONTROLS_URL.sub(f"/advaita/assets/js/bhavishya-controls.js?v={CACHE_VERSION}", updated)
         updated = SHANKARA_READER_URL.sub(f"/advaita/assets/js/shankara-reader.js?v={CACHE_VERSION}", updated)
+        updated = SHANKARA_READER_RUNTIME_URL.sub("/advaita/assets/js/shankara-reader-runtime.js?v=20261224-firehymn-reader-1", updated)
         updated = WORD_SUMMARY.sub(r'\1Word for Word\2', updated)
         updated = ensure_shared_chrome(updated, relative)
 
