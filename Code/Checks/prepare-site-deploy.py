@@ -139,7 +139,7 @@ def ensure_varna_theme(content: str, relative: str) -> str:
 
 
 
-DOCS_DESIGN_VERSION = "20261224-home-style-reader-skin-6"
+DOCS_DESIGN_VERSION = "20261224-home-style-reader-skin-7"
 def ensure_docs_design(content: str, relative: str) -> str:
     """Apply the shared reading skin and mark each page for its matching rules."""
     if not BODY_TAG.search(content) or not HEAD_CLOSE.search(content):
@@ -163,17 +163,12 @@ def ensure_docs_design(content: str, relative: str) -> str:
         re.IGNORECASE,
     )
     if needs_reader_skin:
-        match = docs_link.search(content)
-        if match:
-            tag = match.group(0)
-            href = re.compile(r'(\bhref\s*=\s*["\x27])[^"\x27]*docs-design\.css(?:\?[^"\x27]*)?(["\x27])', re.IGNORECASE)
-            tag = href.sub(lambda m: m.group(1) + f"/advaita/assets/css/docs-design.css?v={DOCS_DESIGN_VERSION}" + m.group(2), tag, count=1)
-            content = content[:match.start()] + tag + content[match.end():]
-        else:
-            content = HEAD_CLOSE.sub(
-                f'<link rel="stylesheet" href="/advaita/assets/css/docs-design.css?v={DOCS_DESIGN_VERSION}">\n</head>',
-                content, count=1)
-
+        # Put the shared reader skin after every legacy stylesheet so its
+        # palette and layout rules consistently win the page cascade.
+        content = docs_link.sub("", content)
+        content = HEAD_CLOSE.sub(
+            f'<link rel="stylesheet" href="/advaita/assets/css/docs-design.css?v={DOCS_DESIGN_VERSION}">\n</head>',
+            content, count=1)
     body = BODY_TAG.search(content)
     if not body:
         return content
