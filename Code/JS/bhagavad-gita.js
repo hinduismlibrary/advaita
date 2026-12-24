@@ -785,7 +785,7 @@
   });
 
   // Keep the largest chapter from opening dozens of source connections at once.
-  const fetchJsonLimited = async (urls, concurrency = 8) => {
+  const fetchJsonLimited = async (urls, concurrency = 6) => {
     const results = new Array(urls.length);
     let nextIndex = 0;
     const workers = Array.from({length: Math.min(concurrency, urls.length)}, async () => {
