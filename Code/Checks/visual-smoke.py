@@ -130,16 +130,16 @@ def run() -> None:
                 assert page.locator(".hp-home a[href='/advaita/pages/introduction-to-eastern-philosophy/']").count() == 0
                 assert page.locator("#buddhism .hp-link-list a").all_text_contents() == ["Mūlamadhyamakakārikā with Candrakīrti"]
                 assert page.locator("#buddhism .hp-link-desc").count() == 0
-                assert page.locator(".hp-link-list a").count() == 14
-                assert page.locator(".hp-link-desc").count() == 13
-                assert panels.locator(".hp-link-list a").count() == 14
+                assert page.locator(".hp-link-list a").count() == 42
+                assert page.locator(".hp-link-desc").count() == 41
+                assert panels.locator(".hp-link-list a").count() == 42
                 assert panels.locator(".hp-link-list a").evaluate_all("nodes => nodes.every(a => a.closest('#buddhism') ? !a.nextElementSibling?.classList.contains('hp-link-desc') : a.nextElementSibling?.classList.contains('hp-link-desc'))")
                 assert page.locator("#dharma a[href='/advaita/articles/hinduism-on-women/']").count() == 1
                 assert page.locator("#dharma a[href='/advaita/articles/varna-vicara/']").count() == 1
                 assert page.locator("#other-topics a[href='/advaita/articles/meat-eating-in-hinduism-through-the-lens-of-shastra/']").count() == 1
                 assert page.locator("#other-topics a[href='/advaita/articles/practical-guide-to-learning-sanskrit/']").count() == 1
                 assert page.locator("#shastras a").count() == 3
-                report["home"] = {"categories": 6, "documents": 14, "scripture_index": "hidden", "contents_sidebar": "absent", "search_visible": True}
+                report["home"] = {"categories": 6, "documents": 42, "scripture_index": "hidden", "contents_sidebar": "absent", "search_visible": True}
                 page.screenshot(path=str(OUT / "home.png"))
                 page.set_viewport_size({"width": 390, "height": 844})
                 page.reload(wait_until="domcontentloaded")
@@ -187,126 +187,30 @@ def run() -> None:
                 assert quote_style["size"] == "16px" and quote_style["weight"] == "700" and quote_style["rail"] == "3px" and "Merriweather" in quote_style["family"], quote_style
                 report["manusmriti"] = {"contents": "working", "sanskrit_blocks": len(sanskrit_metrics), "cover": "removed"}
                 page.goto(base + "books/adi-shankaracharya/", wait_until="domcontentloaded")
-                directory_dev = page.locator(".ad-entry-original-dev")
-                assert directory_dev.count() > 0 and not directory_dev.first.is_visible(), "Directory Devanagari labels should be hidden"
+                page.wait_for_function("document.querySelectorAll('#advaita-texts .hp-link-list a').length === 30", timeout=20000)
+                advaita_links = page.locator("#advaita-texts .hp-link-list a")
+                assert advaita_links.count() == 30
+                assert advaita_links.first.inner_text() == "Advaitamakaranda"
+                assert page.locator("#stotrams a").inner_text() == "Advaitapañcaratnam"
+                assert page.locator(".vd-docs-sidebar:visible, .side-toc:visible, [data-page-toc]:visible").count() == 0
                 page.evaluate("() => document.fonts.ready")
-                assert_site_palette(page)
-                directory = page.locator(".ad-entry-original").evaluate_all("""
-                    rows => rows.map(row => {
-                        const devanagari = row.querySelector(".ad-entry-original-dev");
-                        const roman = row.querySelector(".ad-entry-original-iast");
-                        const separator = row.querySelector(".ad-entry-original-separator");
-                        return {
-                            devDisplay: getComputedStyle(devanagari).display,
-                            romanDisplay: getComputedStyle(roman).display,
-                            devColor: getComputedStyle(devanagari).color,
-                            devHeight: devanagari.getBoundingClientRect().height,
-                            romanColor: getComputedStyle(roman).color,
-                            romanHeight: roman.getBoundingClientRect().height,
-                            separatorDisplay: separator ? getComputedStyle(separator).display : "absent"
-                        };
-                    })
-                """)
-                assert directory and all(
-                    row["devDisplay"] == "none"
-                    and row["romanDisplay"] == "block"
-                    and row["devHeight"] == 0 and row["romanHeight"] > 0
-                    and row["devColor"] == "rgb(32, 33, 34)"
-                    and row["romanColor"] == "rgb(6, 69, 173)"
-                    and row["separatorDisplay"] in ("none", "absent")
-                    for row in directory
-                ), directory
-                assert page.locator(".ad-entry-link").first.evaluate("(el)=>getComputedStyle(el).color") == "rgb(6, 69, 173)"
-                assert all(color == "rgb(32, 33, 34)" for color in page.locator(".ad-title-en").evaluate_all("nodes=>nodes.map(node=>getComputedStyle(node).color)"))
-                assert page.locator("body").evaluate("(el)=>getComputedStyle(el).backgroundColor") in ("rgb(255, 255, 255)", "rgb(244, 242, 238)", "rgb(43, 38, 31)")
-                report["directory"] = {"entries_checked": len(directory), "labels": "IAST visible; Devanagari hidden", "palette": "blue IAST; white or paper background"}
+                assert "system-ui" in page.locator("body").evaluate("(el)=>getComputedStyle(el).fontFamily")
+                assert page.locator("body").evaluate("(el)=>getComputedStyle(el).backgroundColor") in ("rgb(255, 255, 255)", "rgb(17, 18, 20)")
+                advaita_link_color = advaita_links.first.evaluate("(el)=>getComputedStyle(el).color")
+                assert advaita_link_color in ("rgb(47, 91, 211)", "rgb(138, 169, 255)"), advaita_link_color
+                report["directory"] = {"entries_checked": advaita_links.count(), "layout": "homepage list", "palette": "Firehymn blue links and theme"}
                 page.screenshot(path=str(OUT / "advaita-directory.png"))
 
                 page.goto(base + "pages/purana-library/", wait_until="domcontentloaded")
-                purana_dev = page.locator(".purana-name-dev")
-                assert purana_dev.count() > 0 and not purana_dev.first.is_visible(), "Purāṇa Devanagari labels should be hidden"
+                purana_links = page.locator(".hp-directory .hp-link-list a")
+                assert purana_links.count() == 5
+                assert purana_links.all_text_contents()[:3] == ["Bhaviṣya Purāṇa", "Viṣṇu Purāṇa", "Śrīmad-Bhāgavata Purāṇa"]
+                assert page.locator("a[href='/advaita/articles/scripture/']").count() == 0
                 page.evaluate("() => document.fonts.ready")
-                assert_site_palette(page)
-                puranas = page.locator(".purana-alpha-index .purana-name-dev").evaluate_all("""
-                    labels => labels.map(dev => {
-                        const roman = dev.nextElementSibling;
-                        return {
-                            devColor: getComputedStyle(dev).color,
-                            romanColor: roman ? getComputedStyle(roman).color : null,
-                            devDisplay: getComputedStyle(dev).display,
-                            romanDisplay: roman ? getComputedStyle(roman).display : null,
-                            devHeight: dev.getBoundingClientRect().height,
-                            romanHeight: roman ? roman.getBoundingClientRect().height : 0,
-                            devTop: dev.getBoundingClientRect().top,
-                            romanTop: roman ? roman.getBoundingClientRect().top : null
-                        };
-                    })
-                """)
-                assert puranas and all(
-                    row["devColor"] == "rgb(32, 33, 34)"
-                    and row["romanColor"] == "rgb(6, 69, 173)"
-                    and row["devDisplay"] == "none" and row["romanDisplay"] == "block"
-                    and row["devHeight"] == 0 and row["romanHeight"] > 0
-                    for row in puranas
-                ), puranas
-                headings = page.locator(".purana-library-title").evaluate_all("""
-                    nodes => nodes.map(node => {
-                        const dev = node.querySelector(".purana-title-dev");
-                        const roman = node.querySelector(".purana-title-iast");
-                        return {devColor:getComputedStyle(dev).color, romanColor:getComputedStyle(roman).color,
-                            devDisplay:getComputedStyle(dev).display, romanDisplay:getComputedStyle(roman).display,
-                            devHeight:dev.getBoundingClientRect().height, romanHeight:roman.getBoundingClientRect().height,
-                            devTop:dev.getBoundingClientRect().top, romanTop:roman.getBoundingClientRect().top};
-                    })
-                """)
-                section_headings = page.locator(".purana-section-title").evaluate_all("""
-                    nodes => nodes.map(node => {
-                        const dev = node.querySelector(".purana-title-dev");
-                        const roman = node.querySelector(".purana-title-iast");
-                        return {devColor:getComputedStyle(dev).color, romanColor:getComputedStyle(roman).color,
-                            devDisplay:getComputedStyle(dev).display, romanDisplay:getComputedStyle(roman).display,
-                            devHeight:dev.getBoundingClientRect().height, romanHeight:roman.getBoundingClientRect().height,
-                            devTop:dev.getBoundingClientRect().top, romanTop:roman.getBoundingClientRect().top};
-                    })
-                """)
-                assert headings and all(
-                    row["devColor"] == "rgb(32, 33, 34)"
-                    and row["romanColor"] == "rgb(84, 89, 93)"
-                    and row["devDisplay"] == "none" and row["romanDisplay"] == "block"
-                    and row["devHeight"] == 0 and row["romanHeight"] > 0
-                    for row in headings
-                ), headings
-                assert section_headings and all(
-                    row["devColor"] == "rgb(32, 33, 34)"
-                    and row["romanColor"] == "rgb(84, 89, 93)"
-                    and row["devDisplay"] == "none" and row["romanDisplay"] == "block"
-                    and row["devHeight"] == 0 and row["romanHeight"] > 0
-                    for row in section_headings
-                ), section_headings
-                research_links = page.locator(".purana-research-list a").evaluate_all("""
-                    links => links.map(link => {
-                        const dev = link.querySelector(".purana-name-dev");
-                        const roman = link.querySelector(".purana-name-iast");
-                        return {count:link.children.length, devColor:getComputedStyle(dev).color,
-                            romanColor:getComputedStyle(roman).color, devDisplay:getComputedStyle(dev).display,
-                            romanDisplay:getComputedStyle(roman).display, devHeight:dev.getBoundingClientRect().height,
-                            romanHeight:roman.getBoundingClientRect().height, devTop:dev.getBoundingClientRect().top,
-                            romanTop:roman.getBoundingClientRect().top};
-                    })
-                """)
-                assert research_links and all(
-                    row["count"] == 2
-                    and row["devColor"] == "rgb(32, 33, 34)"
-                    and row["romanColor"] == "rgb(6, 69, 173)"
-                    and row["devDisplay"] == "none" and row["romanDisplay"] == "block"
-                    and row["devHeight"] == 0 and row["romanHeight"] > 0
-                    for row in research_links
-                ), research_links
-                crumb = page.locator(".vd-breadcrumb-inner span[aria-current='page']")
-                assert crumb.count() == 1 and not re.search(r"[\u0900-\u097f]", crumb.inner_text()), crumb.inner_text()
-                footer_text = page.locator(".site-footer p").inner_text()
-                assert not re.search(r"[\u0900-\u097f]", footer_text), footer_text
-                report["puranas"] = {"entries_checked": len(puranas), "headings_checked": len(headings) + len(section_headings), "research_links_checked": len(research_links), "labels": "Romanized names visible; Devanagari hidden"}
+                assert "system-ui" in page.locator("body").evaluate("(el)=>getComputedStyle(el).fontFamily")
+                assert page.locator(".hp-link-list a").first.evaluate("(el)=>getComputedStyle(el).color") in ("rgb(47, 91, 211)", "rgb(138, 169, 255)")
+                assert page.locator(".vd-docs-sidebar:visible, .side-toc:visible, [data-page-toc]:visible").count() == 0
+                report["puranas"] = {"entries_checked": purana_links.count(), "layout": "homepage list", "general_scripture_index": "hidden"}
                 page.screenshot(path=str(OUT / "purana-library.png"))
 
                 page.goto(base + "articles/puranic-chronology/", wait_until="domcontentloaded")
@@ -322,72 +226,50 @@ def run() -> None:
                 report["article_tool_brand"] = "Latin Vivekadrishti; Devanagari hidden"
 
                 page.goto(base + "pages/bhagavatam-with-sridhara-bhasya/", wait_until="domcontentloaded")
-                canto4 = page.locator("#canto-4 .chapter-list a")
-                assert canto4.count() == 31 and canto4.first.inner_text() == "4.1" and canto4.last.inner_text() == "4.31"
-                canto4_color = canto4.first.locator(".purana-chapter-reference").evaluate("(el)=>getComputedStyle(el).color")
-                assert canto4_color == "rgb(78, 75, 71)", canto4_color
+                canto_links = page.locator("#cantos .hp-link-list a")
+                assert canto_links.count() == 12
+                assert canto_links.first.inner_text() == "Canto 1" and canto_links.last.inner_text() == "Canto 12"
+                assert canto_links.nth(3).evaluate("(el)=>el.nextElementSibling.innerText") == ", 31 chapters."
+                assert page.locator(".vd-docs-sidebar:visible, .side-toc:visible, [data-page-toc]:visible").count() == 0
                 page.goto(base + "articles/srimad-bhagavatam-canto-01-sridhara-svami/", wait_until="domcontentloaded")
+                page.locator("#canto-1 .hp-link-list a").first.wait_for(timeout=20000)
+                canto_chapters = page.locator("#canto-1 .hp-link-list a")
+                assert canto_chapters.count() == 19
+                assert canto_chapters.first.inner_text() == "Chapter 1"
+                assert "Questions by the Sages" in canto_chapters.first.evaluate("(el)=>el.nextElementSibling.innerText")
+                assert canto_chapters.first.get_attribute("href") == "/advaita/articles/srimad-bhagavatam-canto-01-chapter-01-sridhara-svami/"
+                page.goto(base + "articles/srimad-bhagavatam-canto-01-chapter-01-sridhara-svami/", wait_until="domcontentloaded")
                 assert page.locator(".source-note").count() == 0
                 assert "Coverage runs through" not in page.locator("body").inner_text()
-                page.goto(base + "pages/bhagavatam-with-sridhara-bhasya/", wait_until="domcontentloaded")
-                bhagavatam_link = page.locator(".chapter-list a").first
-                bhagavatam_link.locator(".purana-chapter-reference").wait_for(timeout=20000)
-                assert bhagavatam_link.locator(".purana-chapter-reference").inner_text() == "1.1"
-                chapter_name = bhagavatam_link.locator(".purana-chapter-name")
-                assert not chapter_name.is_visible()
-                names_toggle = page.locator(".purana-chapter-name-toggle")
-                assert names_toggle.evaluate("(el) => el.tagName") == "INPUT"
-                number_color = bhagavatam_link.locator(".purana-chapter-reference").evaluate("(el) => getComputedStyle(el).color")
-                assert number_color == "rgb(78, 75, 71)", number_color
-                assert not names_toggle.is_checked()
-                names_toggle.check()
-                assert chapter_name.is_visible()
-                assert "Questions by the Sages" in chapter_name.inner_text()
-                names_toggle.uncheck()
-                assert not chapter_name.is_visible()
-                report["purana_chapter_names"] = {"default": "numbered references", "optional": "chapter names show and hide"}
-                page.screenshot(path=str(OUT / "purana-chapter-numbers.png"))
 
                 page.goto(base, wait_until="domcontentloaded")
                 bhavishya_home_link = page.locator('#shastras a[href="/advaita/pages/bhavishya-purana/"]')
                 assert bhavishya_home_link.count() == 1
                 bhavishya_home_link.click()
-                expect(page.locator("#available-texts")).to_be_visible()
-                assert page.locator('a[href="/advaita/articles/bhavishya-purana-pratisargaparvan-part-1-chapter-1/"]').count() == 1
+                expect(page.locator("#brahmaparvan")).to_be_visible()
+                assert "Madhyamaparvan and Uttaraparvan" in page.locator("#availability").inner_text()
+                page.goto(base + "pages/bhavishya-purana/", wait_until="domcontentloaded")
+                assert page.locator("#brahmaparvan .hp-link-list a").count() == 216
+                assert sum([7, 35, 32, 19]) == page.locator("#part-1 .hp-link-list a, #part-2 .hp-link-list a, #part-3 .hp-link-list a, #part-4 .hp-link-list a").count()
                 page.goto(base + "pages/bhavishya-purana-pratisargaparvan/", wait_until="domcontentloaded")
-                assert page.locator('#source-content a[href*="-chapter-"]').count() == 93
+                pratisarga_links = page.locator(".hp-directory .hp-link-list a")
+                assert pratisarga_links.count() == 93
+                assert page.locator("#part-1 .hp-link-list a").count() == 7
                 page.goto(base + "pages/bhavishya-purana-brahmaparvan/", wait_until="domcontentloaded")
-                chapter_links = page.locator(".chapter-list a")
-                brahma_link = chapter_links.first
-                brahma_link.locator(".purana-chapter-reference").wait_for(timeout=20000)
-                assert chapter_links.count() == 216
-                assert page.locator(".parva").count() == 1
-                assert page.locator("#pratisargaparvan, #madhyamaparvan, #uttaraparvan").count() == 0
-                assert page.locator(".side a").count() == 1
-                assert page.locator(".reader details, .reader summary, .reader button").count() == 0
-                assert brahma_link.locator(".purana-chapter-reference").inner_text() == "1.1"
-                assert chapter_links.last.locator(".purana-chapter-reference").inner_text() == "1.216"
-                brahma_color = brahma_link.locator(".purana-chapter-reference").evaluate("(el) => getComputedStyle(el).color")
-                assert brahma_color == "rgb(78, 75, 71)", brahma_color
-                assert not brahma_link.locator(".purana-chapter-name").is_visible()
-                names_toggle = page.locator(".purana-chapter-name-toggle")
-                assert not names_toggle.is_checked()
-                names_toggle.check()
-                assert brahma_link.locator(".purana-chapter-name").is_visible()
-                assert "Śatānīka’s Inquiry" in brahma_link.locator(".purana-chapter-name").inner_text()
-                report["bhavishya_index"] = {"default": "1.1–1.216", "parvas": 1, "chapter_names": "optional"}
+                brahma_links = page.locator("#brahmaparvan .hp-link-list a")
+                assert brahma_links.count() == 216
+                assert brahma_links.first.inner_text() == "Chapter 1.1"
+                assert "Śatānīka’s Inquiry" in brahma_links.first.evaluate("(el)=>el.nextElementSibling.innerText")
+                page.goto(base + "pages/bhavishya-purana-brahmaparvan-181-189/", wait_until="domcontentloaded")
+                assert page.locator("#chapters .hp-link-list a").count() == 9
+                assert "Context block surrounding Chapter 184." in page.locator("#chapters").inner_text()
 
                 page.goto(base + "pages/vishnu-purana/", wait_until="domcontentloaded")
-                vishnu_first = page.locator("#book-list .chapter-grid a .purana-chapter-reference").first
-                vishnu_first.wait_for(timeout=20000)
-                assert vishnu_first.inner_text() == "1.1"
-                report["purana_indexes"] = {"bhagavatam_canto": "1.1", "bhavishya_brahmaparvan": "216 chapters", "vishnu_purana_book": "1.1"}
-
-                page.goto(base + "pages/vishnu-purana/", wait_until="domcontentloaded")
-                vishnu_first = page.locator("#book-list .chapter-grid a .purana-chapter-reference").first
-                vishnu_first.wait_for(timeout=20000)
-                assert vishnu_first.inner_text() == "1.1"
-                report["purana_indexes"] = {"bhagavatam_canto": "1.1", "bhavishya_parvan_parts": "1.1 and 2.1", "vishnu_purana_book": "1.1"}
+                vishnu_links = page.locator(".hp-directory .hp-link-list a")
+                assert vishnu_links.count() == 126
+                assert page.locator("#book-1 .hp-link-list a").first.inner_text() == "Chapter 1"
+                assert "Maitreya’s Questions to Parāśara" in page.locator("#book-1 .hp-link-list a").first.evaluate("(el)=>el.nextElementSibling.innerText")
+                report["purana_indexes"] = {"bhagavatam_cantos": 12, "bhagavatam_canto_1_chapters": 19, "bhavishya_brahmaparvan": 216, "bhavishya_pratisargaparvan": 93, "vishnu_purana": 126}
 
                 page.goto(base + "articles/varna-vicara/", wait_until="domcontentloaded")
                 quote_pairs = page.locator(".scripture-quote-pair")

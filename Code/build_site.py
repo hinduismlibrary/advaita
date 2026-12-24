@@ -41,21 +41,21 @@ def generate_bhagavatam_chapter_pages(site: Path) -> int:
     manifest_path = ROOT / "Scriptures/Data/bhagavatam-sridhara-reader-manifest.json"
     index = index_path.read_text(encoding="utf-8")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    link_pattern = re.compile(
-        r'<li><a href="/advaita/articles/srimad-bhagavatam-canto-(\d{2})-chapter-(\d{2})-sridhara-svami/">([^<]+)</a></li>'
+    catalog_match = re.search(
+        r'<script type="application/json" id="bhagavatam-chapter-catalog">([\s\S]*?)</script>',
+        index,
     )
-    chapter_titles: dict[str, dict[str, str]] = {}
-    for match in link_pattern.finditer(index):
-        canto, chapter, raw_label = match.groups()
-        label = re.sub(r"\s+", " ", unescape(raw_label)).strip()
-        prefix = f"{int(canto)}.{int(chapter)}"
-        if not label.startswith(prefix):
-            raise RuntimeError(f"Unexpected Bhāgavatam chapter label: {label!r}")
-        topic = re.sub(r"^[\d.]+\s*[—–-]\s*", "", label).strip()
-        if not topic:
-            raise RuntimeError(f"Missing topic for Bhāgavatam Canto {canto}, Chapter {chapter}.")
-        chapter_titles.setdefault(str(int(canto)), {})[str(int(chapter))] = topic
-
+    if not catalog_match:
+        raise RuntimeError("Missing embedded Bhāgavatam chapter catalog.")
+    chapter_titles = json.loads(catalog_match.group(1))
+    if not isinstance(chapter_titles, dict):
+        raise RuntimeError("Bhāgavatam chapter catalog must be an object.")
+    for canto, titles in chapter_titles.items():
+        if not isinstance(titles, dict):
+            raise RuntimeError(f"Bhāgavatam Canto {canto} chapter titles must be an object.")
+        for chapter, topic in titles.items():
+            if not str(topic).strip():
+                raise RuntimeError(f"Missing topic for Bhāgavatam Canto {canto}, Chapter {chapter}.")
     expected = {
         (str(int(canto)), str(chapter))
         for canto, config in manifest["cantos"].items()
