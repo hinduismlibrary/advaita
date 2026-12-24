@@ -37,7 +37,14 @@ def assert_in_flow_contents(page, route: str, viewport: int) -> None:
     assert page.locator("header.vd-global-header .vd-reader-theme-toggle").is_visible(), (route, viewport)
     assert page.locator("header.vd-global-header .vd-reader-search-open").is_visible(), (route, viewport)
     if wide:
-        assert rail.is_visible() and not outline.is_visible(), (route, viewport, "wide reader should use only the floating TOC")
+        wide_state = page.evaluate("""() => {
+            const main=document.querySelector('main'),rail=document.querySelector('.vd-docs-toc-float');
+            const outline=document.querySelector('.reader-grid > .side-toc');
+            return {mainLeft:main?.getBoundingClientRect().left,mainWidth:main?.getBoundingClientRect().width,
+                railLeft:rail?.getBoundingClientRect().left,railWidth:rail?.getBoundingClientRect().width,
+                shown:rail?.classList.contains('shown'),sourceHidden:outline?getComputedStyle(outline).display==='none':null};
+        }""")
+        assert rail.is_visible() and not outline.is_visible(), (route, viewport, wide_state)
         rail_box = rail.evaluate("""node => {
             const b=node.getBoundingClientRect(), main=document.querySelector('main').getBoundingClientRect();
             const style=getComputedStyle(node);
