@@ -27,14 +27,6 @@ const expectedContentsItems = {
   "nirvana-shatkam": 0, "bhaja-govindam": 4, "manisha-panchakam": 0, "maya-panchakam": 0,
   "shatpadi-stotram": 0, "yati-panchakam": 0, "dakshinamurti-ashtakam": 0, "hastamalaka-stotram": 0, "advaita-siddhi": 3
 };
-const directTextWorks = new Set([
-  "advaita-makaranda", "aparokshanubhuti", "atma-bodha", "atmavidya-vilasa", "upadesha-panchakam",
-  "ekashloki", "tattvabodha", "dashashloki",
-  "drg-drsya-viveka", "panchikarana-prakarana", "brahmajnanavali-mala", "advaita-pancharatnam",
-  "kashi-panchakam", "nirvana-shatkam", "bhaja-govindam", "manisha-panchakam", "maya-panchakam",
-  "shatpadi-stotram", "yati-panchakam", "dakshinamurti-ashtakam", "hastamalaka-stotram",
-  "vivekachudamani", "svsss"
-]);
 const editorialWorks = new Set(["aparokshanubhuti", "atma-bodha", "atmavidya-vilasa", "tattvabodha", "vivekachudamani", "svsss"]);
 const expectedEditorialNote = "The following thematic divisions are editorial aids to navigation and do not represent original chapters of the Sanskrit text.";
 const fail = (message) => { throw new Error(message); };
@@ -88,11 +80,8 @@ for (const work of expectedWorks) {
   }
   if (editorialWorks.has(work) && navigation.note(work) !== expectedEditorialNote) fail(`${work}: required editorial transparency note is missing.`);
 
-  const directoryText = directory;
-  const directoryRoute = directTextWorks.has(work)
-    ? `/book-chapter.html?work=${work}&amp;full=1`
-    : `/book-contents.html?work=${work}`;
-  if (!directoryText.includes(directoryRoute)) fail(`${work}: directory route does not match the short-text rule.`);
+  const directoryRoute = `/book-contents.html?work=${work}`;
+  if (!directory.includes(directoryRoute)) fail(`${work}: directory link does not open its contents page.`);
   const legacyPath = path.join(site, `books/adi-shankaracharya/${work}/index.html`);
   const legacyRootPath = path.join(root, `Scriptures/Advaita/${work}.page.html`);
   if (!fs.existsSync(legacyPath)) fail(`${work}: established reader URL was removed.`);
@@ -112,7 +101,8 @@ for (const work of expectedWorks) {
 
 if (!contentsPage.includes("shankara-reader-navigation.js") || !chapterPage.includes("shankara-reader-runtime.js")) fail("A shared reader page is missing the navigation/runtime bundle.");
 if (contentsPage.includes("fallbackRanges") || chapterPage.includes("fallbackRanges") || chapterPage.includes("window.location.replace")) fail("Legacy range fabrication or a reader-page redirect remains in the shared reader.");
-if (!contentsPage.includes("if((units.length<=50&&!data.longWork)||!items.length)") || !contentsPage.includes("window.location.replace(readerUrl)")) fail("Short texts and works without source divisions do not bypass the contents page.");
+if (contentsPage.includes("window.location.replace(readerUrl)")) fail("Short texts and works without source divisions still bypass the contents page.");
+if (!contentsPage.includes('id="complete-link"') || !contentsPage.includes('className="chapter-link"')) fail("Continuous works have no visible full-text entry on their contents page.");
 if (!chapterPage.includes("reader-jump-form") || !runtime.includes("jumpInput.max = String(maximum)")) fail("The compact Go to verse/section control or its maximum is missing.");
 if (chapterPage.includes("chapter-list") || chapterPage.includes("work-author") || runtime.includes("Text source, authorship, and translation credit")) fail("The reader still includes the old contents list or metadata boilerplate.");
 const brahmaLegacyPage = read(path.join(site, "books/adi-shankaracharya/brahma-siddhi/index.html"));

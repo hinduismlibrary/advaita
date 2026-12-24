@@ -318,34 +318,22 @@ def main() -> int:
             continue
         parsed_href = urlsplit(hrefs[0])
         query = parse_qs(parsed_href.query)
-        is_short = len(data.get("units", [])) <= 50 and not data.get("longWork")
-        is_direct_reader = (
-            parsed_href.path.endswith("/book-chapter.html")
-            and query.get("work") == [work_id]
-            and query.get("full") == ["1"]
-        )
         is_contents = (
             parsed_href.path.endswith("/book-contents.html")
             and query.get("work") == [work_id]
         )
-        requires_direct_reader = is_short or work_id in editorial_work_ids
-        if requires_direct_reader and not is_direct_reader:
-            route_type = (
-                "the full reader"
-                if is_short
-                else "the full text because its divisions are editorial"
-            )
-            error(f"{work_id}: should link directly to {route_type}")
-        elif not requires_direct_reader and not is_contents:
-            error(f"{work_id}: long chaptered text should link through its contents page")
+        if not is_contents:
+            error(f"{work_id}: collection link should open its work contents page")
 
     if not re.search(
         r"var validWorks=new Set\(window\.AdvaitaReaderNavigation\.workIds\)",
         contents_html,
     ) or "shankara-reader-navigation.js" not in contents_html:
         error("the contents page does not use the shared work inventory")
-    if 'id="complete-link"' not in contents_html or "units.length<=50" not in contents_html:
-        error("the contents page lacks a full-text link or short-text redirect")
+    if 'id="complete-link"' not in contents_html or "chapter-link" not in contents_html:
+        error("the contents page lacks its full-text link or work entries")
+    if "window.location.replace(readerUrl)" in contents_html:
+        error("the contents page still redirects short works past their contents list")
 
     if not re.search(
         r"\.shankara-study-button-row[^{]*\{[^}]*gap\s*:\s*0!important",
@@ -365,8 +353,7 @@ def main() -> int:
         f"{total_gloss_rows} Devanāgarī-to-English gloss rows."
     )
     print(
-        "PASS: short texts and texts with editorial-only divisions open directly; "
-        "long chaptered texts use contents pages."
+        "PASS: all work entries open contents pages, with a full-text link for continuous works."
     )
     print("PASS: all units satisfy the reader loader and have Sanskrit, English, IAST, and word glosses.")
     print("PASS: verse texts use one source verse per card; numbered prose passage groups remain explicit.")

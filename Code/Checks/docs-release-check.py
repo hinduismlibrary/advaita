@@ -183,7 +183,11 @@ def main():
                 assert controls.first.get_attribute("open") is not None
                 controls.first.locator("summary").click()
                 assert controls.first.get_attribute("open") is None
-                page.goto(base+"books/adi-shankaracharya/tattvabodha/",wait_until="domcontentloaded")
+                page.goto(base+"books/adi-shankaracharya/book-contents.html?work=tattvabodha",wait_until="domcontentloaded")
+                complete=page.locator("#sections .chapter-link").first
+                complete.wait_for(timeout=20000)
+                assert "book-chapter.html" in complete.get_attribute("href") and "full=1" in complete.get_attribute("href")
+                complete.click()
                 reader=page.locator('.shankara-content[data-work="tattvabodha"]')
                 reader.locator(".gita-verse").first.wait_for(timeout=20000)
                 assert reader.locator(".gita-verse").count()==44
