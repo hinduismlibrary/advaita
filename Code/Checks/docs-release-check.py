@@ -268,6 +268,10 @@ def main():
                 assert page.locator("body.gita-page").count()==1
                 assert page.locator(".gita-sanskrit").first.evaluate("node=>getComputedStyle(node).textAlign")=="left"
                 assert page.locator(".gita-translation").first.evaluate("node=>getComputedStyle(node).textAlign")=="left"
+                enhanced_verse=page.locator('.gita-verse[data-sridhara-tools-all="1"]').first
+                enhanced_verse.wait_for(timeout=30000)
+                assert enhanced_verse.locator(".gita-word-for-word .gita-dual-section").count()==2
+                assert enhanced_verse.locator(".gita-commentary-details .gita-reveal p").count()==1
                 page.set_viewport_size({"width":390,"height":844})
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "Gītā chapter 18 mobile overflow"
                 assert gita_verses.first.is_visible()
