@@ -338,8 +338,8 @@ def run() -> None:
                 assert page.locator("#source-content p.translation").first.evaluate("node => getComputedStyle(node).textAlign") == "left"
                 assert page.locator("#source-content .vv-debate > p:not(.vv-debate-label)").first.evaluate("node => getComputedStyle(node).textAlign") == "left"
                 assert page.locator("#source-content [lang='sa-Deva']").first.evaluate("node => getComputedStyle(node).textAlign") == "left"
-                assert typography["translationWeight"] == "700" and typography["translationColor"] == "rgb(0, 0, 0)", typography
-                assert typography["sourceWeight"] == "700" and typography["sourceColor"] == "rgb(127, 67, 47)", typography
+                assert typography["translationWeight"] == "700" and typography["translationColor"] == "rgb(22, 23, 26)", typography
+                assert typography["sourceWeight"] == "700" and typography["sourceColor"] == "rgb(22, 23, 26)", typography
                 assert typography["outerColor"] == "rgb(255, 255, 255)" and typography["paperColor"] == "rgb(255, 255, 255)", typography
                 assert all(
                     row["sourceDisplay"] == "block" and row["sourceVisible"]
@@ -347,7 +347,7 @@ def run() -> None:
                 ), rail_metrics
                 assert all(row["translationsVisible"] for row in rail_metrics), rail_metrics
                 assert all(width == "3px" for row in rail_metrics for width in row["railWidths"]), rail_metrics
-                assert all(color == "rgb(165, 169, 170)" for row in rail_metrics for color in row["railColors"]), rail_metrics
+                assert all(color == "rgb(230, 230, 233)" for row in rail_metrics for color in row["railColors"]), rail_metrics
                 assert all(margin == "0px" for row in rail_metrics for margin in row["bottomMargins"]), rail_metrics
                 # Each cited passage reads continuously, with spaces between its sentences.
                 visvamitra_translation = page.locator(".scripture-quote-pair").filter(has=page.get_by_text("Bhaviṣya Purāṇa 1.16.56–58", exact=True)).locator("p.translation")
@@ -454,7 +454,7 @@ def run() -> None:
                         reference = metrics["layout"]
                     assert metrics["layout"] == reference, (slug, metrics["layout"], reference)
                     if metrics["quote"]:
-                        assert metrics["quote"] == ["15px", "700", "3px", "rgb(165, 169, 170)"], (slug, metrics)
+                        assert metrics["quote"] == ["15px", "700", "3px", "rgb(230, 230, 233)"], (slug, metrics)
                     assert metrics["sourceCount"] == metrics["visibleSources"], (slug, metrics)
                     assert all(t["collapse"] == "collapse" and t["size"] == "15px" for t in metrics["tables"]), (slug, metrics)
                     page.screenshot(path=str(OUT / ("document-" + slug + "-desktop.png")))
