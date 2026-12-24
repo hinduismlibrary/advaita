@@ -382,7 +382,7 @@ function makeReaderThemeToggle(){
 }
 function installReaderSearch(header){
   if(!header||document.body.classList.contains("home-page"))return;
-  const form=header.querySelector('.vd-search-form,form[role="search"]');
+  const form=header.querySelector('form.vd-search-form,form.site-search,form[role="search"],.site-search form');
   if(!form||header.querySelector(".vd-reader-search-open"))return;
   form.classList.add("vd-reader-search-form");
   if(!form.id)form.id="vd-reader-search-form";
@@ -840,9 +840,9 @@ function docsTocUpdate(state){
     return;
   }
   const mainRect=state.main.getBoundingClientRect(),leftRoom=mainRect.left-24,width=Math.min(280,leftRoom);
-  const visible=width>=160;
-  state.float.style.width=(visible?width:Math.max(160,width))+"px";
-  state.float.style.left=Math.max(0,mainRect.left-(visible?width:160)-24)+"px";
+  const visible=width>=140;
+  state.float.style.width=(visible?width:Math.max(140,width))+"px";
+  state.float.style.left=Math.max(0,mainRect.left-(visible?width:140)-24)+"px";
   state.float.classList.toggle("shown",visible);
   state.float.setAttribute("aria-hidden",String(!visible));
   state.float.inert=!visible;
