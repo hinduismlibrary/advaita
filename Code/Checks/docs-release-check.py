@@ -31,10 +31,11 @@ def assert_in_flow_contents(page, route: str, viewport: int) -> None:
     mobile = page.locator("details.mobile-toc")
     rail = page.locator(".vd-docs-toc-float")
     rail.wait_for(state="attached", timeout=20000)
-    wide = viewport >= 1680
+    wide = viewport >= 1366
     assert reading.is_visible() and not mobile.is_visible(), (route, viewport)
     assert page.locator("header.vd-global-header").evaluate("(node)=>getComputedStyle(node).position") == "sticky", (route, viewport)
     assert page.locator("header.vd-global-header .vd-reader-theme-toggle").is_visible(), (route, viewport)
+    assert page.locator("header.vd-global-header .vd-reader-search-open").is_visible(), (route, viewport)
     if wide:
         assert rail.is_visible() and not outline.is_visible(), (route, viewport, "wide reader should use only the floating TOC")
         rail_box = rail.evaluate("""node => {
@@ -43,7 +44,7 @@ def assert_in_flow_contents(page, route: str, viewport: int) -> None:
             return {position:style.position,width:b.width,gap:main.left-b.right,maxHeight:style.maxHeight,
                 overflow:style.overflowY,current:node.querySelector('[aria-current="location"]')?.getAttribute('href')||null};
         }""")
-        assert rail_box["position"] == "fixed" and 160 <= rail_box["width"] <= 280, (route, viewport, rail_box)
+        assert rail_box["position"] == "fixed" and 140 <= rail_box["width"] <= 280, (route, viewport, rail_box)
         assert abs(rail_box["gap"]-24) <= 1, (route, viewport, rail_box)
         assert rail_box["overflow"] == "auto" and "100vh" in rail_box["maxHeight"], (route, viewport, rail_box)
         assert rail_box["current"], (route, viewport, rail_box)
@@ -150,6 +151,7 @@ def main():
                         page.set_viewport_size({"width":1680,"height":900})
                         assert_in_flow_contents(page, route, 1680)
                         page.set_viewport_size({"width":1366,"height":900})
+                        assert_in_flow_contents(page, route, 1366)
                         links = page.locator("#desktop-toc a").evaluate_all("a=>a.map(x=>x.getAttribute('href'))")
                         assert links and all(page.locator(f'[id="{href[1:]}"]').count() == 1 for href in links), route
                         page.locator("#desktop-toc a").first.click()
