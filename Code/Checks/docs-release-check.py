@@ -86,7 +86,16 @@ def assert_in_flow_contents(page, route: str, viewport: int) -> None:
         else:
             assert outline.is_visible(), (route, viewport, "source Contents should remain in flow when no mobile disclosure exists")
     else:
-        assert outline.is_visible() and not rail.is_visible() and not mobile.is_visible(), (route, viewport, "reader should keep its in-flow Contents")
+        flow_state = page.evaluate("""() => {
+            const outline=document.querySelector('.reader-grid > .side-toc, .side-toc');
+            const toc=document.querySelector('#desktop-toc');
+            const rail=document.querySelector('.vd-docs-toc-float');
+            const describe=node=>node?{tag:node.tagName,id:node.id,className:node.className,inline:node.getAttribute('style'),
+                display:getComputedStyle(node).display,visibility:getComputedStyle(node).visibility,opacity:getComputedStyle(node).opacity,
+                ariaHidden:node.getAttribute('aria-hidden'),inert:node.inert,rect:(()=>{const r=node.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height}})()}:null;
+            return {outline:describe(outline),toc:describe(toc),rail:describe(rail),mobile:describe(document.querySelector('details.mobile-toc'))};
+        }""")
+        assert outline.is_visible() and not rail.is_visible() and not mobile.is_visible(), (route, viewport, "reader should keep its in-flow Contents", flow_state)
         boxes = page.evaluate("""() => {
             const outline=document.querySelector('.reader-grid > .side-toc, .side-toc');
             const reading=document.querySelector('.reader-grid > article.article');
