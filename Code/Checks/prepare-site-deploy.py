@@ -139,7 +139,7 @@ def ensure_varna_theme(content: str, relative: str) -> str:
 
 
 
-DOCS_DESIGN_VERSION = "20261224-home-style-reader-skin-7"
+DOCS_DESIGN_VERSION = "20261224-home-style-reader-skin-8"
 def ensure_docs_design(content: str, relative: str) -> str:
     """Apply the shared reading skin and mark each page for its matching rules."""
     if not BODY_TAG.search(content) or not HEAD_CLOSE.search(content):
@@ -158,10 +158,7 @@ def ensure_docs_design(content: str, relative: str) -> str:
 
     # Some generated pages already contain the marker or an older stylesheet
     # link. Keep this step idempotent while still refreshing that link version.
-    docs_link = re.compile(
-        r'<link\b(?=[^>]*\bhref\s*=\s*["\x27][^"\x27]*docs-design\.css(?:\?[^"\x27]*)?["\x27])[^>]*>',
-        re.IGNORECASE,
-    )
+    docs_link = re.compile(r'<link\b[^>]*docs-design\.css[^>]*>', re.IGNORECASE)
     if needs_reader_skin:
         # Put the shared reader skin after every legacy stylesheet so its
         # palette and layout rules consistently win the page cascade.
