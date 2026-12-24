@@ -58,7 +58,7 @@ ISOLATED_READER = re.compile(r"\bdata-reader-isolated\s*=\s*([\"'])mandukya\1", 
 VP_CSS_LINK = re.compile(r"\s*<link\b[^>]*vishnu-purana-chapter-reader\.css[^>]*>", re.IGNORECASE)
 
 
-def ensure_shared_chrome(content: str) -> str:
+def ensure_shared_chrome(content: str, relative: str = "") -> str:
     if not HTML_DOC.search(content) or not BODY_TAG.search(content):
         return content
     # The Māṇḍūkyakārikā reader has a complete, page-specific masthead and
@@ -70,7 +70,7 @@ def ensure_shared_chrome(content: str) -> str:
     if 'data-article-standard="1"' in content or 'data-article-tool="1"' in content:
         return content
 
-    is_homepage = 'id="home-directory"' in content
+    is_homepage = relative == "index.html" and 'id="home-directory"' in content
     if is_homepage:
         content = CHROME_LINK_TAG.sub("", content)
     else:
@@ -230,7 +230,8 @@ def ensure_docs_design(content: str, relative: str) -> str:
     )
     # The homepage has its own complete Firehymn-style skin; the shared docs
     # stylesheet is reserved for the reading and index pages.
-    if route:
+    is_home_template = 'id="home-directory"' in content
+    if route and not is_home_template:
         content = HEAD_CLOSE.sub(
             f'<link rel="stylesheet" href="/advaita/assets/css/docs-design.css?v={DOCS_DESIGN_VERSION}">\n</head>',
             content, count=1)
@@ -243,7 +244,7 @@ def ensure_docs_design(content: str, relative: str) -> str:
         '<a class="vd-mobile-search" href="/advaita/search/" aria-label="Search the library"><span aria-hidden="true"></span></a>'
         '</div>'
     )
-    navigation = home_mobile if not route else sidebar + mobile
+    navigation = home_mobile if not route or is_home_template else sidebar + mobile
     content = content[:body.end()-1] + ' data-vd-docs="1">' + navigation + content[body.end():]
     return content
 
@@ -282,7 +283,7 @@ def prepare(site: Path) -> tuple[int, int]:
         updated = BHAVISHYA_CONTROLS_URL.sub(f"/advaita/assets/js/bhavishya-controls.js?v={CACHE_VERSION}", updated)
         updated = SHANKARA_READER_URL.sub(f"/advaita/assets/js/shankara-reader.js?v={CACHE_VERSION}", updated)
         updated = WORD_SUMMARY.sub(r'\1Word for Word\2', updated)
-        updated = ensure_shared_chrome(updated)
+        updated = ensure_shared_chrome(updated, relative)
 
         if relative.startswith(MMK_PREFIX + "/"):
             before = updated
@@ -315,10 +316,10 @@ def prepare(site: Path) -> tuple[int, int]:
                     nav = nav.replace('<a href="/advaita/pages/indology/">Indology</a>', '<a href="/advaita/pages/purana-library/">Puranas</a><a href="/advaita/pages/indology/">Indology</a>')
                 return nav
             updated = re.sub(r'<nav aria-label="Primary navigation">[\s\S]*?</nav>', align_navigation, updated)
-        is_homepage = relative == "index.html" and 'id="home-directory"' in updated
-        if not is_homepage:
+        is_home_template = 'id="home-directory"' in updated
+        if not is_home_template:
             updated = ensure_varna_theme(updated, relative)
-        if not is_homepage and HEAD_CLOSE.search(updated) and BODY_TAG.search(updated) and 'reading-layout.css' not in updated:
+        if not is_home_template and HEAD_CLOSE.search(updated) and BODY_TAG.search(updated) and 'reading-layout.css' not in updated:
             updated = HEAD_CLOSE.sub('<link rel="stylesheet" href="/advaita/assets/css/reading-layout.css?v=20261209-consistency-4">\\n</head>', updated, count=1)
         # Retain the historical #documents URL, but give legacy mobile headers
         # the same subject-based terminology as the new library.
