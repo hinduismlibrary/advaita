@@ -774,6 +774,30 @@
     if (chapter < config.chapter_count) add('Next', chapterReaderUrl(chapter + 1));
   }
 
+  function renderChapterToc(config, currentChapter) {
+    const titles = chapterTitleMap(config);
+    const nav = document.createElement('nav');
+    nav.className = 'gita-reader-toc bhagavatam-reader-toc';
+    nav.setAttribute('aria-label', 'Śrīmad-Bhāgavatam Canto ' + canto + ' chapters');
+
+    const heading = document.createElement('p');
+    heading.className = 'gita-reader-toc-title';
+    heading.textContent = 'Contents';
+    const list = document.createElement('ul');
+    for (let chapter = 1; chapter <= config.chapter_count; chapter += 1) {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      const title = titles[String(chapter)];
+      link.href = chapterReaderUrl(chapter);
+      link.textContent = chapter + '. ' + (title || 'Chapter ' + chapter);
+      if (chapter === currentChapter) link.setAttribute('aria-current', 'page');
+      item.appendChild(link);
+      list.appendChild(item);
+    }
+    nav.append(heading, list);
+    return nav;
+  }
+
   function renderCantoContents(config) {
     const titles = chapterTitleMap(config);
     const directory = document.createElement('div');
@@ -860,8 +884,9 @@
     const loading = document.createElement('p');
     loading.className = 'gita-loading';
     loading.textContent = 'Loading Canto ' + canto + ', Chapter ' + chapter + '…';
-    shell.append(contents, loading);
+    shell.append(renderChapterToc(config, chapter), contents, loading);
     host.replaceChildren(shell);
+    window.VDInitDocsToc?.();
     const chapterTitle = root.dataset.chapterTitle || chapterTitleMap(config)[String(chapter)] || '';
     if (heroTitle) {
       heroTitle.textContent = 'Canto ' + canto + ', Chapter ' + chapter +
