@@ -94,6 +94,7 @@ def main():
                     assert fallback.locator(".side-toc a").count() > 0, article["slug"]
                 no_js.close()
                 page.goto(base + "articles/a-vaishnava-lens-on-vishnu-as-the-supreme-deity/")
+                page.locator("header.vd-global-header .vd-reader-search-open").click()
                 page.get_by_role("searchbox", name="Search the library").fill("Vishnu")
                 page.get_by_role("button", name="Search", exact=True).click()
                 page.locator("#page-search-results li").first.wait_for(timeout=30000)
