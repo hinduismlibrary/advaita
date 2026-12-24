@@ -86,14 +86,8 @@ def main():
                           "pages/bhavishya-purana-pratisargaparvan/",
                           "pages/bhavishya-purana-brahmaparvan-181-189/",
                           "books/", "books/adi-shankaracharya/", "pages/indology/"]
-                home_template_routes = {
-                    "pages/purana-library/", "pages/vishnu-purana/",
-                    "pages/bhagavatam-with-sridhara-bhasya/", "pages/bhagavad-gita/",
-                    "pages/bhavishya-purana/", "pages/bhavishya-purana-brahmaparvan/",
-                    "pages/bhavishya-purana-pratisargaparvan/",
-                    "pages/bhavishya-purana-brahmaparvan-181-189/",
-                    "books/", "books/adi-shankaracharya/",
-                }
+                # Only the root route keeps homepage behavior; directory pages use the reader shell.
+                home_template_routes = set()
                 routes += ["articles/" + slug + "/" for slug in DOCS]
                 for index, route in enumerate(routes):
                     page.set_viewport_size({"width": 1366, "height": 900})
@@ -145,6 +139,10 @@ def main():
                         assert page.locator("#documents").count() == 1
                     assert page.locator("main").first.is_visible(), route
                     assert page.locator("body.vd-docs-reader").count() == 1, (route, "reader marker missing")
+                    if route:
+                        assert page.locator("body.home-page, body#home-directory").count() == 0, (route, "non-root page retained homepage hooks")
+                    else:
+                        assert page.locator("body.home-page#home-directory").count() == 1, (route, "root homepage hooks changed")
                     main_x = page.locator("main").first.bounding_box()["x"]
                     assert main_x < 236, (route, main_x)
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (route, "desktop overflow")
@@ -175,7 +173,7 @@ def main():
                         page.set_viewport_size({"width":mobile_width,"height":844})
                         mobile_bar = page.locator(".vd-mobile-bar")
                         home_mobile_bar = page.locator(".hp-mobile-home-bar")
-                        home_layout = not route or route in home_template_routes
+                        home_layout = not route
                         home_header_at_tablet = home_layout and mobile_width > 760
                         if home_header_at_tablet:
                             assert not mobile_bar.is_visible() and not home_mobile_bar.is_visible() and sidebar.count() == 0, (route, mobile_width)
