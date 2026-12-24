@@ -70,7 +70,7 @@ def check():
                 )
                 errors: list[str] = []
 
-                desktop = browser.new_page(viewport={"width": 1440, "height": 900})
+                desktop = browser.new_page(viewport={"width": 1680, "height": 900})
                 desktop.on("pageerror", lambda error: errors.append(str(error)))
                 response = desktop.goto(contents_url, wait_until="domcontentloaded")
                 assert response and response.status == 200
@@ -108,7 +108,8 @@ def check():
                 rail_box = rail.bounding_box()
                 card_box = card.bounding_box()
                 assert rail_box and card_box and rail_box["x"] + rail_box["width"] < card_box["x"]
-                assert not desktop.locator("#reader-toc").is_visible()
+                assert desktop.locator("#reader-toc").is_visible(), "The verse jump control must stay visible beside the floating Contents rail."
+                assert not desktop.locator("#chapter-content > .gita-contents").is_visible(), "The in-flow Contents list should be replaced by its desktop rail."
                 assert desktop.locator("#chapter-list, .reader-verse-link").count() == 0
                 toggle.click()
                 assert toggle.get_attribute("aria-expanded") == "true"
@@ -144,6 +145,7 @@ def check():
                 mobile.on("pageerror", lambda error: errors.append(str(error)))
                 loaded(mobile, reader_url + "&unit=" + CHAPTERS[4][0]["id"], 100)
                 assert mobile.locator("#reader-toc").is_visible()
+                assert mobile.locator("#chapter-content > .gita-contents").is_visible()
                 assert not mobile.locator(".vd-docs-toc-float").is_visible()
                 report["mobile_overflow_px"] = no_overflow(mobile, 390)
                 assert mobile.locator("#reader-jump-input").is_visible()
