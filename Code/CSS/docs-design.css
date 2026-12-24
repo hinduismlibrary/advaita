@@ -673,3 +673,117 @@ html body.vd-docs-reader:not(#never-reader):not(#never-reader):not(#never-reader
   break-inside:avoid!important;
   margin:.15em 0!important;
 }
+
+/* Firehymn-style reader shell: narrow centered column and a floating TOC clone. */
+html body.vd-docs-reader:not(.home-page):not(#home-directory)>header.site-header.vd-global-header,
+html body.vd-docs-reader:not(.home-page):not(#home-directory)>header.vd-global-header{
+  position:sticky!important;top:0!important;z-index:2000!important;display:block!important;
+  width:100%!important;margin:0!important;padding:0!important;background:var(--vd-reader-bg)!important;
+  color:var(--vd-reader-fg)!important;border:0!important;border-bottom:1px solid var(--vd-reader-rule)!important;
+  box-shadow:none!important;
+}
+html body.vd-docs-reader:not(.home-page):not(#home-directory)>header.site-header.vd-global-header .vd-nav-wrap,
+html body.vd-docs-reader:not(.home-page):not(#home-directory)>header.vd-global-header .vd-nav-wrap{
+  width:min(64rem,calc(100% - 2rem))!important;max-width:64rem!important;min-height:48px!important;
+  margin:0 auto!important;padding:8px 0!important;display:flex!important;align-items:center!important;gap:12px!important;
+}
+html body.vd-docs-reader:not(.home-page):not(#home-directory)>header.site-header.vd-global-header .brand,
+html body.vd-docs-reader:not(.home-page):not(#home-directory)>header.vd-global-header .brand{
+  margin:0 auto 0 0!important;color:var(--vd-reader-fg)!important;
+  font:650 14px/1.35 var(--vd-docs-ui)!important;letter-spacing:.01em!important;
+}
+html body.vd-docs-reader:not(.home-page):not(#home-directory)>header.site-header.vd-global-header .vd-menu-toggle,
+html body.vd-docs-reader:not(.home-page):not(#home-directory)>header.site-header.vd-global-header .vd-primary-nav,
+html body.vd-docs-reader:not(.home-page):not(#home-directory)>header.vd-global-header .vd-menu-toggle,
+html body.vd-docs-reader:not(.home-page):not(#home-directory)>header.vd-global-header .vd-primary-nav{display:none!important}
+html body.vd-docs-reader:not(.home-page):not(#home-directory)>header.site-header.vd-global-header .vd-search-form,
+html body.vd-docs-reader:not(.home-page):not(#home-directory)>header.vd-global-header .vd-search-form{
+  display:flex!important;align-items:center!important;gap:6px!important;margin:0!important;padding:0!important;flex:0 0 auto!important;
+}
+html body.vd-docs-reader:not(.home-page):not(#home-directory)>header.site-header.vd-global-header .vd-search-form input,
+html body.vd-docs-reader:not(.home-page):not(#home-directory)>header.vd-global-header .vd-search-form input{
+  width:clamp(132px,17vw,190px)!important;height:30px!important;padding:0 9px!important;
+  border:1px solid var(--vd-reader-rule)!important;border-radius:4px!important;
+  color:var(--vd-reader-fg)!important;background:transparent!important;font:400 13px/1.35 var(--vd-docs-ui)!important;
+}
+html body.vd-docs-reader:not(.home-page):not(#home-directory)>header.site-header.vd-global-header .vd-search-form button,
+html body.vd-docs-reader:not(.home-page):not(#home-directory)>header.vd-global-header .vd-search-form button{
+  height:30px!important;padding:0 9px!important;border:1px solid var(--vd-reader-rule)!important;border-radius:4px!important;
+  color:var(--vd-reader-fg)!important;background:transparent!important;font:400 12px/1 var(--vd-docs-ui)!important;
+}
+html body.vd-docs-reader:not(.home-page):not(#home-directory)>header.site-header.vd-global-header .vd-reader-theme-toggle,
+html body.vd-docs-reader:not(.home-page):not(#home-directory)>header.vd-global-header .vd-reader-theme-toggle{
+  display:grid!important;place-items:center!important;flex:0 0 30px!important;width:30px!important;height:30px!important;
+  margin:0!important;padding:0!important;border:1px solid var(--vd-reader-rule)!important;border-radius:4px!important;
+  color:var(--vd-reader-fg)!important;background:transparent!important;cursor:pointer!important;
+}
+html body.vd-docs-reader:not(.home-page):not(#home-directory)>header.site-header.vd-global-header .vd-reader-theme-toggle:hover,
+html body.vd-docs-reader:not(.home-page):not(#home-directory)>header.site-header.vd-global-header .vd-reader-theme-toggle:focus-visible,
+html body.vd-docs-reader:not(.home-page):not(#home-directory)>header.vd-global-header .vd-reader-theme-toggle:hover,
+html body.vd-docs-reader:not(.home-page):not(#home-directory)>header.vd-global-header .vd-reader-theme-toggle:focus-visible{
+  color:var(--vd-reader-accent)!important;border-color:var(--vd-reader-accent)!important;
+}
+html body.vd-docs-reader:not(.home-page):not(#home-directory)>header.site-header.vd-global-header .vd-breadcrumb-inner,
+html body.vd-docs-reader:not(.home-page):not(#home-directory)>header.vd-global-header .vd-breadcrumb-inner{
+  width:min(64rem,calc(100% - 2rem))!important;margin:0 auto!important;
+}
+/* Keep readers aligned to Firehymn's centered 64rem text column. */
+html body.vd-docs-reader:not(.home-page):not(#home-directory) main.site-main,
+html body.vd-docs-reader:not(.home-page):not(#home-directory)>main{
+  width:min(64rem,calc(100% - 2rem))!important;max-width:64rem!important;
+  margin-left:auto!important;margin-right:auto!important;
+}
+html body.vd-docs-reader:not(.home-page):not(#home-directory) main.site-main :is(.article-shell,article.article,.article,.document-content,.gita-content,.bp-reader,.shankara-content,.mmk-content,.post),
+html body.vd-docs-reader:not(.home-page):not(#home-directory)>main :is(.article-shell,article.article,.article,.document-content,.gita-content,.bp-reader,.shankara-content,.mmk-content,.post){
+  width:100%!important;max-width:100%!important;margin-left:auto!important;margin-right:auto!important;
+}
+/* Compact Contents rail, styled like the Firehymn article navigation. */
+html body.vd-docs-reader:not(.home-page):not(#home-directory) .vd-docs-toc-float{
+  position:fixed!important;z-index:1990!important;top:1.25rem!important;
+  box-sizing:border-box!important;min-width:160px!important;max-width:280px!important;
+  max-height:calc(100vh - 2.5rem)!important;overflow-y:auto!important;overflow-x:hidden!important;
+  overscroll-behavior:contain!important;scrollbar-width:thin!important;padding:0!important;margin:0!important;
+  border:0!important;border-left:2px solid var(--vd-reader-rule)!important;
+  background:var(--vd-reader-bg)!important;color:var(--vd-reader-fg)!important;
+  font:400 13px/1.35 var(--vd-docs-ui)!important;text-align:left!important;
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:translateY(3px)!important;
+  transition:opacity .12s ease,transform .12s ease,visibility .12s!important;
+}
+html body.vd-docs-reader:not(.home-page):not(#home-directory) .vd-docs-toc-float.shown{
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:none!important;
+}
+html body.vd-docs-reader:not(.home-page):not(#home-directory) .vd-docs-toc-float .vd-docs-toc-title{
+  margin:0 0 5px!important;padding:0 0 5px 9px!important;color:var(--vd-reader-muted)!important;
+  font:600 11px/1.3 var(--vd-docs-ui)!important;letter-spacing:.08em!important;text-transform:uppercase!important;
+}
+html body.vd-docs-reader:not(.home-page):not(#home-directory) .vd-docs-toc-float :is(ul,ol){
+  display:block!important;columns:1!important;column-count:1!important;margin:0!important;padding:0!important;list-style:none!important;
+}
+html body.vd-docs-reader:not(.home-page):not(#home-directory) .vd-docs-toc-float li{
+  display:block!important;break-inside:avoid!important;margin:0!important;padding:0!important;list-style:none!important;
+}
+html body.vd-docs-reader:not(.home-page):not(#home-directory) .vd-docs-toc-float a{
+  display:block!important;box-sizing:border-box!important;margin:0!important;padding:2px 6px 2px 9px!important;
+  border:0!important;border-left:2px solid transparent!important;border-radius:0!important;color:var(--vd-reader-accent)!important;
+  background:transparent!important;font:400 13px/1.35 var(--vd-docs-ui)!important;
+  text-decoration:none!important;overflow-wrap:anywhere!important;
+}
+html body.vd-docs-reader:not(.home-page):not(#home-directory) .vd-docs-toc-float a:hover,
+html body.vd-docs-reader:not(.home-page):not(#home-directory) .vd-docs-toc-float a:focus-visible{
+  color:var(--vd-reader-fg)!important;border-left-color:var(--vd-reader-accent)!important;
+  text-decoration:underline!important;text-underline-offset:2px!important;
+}
+html body.vd-docs-reader:not(.home-page):not(#home-directory) .vd-docs-toc-float a[aria-current="page"],
+html body.vd-docs-reader:not(.home-page):not(#home-directory) .vd-docs-toc-float a[aria-current="location"]{
+  border-left-color:var(--vd-reader-accent)!important;color:var(--vd-reader-fg)!important;font-weight:600!important;
+}
+/* In-flow contents remain at the top; only the cloned rail disappears on mobile. */
+@media(max-width:760px){
+  html body.vd-docs-reader:not(.home-page):not(#home-directory) .vd-docs-toc-float{display:none!important}
+  html body.vd-docs-reader:not(.home-page):not(#home-directory)>header.site-header.vd-global-header .vd-nav-wrap,
+  html body.vd-docs-reader:not(.home-page):not(#home-directory)>header.vd-global-header .vd-nav-wrap{
+    width:calc(100% - 2rem)!important;min-height:44px!important;gap:8px!important;
+  }
+  html body.vd-docs-reader:not(.home-page):not(#home-directory)>header.site-header.vd-global-header .vd-search-form input,
+  html body.vd-docs-reader:not(.home-page):not(#home-directory)>header.vd-global-header .vd-search-form input{width:min(35vw,160px)!important}
+}
