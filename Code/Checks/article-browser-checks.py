@@ -64,7 +64,9 @@ def main():
                     anchors = page.locator("#desktop-toc a").evaluate_all("links=>links.map(a=>a.getAttribute('href'))")
                     assert all(page.locator(f'[id="{href[1:]}"]').count() == 1 for href in anchors), slug
                     for href in [anchors[0], anchors[len(anchors) // 2], anchors[-1]]:
-                        page.locator(f'#desktop-toc a[href="{href}"]').click()
+                        floating_link = page.locator(f'.vd-docs-toc-float a[href="{href}"]')
+                        source_link = page.locator(f'#desktop-toc a[href="{href}"]')
+                        (floating_link if floating_link.count() and floating_link.is_visible() else source_link).click()
                         assert page.locator(f'[id="{href[1:]}"]').is_visible(), (slug, href)
                     details = page.locator("#source-content details.sanskrit-reveal").first
                     if details.count():
