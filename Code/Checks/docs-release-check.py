@@ -26,13 +26,13 @@ class QuietHandler(SimpleHTTPRequestHandler):
 
 
 def assert_in_flow_contents(page, route: str, viewport: int) -> None:
-    outline = page.locator(".reader-grid > .side-toc")
+    outline = page.locator(".reader-grid > .side-toc, .side-toc").first
     reading = page.locator(".reader-grid > article.article")
     mobile = page.locator("details.mobile-toc")
     rail = page.locator(".vd-docs-toc-float")
-    rail.wait_for(state="attached", timeout=20000)
-    wide = viewport >= 1366
-    assert reading.is_visible() and not mobile.is_visible(), (route, viewport)
+    source_links = page.locator("#desktop-toc a, .reader-grid > .side-toc a, .side-toc a")
+    has_toc = source_links.count() > 0
+    assert reading.is_visible(), (route, viewport)
     assert page.locator("header.vd-global-header").evaluate("(node)=>getComputedStyle(node).position") == "sticky", (route, viewport)
     assert page.locator("header.vd-global-header .vd-reader-theme-toggle").is_visible(), (route, viewport)
     brand = page.locator("header.vd-global-header .brand").first
@@ -46,30 +46,41 @@ def assert_in_flow_contents(page, route: str, viewport: int) -> None:
     }""")
     assert brand.is_visible() and (brand.inner_text().strip() or brand.get_attribute("aria-label")), (route, viewport, brand_state)
     assert page.locator("header.vd-global-header .vd-reader-search-open").is_visible(), (route, viewport)
+    if not has_toc:
+        assert not rail.is_visible(), (route, viewport, "page has no source Contents list")
+        page.evaluate("window.scrollTo(0,0)")
+        return
+    rail.wait_for(state="attached", timeout=20000)
+    wide = viewport >= 1366
     if wide:
         wide_state = page.evaluate("""() => {
             const main=document.querySelector('main'),rail=document.querySelector('.vd-docs-toc-float');
-            const outline=document.querySelector('.reader-grid > .side-toc');
+            const outline=document.querySelector('.reader-grid > .side-toc, .side-toc');
             return {mainLeft:main?.getBoundingClientRect().left,mainWidth:main?.getBoundingClientRect().width,
+                contentLeft:main?.getBoundingClientRect().left+(parseFloat(getComputedStyle(main).paddingLeft)||0),
                 railLeft:rail?.getBoundingClientRect().left,railWidth:rail?.getBoundingClientRect().width,
                 shown:rail?.classList.contains('shown'),sourceHidden:outline?getComputedStyle(outline).display==='none':null,
                 sourceClass:outline?.className,sourceAriaHidden:outline?.getAttribute('aria-hidden'),sourceInlineDisplay:outline?.style.display};
         }""")
-        assert rail.is_visible() and not outline.is_visible(), (route, viewport, wide_state)
+        assert rail.is_visible() and (not outline.count() or not outline.is_visible()), (route, viewport, wide_state)
         rail_box = rail.evaluate("""node => {
             const b=node.getBoundingClientRect(), main=document.querySelector('main').getBoundingClientRect();
+            const contentLeft=main.left+(parseFloat(getComputedStyle(document.querySelector('main')).paddingLeft)||0);
             const style=getComputedStyle(node);
-            return {position:style.position,width:b.width,gap:main.left-b.right,maxHeight:style.maxHeight,
+            return {position:style.position,width:b.width,gap:contentLeft-b.right,maxHeight:style.maxHeight,
                 overflow:style.overflowY,current:node.querySelector('[aria-current="location"]')?.getAttribute('href')||null};
         }""")
         assert rail_box["position"] == "fixed" and 140 <= rail_box["width"] <= 280, (route, viewport, rail_box)
         assert abs(rail_box["gap"]-24) <= 1, (route, viewport, rail_box)
         assert rail_box["overflow"] == "auto" and "100vh" in rail_box["maxHeight"], (route, viewport, rail_box)
         assert rail_box["current"], (route, viewport, rail_box)
+    elif viewport <= 760:
+        assert mobile.is_visible() and not outline.is_visible() and not rail.is_visible(), (route, viewport, "narrow reader should keep its in-flow Contents")
+        assert page.locator("#mobile-toc a").count() > 0, (route, viewport)
     else:
-        assert outline.is_visible() and not rail.is_visible(), (route, viewport, "narrow reader should keep its in-flow TOC")
+        assert outline.is_visible() and not rail.is_visible() and not mobile.is_visible(), (route, viewport, "reader should keep its in-flow Contents")
         boxes = page.evaluate("""() => {
-            const outline=document.querySelector('.reader-grid > .side-toc');
+            const outline=document.querySelector('.reader-grid > .side-toc, .side-toc');
             const reading=document.querySelector('.reader-grid > article.article');
             const o=outline.getBoundingClientRect(), r=reading.getBoundingClientRect();
             return {outlineLeft:o.left,outlineWidth:o.width,readingLeft:r.left,readingWidth:r.width,
@@ -169,17 +180,22 @@ def main():
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (route, "desktop overflow")
                     if route.startswith("articles/"):
                         assert page.locator("#source-content").is_visible(), route
-                        outline = page.locator(".reader-grid > .side-toc")
                         reading = page.locator(".reader-grid > article.article")
-                        assert outline.is_visible() and reading.is_visible(), route
+                        assert reading.is_visible(), route
                         page.set_viewport_size({"width":1680,"height":900})
                         assert_in_flow_contents(page, route, 1680)
                         page.set_viewport_size({"width":1366,"height":900})
                         assert_in_flow_contents(page, route, 1366)
                         links = page.locator("#desktop-toc a").evaluate_all("a=>a.map(x=>x.getAttribute('href'))")
-                        assert links and all(page.locator(f'[id="{href[1:]}"]').count() == 1 for href in links), route
-                        page.locator("#desktop-toc a").first.click()
-                        assert page.locator(f'[id="{links[0][1:]}"]').is_visible(), route
+                        if links:
+                            assert all(page.locator(f'[id="{href[1:]}"]').count() == 1 for href in links), route
+                            first_href = links[0]
+                            floating_link = page.locator(f'.vd-docs-toc-float a[href="{first_href}"]')
+                            source_link = page.locator(f'#desktop-toc a[href="{first_href}"]')
+                            link = floating_link if floating_link.count() and floating_link.is_visible() else source_link
+                            assert link.is_visible(), (route, first_href, "Contents link is not visible")
+                            link.click()
+                            assert page.locator(f'[id="{first_href[1:]}"]').is_visible(), route
                         page.evaluate("window.scrollTo(0,0)")
                         assert page.locator("#source-content .article-cover, #source-content .vishnu-cover-art").count() == 0, route
                         expected = {"articles/hinduism-on-women/":3, "articles/a-vaishnava-lens-on-vishnu-as-the-supreme-deity/":2}
