@@ -25,26 +25,6 @@
   const counts = [47,72,43,42,29,47,30,28,34,42,55,20,35,27,20,24,28,78];
   const names = ["Arjuna Viṣāda Yoga","Sāṅkhya Yoga","Karma Yoga","Jñāna Karma Sannyāsa Yoga","Karma Sannyāsa Yoga","Ātma Saṃyama Yoga","Jñāna Vijñāna Yoga","Akṣara Brahma Yoga","Rāja Vidyā Rāja Guhya Yoga","Vibhūti Yoga","Viśvarūpa Darśana Yoga","Bhakti Yoga","Kṣetra Kṣetrajña Vibhāga Yoga","Guṇatraya Vibhāga Yoga","Puruṣottama Yoga","Daivāsura Sampad Vibhāga Yoga","Śraddhātraya Vibhāga Yoga","Mokṣa Sannyāsa Yoga"];
   const chapterTocLabels = ["Arjuna-viśāda-yoga","Sāṃkhya-yoga","Karma-yoga","Jñāna-karma-saṃnyāsa-yoga","Karma-saṃnyāsa-yoga","Dhyāna-yoga","Jñāna-vijñāna-yoga","Akṣara-brahma-yoga","Rāja-vidyā-rāja-guhya-yoga","Vibhūti-yoga","Viśvarūpa-darśana-yoga","Bhakti-yoga","Kṣetra-kṣetrajña-vibhāga-yoga","Guṇa-traya-vibhāga-yoga","Puruṣottama-yoga","Daivāsura-sampad-vibhāga-yoga","Śraddhā-traya-vibhāga-yoga","Mokṣa-saṃnyāsa-yoga"];
-  const chapterSubtitles = [
-    "First Discourse: The Despondency of Arjuna",
-    "Second Discourse: Sankhya-Yoga",
-    "Third Discourse: Karma-Yoga",
-    "Fourth Discourse: Jnana-Yoga",
-    "Fifth Discourse: Samnyasa-Yoga",
-    "Sixth Discourse: Dhyana-Yoga",
-    "Seventh Discourse: Vijnana-Yoga",
-    "Eighth Discourse: Abhyasa-Yoga",
-    "Ninth Discourse: Sovereign Wisdom and Secret",
-    "Tenth Discourse: Divine Manifestations",
-    "Eleventh Discourse: The Universal Form",
-    "Twelfth Discourse: Bhakti-Yoga",
-    "Thirteenth Discourse: Matter and Spirit",
-    "Fourteenth Discourse: The Three Gunas",
-    "Fifteenth Discourse: The Supreme Spirit",
-    "Sixteenth Discourse: Spirituality and Materialism",
-    "Seventeenth Discourse: The Threefold Faith",
-    "Eighteenth Discourse: Conclusion"
-  ];
   const renderChapterToc = () => '<nav class="gita-reader-toc" aria-label="Bhagavad Gītā chapters">' +
     '<p class="gita-reader-toc-title">Contents</p><ul>' +
     chapterTocLabels.map((label, index) => {
@@ -1270,9 +1250,10 @@
   };
 
   const renderChapter = (data, meanings, sourceMode) => {
-    root.innerHTML = '<header class="gita-hero"><h1>' + chapter + '. ' + chapterTocLabels[chapter - 1] + '</h1><p class="subtitle">' + chapterSubtitles[chapter - 1] + '</p></header>' +
+    root.innerHTML = '<header class="gita-hero"><p class="eyebrow">Śrīmad Bhagavad Gītā</p><h1>' + chapter + '. ' + names[chapter - 1] + '</h1><div class="gita-rule" aria-hidden="true"></div></header>' +
       renderChapterToc() +
       '<nav class="gita-chapter-nav" aria-label="Chapter navigation"><a class="gita-nav-all" href="/advaita/pages/bhagavad-gita/">All chapters</a>' + (chapter > 1 ? '<a class="gita-nav-prev" href="/advaita/articles/bhagavad-gita-chapter-' + (chapter - 1) + '/">← Previous</a>' : '') + (chapter < 18 ? '<a class="gita-nav-next" href="/advaita/articles/bhagavad-gita-chapter-' + (chapter + 1) + '/">Next chapter →</a>' : '') + '</nav>' +
+      '<div class="gita-contents"><h2>Contents</h2><ol>' + data.map((d) => '<li><a href="#gita-' + chapter + '-' + d.verse + '">Verse ' + d.verse + '</a></li>').join('') + '</ol></div>' +
       data.map((d) => makeVerse(d, meanings, sourceMode)).join('');
     window.VDInitDocsToc?.();
   };
