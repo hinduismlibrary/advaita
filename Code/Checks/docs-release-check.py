@@ -31,28 +31,12 @@ def assert_in_flow_contents(page, route: str, viewport: int) -> None:
     mobile = page.locator("details.mobile-toc")
     rail = page.locator(".vd-docs-toc-float")
     rail.wait_for(state="attached", timeout=20000)
-    assert outline.is_visible() and reading.is_visible() and not mobile.is_visible(), (route, viewport)
-    boxes = page.evaluate("""() => {
-        const outline=document.querySelector('.reader-grid > .side-toc');
-        const reading=document.querySelector('.reader-grid > article.article');
-        const o=outline.getBoundingClientRect(), r=reading.getBoundingClientRect();
-        return {outlineLeft:o.left,outlineWidth:o.width,readingLeft:r.left,readingWidth:r.width,
-            readingTop:r.top,outlineTop:o.top,position:getComputedStyle(outline).position,
-            scroll:getComputedStyle(outline).overflowY};
-    }""")
-    assert abs(boxes["outlineLeft"]-boxes["readingLeft"]) <= 1, (route, viewport, boxes)
-    assert abs(boxes["outlineWidth"]-boxes["readingWidth"]) <= 1, (route, viewport, boxes)
-    assert boxes["readingWidth"] >= 280 and boxes["readingTop"] > boxes["outlineTop"], (route, viewport, boxes)
-    assert boxes["position"] == "static" and boxes["scroll"] == "visible", (route, viewport, boxes)
-    assert rail.count() == 1, (route, viewport, "floating TOC clone missing")
+    wide = viewport >= 1680
+    assert reading.is_visible() and not mobile.is_visible(), (route, viewport)
     assert page.locator("header.vd-global-header").evaluate("(node)=>getComputedStyle(node).position") == "sticky", (route, viewport)
     assert page.locator("header.vd-global-header .vd-reader-theme-toggle").is_visible(), (route, viewport)
-    if viewport >= 1680:
-        page.evaluate("""() => {
-            const source=document.querySelector('.reader-grid > .side-toc .toc');
-            window.scrollTo(0,source.getBoundingClientRect().bottom+window.scrollY+1);
-        }""")
-        page.wait_for_function("document.querySelector('.vd-docs-toc-float')?.classList.contains('shown')")
+    if wide:
+        assert rail.is_visible() and not outline.is_visible(), (route, viewport, "wide reader should use only the floating TOC")
         rail_box = rail.evaluate("""node => {
             const b=node.getBoundingClientRect(), main=document.querySelector('main').getBoundingClientRect();
             const style=getComputedStyle(node);
@@ -63,10 +47,21 @@ def assert_in_flow_contents(page, route: str, viewport: int) -> None:
         assert abs(rail_box["gap"]-24) <= 1, (route, viewport, rail_box)
         assert rail_box["overflow"] == "auto" and "100vh" in rail_box["maxHeight"], (route, viewport, rail_box)
         assert rail_box["current"], (route, viewport, rail_box)
-        page.evaluate("window.scrollTo(0,0)")
     else:
-        page.evaluate("window.scrollTo(0,0)")
-        assert not rail.is_visible(), (route, viewport, "rail should stay hidden until wide desktop scroll")
+        assert outline.is_visible() and not rail.is_visible(), (route, viewport, "narrow reader should keep its in-flow TOC")
+        boxes = page.evaluate("""() => {
+            const outline=document.querySelector('.reader-grid > .side-toc');
+            const reading=document.querySelector('.reader-grid > article.article');
+            const o=outline.getBoundingClientRect(), r=reading.getBoundingClientRect();
+            return {outlineLeft:o.left,outlineWidth:o.width,readingLeft:r.left,readingWidth:r.width,
+                readingTop:r.top,outlineTop:o.top,position:getComputedStyle(outline).position,
+                scroll:getComputedStyle(outline).overflowY};
+        }""")
+        assert abs(boxes["outlineLeft"]-boxes["readingLeft"]) <= 1, (route, viewport, boxes)
+        assert abs(boxes["outlineWidth"]-boxes["readingWidth"]) <= 1, (route, viewport, boxes)
+        assert boxes["readingWidth"] >= 280 and boxes["readingTop"] > boxes["outlineTop"], (route, viewport, boxes)
+        assert boxes["position"] == "static" and boxes["scroll"] == "visible", (route, viewport, boxes)
+    page.evaluate("window.scrollTo(0,0)")
 
 def main():
     with tempfile.TemporaryDirectory() as tmp:
