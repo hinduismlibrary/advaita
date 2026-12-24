@@ -44,7 +44,7 @@ if(!window.__vivekaHideDevanagariRuns){
 }
 const SITE="/advaita/";
 const FAVICON=SITE+"favicon.svg";
-const CSS=SITE+"assets/css/site-chrome.css?v=20261224-firehymn-reader-3";
+const CSS=SITE+"assets/css/site-chrome.css?v=20261224-firehymn-reader-4";
 
 function addFavicon(){
   let icons=[...document.querySelectorAll('link[rel~="icon"]')];
@@ -881,8 +881,8 @@ function docsTocSetSourceHidden(state,hidden){
   const node=state.sourceContainer;
   node.classList.toggle("vd-docs-toc-source-hidden",hidden);
   if(hidden)node.style.setProperty("display","none","important");
-  else if(state.sourceDisplayValue)node.style.setProperty("display",state.sourceDisplayValue,state.sourceDisplayPriority||"");
-  else node.style.removeProperty("display");
+  else if(state.sourceDisplayValue&&state.sourceDisplayValue!=="none")node.style.setProperty("display",state.sourceDisplayValue,state.sourceDisplayPriority||"");
+  else node.style.setProperty("display","block","important");
   node.setAttribute("aria-hidden",String(hidden));
   node.inert=hidden;
 }
