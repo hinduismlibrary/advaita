@@ -4906,3 +4906,55 @@ html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) :is
     transition:none!important;
   }
 }
+
+/* Firehymn's chapter pages use the chapter rail, not a second in-flow verse index. */
+html body.vd-chrome-page.vd-chrome-page.gita-page :is(.gita-contents,.sb-contents) {
+  display:none!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-reader-toc {
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0 0 1rem!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  color:var(--fh-fg)!important;
+  font:13px/1.35 var(--fh-sans)!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-reader-toc .gita-reader-toc-title {
+  margin:0 0 .35em!important;
+  color:var(--fh-muted)!important;
+  font:600 12px/1.35 var(--fh-sans)!important;
+  letter-spacing:.04em!important;
+  text-transform:uppercase!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-reader-toc :is(ul,ol) {
+  display:block!important;
+  columns:1!important;
+  column-count:1!important;
+  margin:0!important;
+  padding:0!important;
+  list-style:none!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-reader-toc li {
+  margin:0!important;
+  padding:0!important;
+  list-style:none!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-reader-toc a {
+  display:block!important;
+  margin:0!important;
+  padding:2px 0 2px 9px!important;
+  border-left:2px solid var(--fh-rule)!important;
+  color:var(--fh-accent)!important;
+  font:400 13px/1.35 var(--fh-sans)!important;
+  text-decoration:none!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-reader-toc a:hover {
+  text-decoration:underline!important;
+  text-underline-offset:2px!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-chapter-nav {
+  display:none!important;
+}
