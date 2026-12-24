@@ -515,7 +515,6 @@ function makeHeader(path){
     syncReaderTheme();
     row.append(brand,toggle,nav,form,readerThemeToggle);
   }
-  }
   header.append(row);
   const crumbs=document.body.classList.contains("home-page")?[]:makeCrumbs(path);
   if(crumbs.length){
@@ -743,10 +742,12 @@ function docsTocBuildFloat(source){
   float.setAttribute("aria-label",source.getAttribute("aria-label")||"Contents");
   const title=document.createElement("div");
   title.className="vd-docs-toc-title";
-  const sourceTitle=source.querySelector(".gita-reader-toc-title");
+  const titleSelector=".gita-reader-toc-title,.toc-title,.side-toc-title,h2";
+  const sourceTitle=source.matches(titleSelector)?source:source.querySelector(titleSelector);
   title.textContent=sourceTitle?.textContent.replace(/\s+/g," ").trim()||"Contents";
   const contents=source.cloneNode(true);
-  contents.querySelector(".gita-reader-toc-title")?.remove();
+  const clonedTitle=contents.matches(titleSelector)?contents:contents.querySelector(titleSelector);
+  clonedTitle?.remove();
   docsTocRemoveIds(contents);
   contents.removeAttribute("aria-label");
   float.append(title,contents);
