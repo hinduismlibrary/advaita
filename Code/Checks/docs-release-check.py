@@ -24,6 +24,25 @@ class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, *_args):
         pass
 
+
+def assert_in_flow_contents(page, route: str, viewport: int) -> None:
+    outline = page.locator(".reader-grid > .side-toc")
+    reading = page.locator(".reader-grid > article.article")
+    mobile = page.locator("details.mobile-toc")
+    assert outline.is_visible() and reading.is_visible() and not mobile.is_visible(), (route, viewport)
+    boxes = page.evaluate("""() => {
+        const outline=document.querySelector('.reader-grid > .side-toc');
+        const reading=document.querySelector('.reader-grid > article.article');
+        const o=outline.getBoundingClientRect(), r=reading.getBoundingClientRect();
+        return {outlineLeft:o.left,outlineWidth:o.width,readingLeft:r.left,readingWidth:r.width,
+            readingTop:r.top,outlineTop:o.top,position:getComputedStyle(outline).position,
+            scroll:getComputedStyle(outline).overflowY};
+    }""")
+    assert abs(boxes["outlineLeft"]-boxes["readingLeft"]) <= 1, (route, viewport, boxes)
+    assert abs(boxes["outlineWidth"]-boxes["readingWidth"]) <= 1, (route, viewport, boxes)
+    assert boxes["readingWidth"] >= 280 and boxes["readingTop"] > boxes["outlineTop"], (route, viewport, boxes)
+    assert boxes["position"] == "static" and boxes["scroll"] == "visible", (route, viewport, boxes)
+
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         (Path(tmp) / "advaita").symlink_to(ROOT / "site", target_is_directory=True)
@@ -105,32 +124,7 @@ def main():
                         outline = page.locator(".reader-grid > .side-toc")
                         reading = page.locator(".reader-grid > article.article")
                         assert outline.is_visible() and reading.is_visible(), route
-                        boxes = page.evaluate("""() => {
-                            const outline = document.querySelector('.reader-grid > .side-toc');
-                            const reading = document.querySelector('.reader-grid > article.article');
-                            const o=outline.getBoundingClientRect(), r=reading.getBoundingClientRect();
-                            const positionRules=[];
-                            for(const sheet of document.styleSheets){
-                                const walk=rules=>{for(const rule of rules){
-                                    if(rule.selectorText&&rule.style?.getPropertyValue("position")&&outline.matches(rule.selectorText)){
-                                        positionRules.push({sheet:sheet.href||"inline",selector:rule.selectorText,
-                                            position:rule.style.getPropertyValue("position"),
-                                            important:rule.style.getPropertyPriority("position")});
-                                    }else if(rule.cssRules)walk(rule.cssRules);
-                                }};
-                                try{walk(sheet.cssRules)}catch(_error){}
-                            }
-                            return {outlineLeft:o.left,outlineWidth:o.width,readingLeft:r.left,readingWidth:r.width,
-                                readingTop:r.top,outlineTop:o.top,position:getComputedStyle(outline).position,
-                                scroll:getComputedStyle(outline).overflowY,inlineStyle:outline.getAttribute("style")||"",
-                                stylesheets:[...document.styleSheets].map(sheet=>sheet.href||"inline").filter(href=>/docs-design|varna-vicara|article-standard|article-reader|site-chrome/.test(href)),
-                                positionRules:positionRules.slice(-20)};
-                        }""")
-                        assert abs(boxes["outlineLeft"] - boxes["readingLeft"]) <= 1, (route, boxes)
-                        assert abs(boxes["outlineWidth"] - boxes["readingWidth"]) <= 1, (route, boxes)
-                        assert boxes["readingWidth"] >= 540 and boxes["readingTop"] > boxes["outlineTop"], (route, boxes)
-                        assert boxes["position"] == "static" and boxes["scroll"] == "visible", (route, boxes)
-                        assert not page.locator("details.mobile-toc").is_visible(), route
+                        assert_in_flow_contents(page, route, 1366)
                         links = page.locator("#desktop-toc a").evaluate_all("a=>a.map(x=>x.getAttribute('href'))")
                         assert links and all(page.locator(f'[id="{href[1:]}"]').count() == 1 for href in links), route
                         page.locator("#desktop-toc a").first.click()
@@ -144,7 +138,7 @@ def main():
                     if route.startswith("articles/"):
                         page.set_viewport_size({"width":1180,"height":844})
                         assert sidebar.count() == 0, route
-                        assert not outline.is_visible() and page.locator("details.mobile-toc").is_visible(), route
+                        assert_in_flow_contents(page, route, 1180)
                         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (route,"narrow laptop overflow")
                     for mobile_width in (320, 390, 430, 768):
                         page.set_viewport_size({"width":mobile_width,"height":844})
@@ -164,19 +158,13 @@ def main():
                             assert page.locator("header:visible").count() >= 1, (route, mobile_width)
                         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (route, mobile_width, "mobile overflow")
                         if route.startswith("articles/"):
-                            mobile_outline = page.locator("details.mobile-toc")
-                            assert mobile_outline.is_visible() and not outline.is_visible(), (route, mobile_width)
-                            if mobile_width == 390:
-                                mobile_outline.locator(":scope > summary").click()
-                                assert mobile_outline.locator("a").first.is_visible(), route
-                                mobile_outline.locator("a").first.click()
-                                assert mobile_outline.get_attribute("open") is None, route
+                            assert_in_flow_contents(page, route, mobile_width)
                     page.set_viewport_size({"width":390,"height":844})
                     page.evaluate("window.scrollTo(0,0)")
                     if route in ("", "articles/hinduism-on-women/", "pages/vishnu-purana/"):
                         page.screenshot(path=str(OUT / f"mobile-{index}.png"))
                     if route.startswith("articles/"):
-                        assert page.locator("details.mobile-toc").is_visible(), route
+                        assert_in_flow_contents(page, route, 390)
                         assert page.locator("#source-content").is_visible(), route
                     report.append({"route":route or "/", "desktop":"pass", "mobile":"pass"})
                 # Exercise the existing verse controls and search, not their old colour palette.
