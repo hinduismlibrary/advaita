@@ -91,6 +91,7 @@ def main():
                           "pages/bhavishya-purana/", "pages/bhavishya-purana-brahmaparvan/",
                           "pages/bhavishya-purana-pratisargaparvan/",
                           "pages/bhavishya-purana-brahmaparvan-181-189/",
+                          "pages/advaita-treatises-and-stotrams/",
                           "books/", "books/adi-shankaracharya/", "pages/indology/"]
                 # Only the root route keeps homepage behavior; directory pages use the reader shell.
                 home_template_routes = set()
@@ -108,13 +109,13 @@ def main():
                     assert sidebar.count() == 0, route
                     if not route:
                         home_groups = page.locator(".vd-topic-directory .hp-panel")
-                        expected_home_titles = ["Varna and Social Topics", "Other Topics", "Scriptures", "Advaita treatises and stotrams", "Buddhism", "History & Indology"]
-                        assert home_groups.count() == len(expected_home_titles)
+                        expected_home_titles = ["Varna and Social Topics", "Other Topics", "Scriptures", "Advaita treatises and stotrams", "History & Indology"]
+                        assert home_groups.count() == 6
                         home_titles = home_groups.locator(".hp-section-en").all_text_contents()
                         assert home_titles == expected_home_titles, home_titles
                         advaita_home_link = page.locator("#advaita .hp-link-list a")
                         assert advaita_home_link.count() == 1
-                        assert advaita_home_link.get_attribute("href") == "/advaita/books/adi-shankaracharya/"
+                        assert advaita_home_link.get_attribute("href") == "/advaita/pages/advaita-treatises-and-stotrams/"
                         assert advaita_home_link.inner_text().strip() == "Browse the collection"
                         assert page.locator("#advaita .hp-link-desc").inner_text().strip() == ", with 30 Sanskrit and English treatises and stotrams."
                         home_index = page.locator(".hp-home-index")
@@ -122,10 +123,12 @@ def main():
                         assert page.locator(".hp-home-intro").count() == 0
                         assert page.locator(".hp-home a[href='/advaita/articles/scripture/']").count() == 0
                         assert page.locator(".hp-home a[href='/advaita/pages/indology/']").count() == 0
+                        assert page.locator("#buddhism .hp-section-title").count() == 0
+                        assert page.locator("#buddhism .hp-link-list li").count() == 1
                         assert page.locator("#buddhism .hp-link-list a").all_text_contents() == ["Mūlamadhyamakakārikā"]
                         assert page.locator("#buddhism .hp-link-desc").count() == 0
                         assert page.locator("#buddhism a[href='/advaita/pages/introduction-to-eastern-philosophy/']").count() == 0
-                        assert [home_groups.nth(i).locator(".hp-link-list li").count() for i in range(len(expected_home_titles))] == [3, 2, 3, 1, 1, 3]
+                        assert [home_groups.nth(i).locator(".hp-link-list li").count() for i in range(home_groups.count())] == [3, 2, 3, 1, 1, 3]
                         assert home_groups.locator(".hp-subsection-title").count() == 0
                         assert home_groups.locator(".hp-link-desc").count() == 12
                         home_links = page.locator(".hp-home .hp-link-list a").evaluate_all("nodes=>nodes.map(a=>a.getAttribute('href'))")
@@ -143,6 +146,9 @@ def main():
                         assert page.locator(".hp-home .hp-link-desc").count() == 12
                         assert not (set(home_links) & hidden_home_links), home_links
                         assert page.locator("#documents").count() == 1
+                    if route == "pages/advaita-treatises-and-stotrams/":
+                        assert page.get_by_role("heading", name="Advaita treatises and stotrams", level=1).count() == 1
+                        assert page.locator("main .hp-link-list a").count() == 30
                     assert page.locator("main").first.is_visible(), route
                     assert page.locator("body.vd-docs-reader").count() == 1, (route, "reader marker missing")
                     if route:
