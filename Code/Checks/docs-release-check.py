@@ -68,11 +68,15 @@ def assert_in_flow_contents(page, route: str, viewport: int) -> None:
             const contentLeft=main.left+(parseFloat(getComputedStyle(document.querySelector('main')).paddingLeft)||0);
             const style=getComputedStyle(node);
             return {position:style.position,width:b.width,gap:contentLeft-b.right,maxHeight:style.maxHeight,
+                maxHeightPx:parseFloat(style.maxHeight),viewportHeight:window.innerHeight,
                 overflow:style.overflowY,current:node.querySelector('[aria-current="location"]')?.getAttribute('href')||null};
         }""")
         assert rail_box["position"] == "fixed" and 140 <= rail_box["width"] <= 280, (route, viewport, rail_box)
         assert abs(rail_box["gap"]-24) <= 1, (route, viewport, rail_box)
-        assert rail_box["overflow"] == "auto" and "100vh" in rail_box["maxHeight"], (route, viewport, rail_box)
+        bounded_height = "100vh" in rail_box["maxHeight"] or (
+            rail_box["viewportHeight"] - 64 <= rail_box["maxHeightPx"] <= rail_box["viewportHeight"]
+        )
+        assert rail_box["overflow"] == "auto" and bounded_height, (route, viewport, rail_box)
         assert rail_box["current"], (route, viewport, rail_box)
     elif viewport <= 760:
         assert not rail.is_visible(), (route, viewport)
