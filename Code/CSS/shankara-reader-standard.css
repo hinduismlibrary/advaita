@@ -240,3 +240,54 @@ body.article-standard-page.advaita-standard-reader #chapter-reader :focus-visibl
 }
 
 body.article-standard-page.advaita-standard-reader #chapter-reader .shankara-reader-progress{margin:0 0 1em;color:#202122;font:400 .95em/1.55 Arial,Helvetica,sans-serif}
+
+
+/* Firehymn-inspired dark styling for Advaita book readers. */
+body.article-standard-page.advaita-standard-reader {
+  color-scheme: dark !important;
+  background: #111214 !important;
+  color: #e4e4e7 !important;
+}
+body.article-standard-page.advaita-standard-reader .site-header,
+body.article-standard-page.advaita-standard-reader main#advaita-reader-main,
+body.article-standard-page.advaita-standard-reader #chapter-reader,
+body.article-standard-page.advaita-standard-reader #chapter-reader.page {
+  background: #111214 !important;
+  color: #e4e4e7 !important;
+  border-color: #292a2e !important;
+  box-shadow: none !important;
+}
+body.article-standard-page.advaita-standard-reader .site-header a { color: #e4e4e7 !important; }
+body.article-standard-page.advaita-standard-reader #chapter-reader .reader-section-intro,
+body.article-standard-page.advaita-standard-reader #chapter-reader .reader-chapter-nav,
+body.article-standard-page.advaita-standard-reader #chapter-reader .reader-disclosure-actions {
+  border-color: #292a2e !important;
+  background: transparent !important;
+  color: #e4e4e7 !important;
+}
+body.article-standard-page.advaita-standard-reader #chapter-reader #chapter-content > .shankara-verse {
+  padding: 8px 0 22px 22px !important;
+  border-left: 2px solid #292a2e !important;
+  background: transparent !important;
+  color: #e4e4e7 !important;
+}
+body.article-standard-page.advaita-standard-reader #chapter-reader .gita-sanskrit {
+  color: #e7e7e9 !important;
+  text-align: left !important;
+}
+body.article-standard-page.advaita-standard-reader #chapter-reader .reader-inline-iast {
+  color: #a7a8ad !important;
+  font-style: italic !important;
+  text-align: left !important;
+}
+body.article-standard-page.advaita-standard-reader #chapter-reader p.gita-translation {
+  color: #e4e4e7 !important;
+  text-align: left !important;
+}
+body.article-standard-page.advaita-standard-reader #chapter-reader .reader-disclosure-actions button,
+body.article-standard-page.advaita-standard-reader #chapter-reader details summary {
+  border-color: #777980 !important;
+  background: #111214 !important;
+  color: #d7d8dc !important;
+}
+body.article-standard-page.advaita-standard-reader #chapter-reader a { color: #8aa9ff !important; }
