@@ -51,11 +51,11 @@ def assert_site_palette(page) -> None:
     colors = page.locator("a").evaluate_all(
         "links => links.filter(link => !link.closest('.hp-section-title,.vd-docs-sidebar') && !link.classList.contains('brand')).map(link => getComputedStyle(link).color)"
     )
-    assert all(color in ("rgb(6, 69, 173)", "rgb(45, 72, 125)", "rgb(61, 73, 107)", "rgb(24, 70, 152)", "rgb(84, 120, 121)", "rgb(50, 100, 102)", "rgb(81, 67, 183)") for color in colors), colors
+    assert all(color in ("rgb(47, 91, 211)", "rgb(138, 169, 255)") for color in colors), colors
     background = page.locator("body").evaluate(
         "element => getComputedStyle(element).backgroundColor"
     )
-    assert background in ("rgb(255, 255, 255)", "rgb(244, 242, 238)", "rgb(43, 38, 31)"), background
+    assert background in ("rgb(255, 255, 255)", "rgb(17, 18, 20)"), background
     assert_no_visible_devanagari(page)
     blue_labels = page.locator(
         ".vd-label-en, .vd-label-iast, .label-en, .original-work-iast, "
@@ -63,7 +63,7 @@ def assert_site_palette(page) -> None:
         ".purana-name-iast, "
         ".hp-home-title-iast, .hp-link-en, .hp-original-iast"
     ).evaluate_all("nodes => nodes.map(node => getComputedStyle(node).color)")
-    assert all(color in ("rgb(6, 69, 173)", "rgb(84, 89, 93)", "rgb(81, 67, 183)") for color in blue_labels), blue_labels
+    assert all(color in ("rgb(22, 23, 26)", "rgb(228, 228, 231)", "rgb(100, 102, 109)", "rgb(154, 155, 161)", "rgb(47, 91, 211)", "rgb(138, 169, 255)") for color in blue_labels), blue_labels
 
 
 def run() -> None:
@@ -184,7 +184,7 @@ def run() -> None:
                 contents.click()
                 assert page.locator("#source-content #women").is_visible()
                 quote_style = page.locator("#source-content .scripture-quote-pair > p.translation").first.evaluate("el => ({size:getComputedStyle(el).fontSize, weight:getComputedStyle(el).fontWeight, rail:getComputedStyle(el).borderLeftWidth, family:getComputedStyle(el).fontFamily})")
-                assert quote_style["size"] == "16px" and quote_style["weight"] == "700" and quote_style["rail"] == "3px" and "Merriweather" in quote_style["family"], quote_style
+                assert quote_style["size"] == "15px" and quote_style["weight"] == "700" and quote_style["rail"] == "3px" and "system-ui" in quote_style["family"], quote_style
                 report["manusmriti"] = {"contents": "working", "sanskrit_blocks": len(sanskrit_metrics), "cover": "removed"}
                 page.goto(base + "books/adi-shankaracharya/", wait_until="domcontentloaded")
                 page.wait_for_function("document.querySelectorAll('#advaita-texts .hp-link-list a').length === 30", timeout=20000)
@@ -330,9 +330,9 @@ def run() -> None:
                 assert abs(typography["proseWidth"] - typography["quoteWidth"]) < 1, typography
                 assert typography["proseWeight"] == "400", typography
                 prose_style = page.locator("#source-content .document-section > p:not(.reference)").first.evaluate("node => ({family: getComputedStyle(node).fontFamily, color: getComputedStyle(node).color, hyphens: getComputedStyle(node).hyphens, size: getComputedStyle(node).fontSize})")
-                assert "system-ui" in prose_style["family"] and prose_style["hyphens"] == "none" and prose_style["size"] == "16px", prose_style
-                assert typography["proseSize"] == "16px" and typography["translationSize"] == "16px" and typography["sourceSize"] == "18px", typography
-                assert typography["tocSize"] == "14px" and typography["tocTitleSize"] == "18px", typography
+                assert "system-ui" in prose_style["family"] and prose_style["hyphens"] == "none" and prose_style["size"] == "15px", prose_style
+                assert typography["proseSize"] == "15px" and typography["translationSize"] == "15px" and typography["sourceSize"] == "15px", typography
+                assert typography["tocSize"] == "14px" and typography["tocTitleSize"] == "16px", typography
                 assert page.locator("#source-content .scripture-quote-pair > p.reference").first.inner_text() == "Invocation"
                 assert page.locator("#source-content .document-section > p:not(.reference)").first.evaluate("node => getComputedStyle(node).textAlign") == "left"
                 assert page.locator("#source-content p.translation").first.evaluate("node => getComputedStyle(node).textAlign") == "left"
@@ -405,11 +405,9 @@ def run() -> None:
                     page.goto(base + "articles/" + slug + "/", wait_until="domcontentloaded")
                     page.evaluate("() => document.fonts.ready")
                     sidebar = page.locator(".vd-docs-sidebar")
-                    assert sidebar.is_visible(), slug
-                    assert sidebar.locator('a[aria-current="page"]').count() == 1, slug
-                    assert sidebar.locator("details[open]").count() >= 1, slug
-                    assert sidebar.bounding_box()["width"] == 236, slug
-                    assert page.locator("main").bounding_box()["x"] >= 235, slug
+                    assert sidebar.count() == 0, slug
+                    assert page.locator(".vd-mobile-bar").count() == 0, slug
+                    assert page.locator("main").bounding_box()["x"] < 236, slug
                     # Compact or grouped contents menus; preserve substantive source figures.
                     links = page.locator("#desktop-toc a").evaluate_all("nodes => nodes.map(n => n.getAttribute('href'))")
                     mobile_links = page.locator("#mobile-toc a").evaluate_all("nodes => nodes.map(n => n.getAttribute('href'))")
@@ -456,9 +454,9 @@ def run() -> None:
                         reference = metrics["layout"]
                     assert metrics["layout"] == reference, (slug, metrics["layout"], reference)
                     if metrics["quote"]:
-                        assert metrics["quote"] == ["16px", "700", "3px", "rgb(165, 169, 170)"], (slug, metrics)
+                        assert metrics["quote"] == ["15px", "700", "3px", "rgb(165, 169, 170)"], (slug, metrics)
                     assert metrics["sourceCount"] == metrics["visibleSources"], (slug, metrics)
-                    assert all(t["collapse"] == "collapse" and t["size"] == "16px" for t in metrics["tables"]), (slug, metrics)
+                    assert all(t["collapse"] == "collapse" and t["size"] == "15px" for t in metrics["tables"]), (slug, metrics)
                     page.screenshot(path=str(OUT / ("document-" + slug + "-desktop.png")))
                     page.set_viewport_size({"width": 390, "height": 844})
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), (slug, "mobile overflow")

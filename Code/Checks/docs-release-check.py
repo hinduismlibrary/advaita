@@ -57,14 +57,7 @@ def main():
                     response = page.goto(base + route, wait_until="domcontentloaded")
                     assert response and response.ok, route
                     sidebar = page.locator(".vd-docs-sidebar")
-                    expected_subjects = ["Defending Dharma", "Scriptures", "Learn Sanskrit", "Advaita Vedānta", "Theology & Scriptural Authority", "Eastern Philosophy", "History & Indology"]
-                    if route and route not in home_template_routes:
-                        assert sidebar.is_visible(), route
-                        assert sidebar.locator('nav[aria-label="Library navigation"]').count() == 1, route
-                        assert sidebar.locator("a").count() >= 20, route
-                        assert sidebar.locator(".vd-docs-group > summary").all_text_contents() == expected_subjects, route
-                    else:
-                        assert sidebar.count() == 0, "homepage-template directories should not receive the shared contents sidebar"
+                    assert sidebar.count() == 0, route
                     if not route:
                         home_groups = page.locator(".vd-topic-directory .hp-panel")
                         expected_home_titles = ["Varna and Social Topics", "Other Topics", "Scriptures", "Advaita treatises and stotrams", "Buddhism", "History & Indology"]
@@ -97,37 +90,27 @@ def main():
                         assert page.locator(".hp-home .hp-link-desc").count() == 41
                         assert not (set(home_links) & hidden_home_links), home_links
                         assert page.locator("#documents").count() == 1
-                    if route == "articles/hinduism-on-women/":
-                        assert sidebar.locator(".vd-docs-group[open] > summary").all_text_contents() == ["Defending Dharma"]
-                    if route and route not in home_template_routes:
-                        assert sidebar.bounding_box()["width"] == 236, route
-                    else:
-                        assert sidebar.count() == 0, route
                     assert page.locator("main").first.is_visible(), route
                     main_x = page.locator("main").first.bounding_box()["x"]
-                    assert main_x >= (235 if route and route not in home_template_routes else 0), (route, main_x)
+                    assert main_x < 236, (route, main_x)
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (route, "desktop overflow")
                     if route.startswith("articles/"):
                         assert page.locator("#source-content").is_visible(), route
-                        assert sidebar.locator('a[aria-current="page"]').count() == 1, route
                         outline = page.locator(".reader-grid > .side-toc")
                         reading = page.locator(".reader-grid > article.article")
                         assert outline.is_visible() and reading.is_visible(), route
                         boxes = page.evaluate("""() => {
                             const outline = document.querySelector('.reader-grid > .side-toc');
                             const reading = document.querySelector('.reader-grid > article.article');
-                            const left = document.querySelector('.vd-docs-sidebar');
-                            const o=outline.getBoundingClientRect(), r=reading.getBoundingClientRect(), l=left.getBoundingClientRect();
-                            return {outlineLeft:o.left, outlineRight:o.right, outlineWidth:o.width,
-                                readingLeft:r.left, readingRight:r.right, readingWidth:r.width,
-                                readingTop:r.top, outlineTop:o.top, libraryRight:l.right,
-                                position:getComputedStyle(outline).position,
+                            const o=outline.getBoundingClientRect(), r=reading.getBoundingClientRect();
+                            return {outlineLeft:o.left,outlineWidth:o.width,readingLeft:r.left,readingWidth:r.width,
+                                readingTop:r.top,outlineTop:o.top,position:getComputedStyle(outline).position,
                                 scroll:getComputedStyle(outline).overflowY};
                         }""")
-                        assert boxes["libraryRight"] <= boxes["readingLeft"] and boxes["readingRight"] < boxes["outlineLeft"], (route, boxes)
-                        assert boxes["readingWidth"] >= 540 and 180 <= boxes["outlineWidth"] <= 225, (route, boxes)
-                        assert abs(boxes["readingTop"] - boxes["outlineTop"]) <= 4, (route, boxes)
-                        assert boxes["position"] == "sticky" and boxes["scroll"] == "auto", (route, boxes)
+                        assert abs(boxes["outlineLeft"] - boxes["readingLeft"]) <= 1, (route, boxes)
+                        assert abs(boxes["outlineWidth"] - boxes["readingWidth"]) <= 1, (route, boxes)
+                        assert boxes["readingWidth"] >= 540 and boxes["readingTop"] > boxes["outlineTop"], (route, boxes)
+                        assert boxes["position"] == "static" and boxes["scroll"] == "visible", (route, boxes)
                         assert not page.locator("details.mobile-toc").is_visible(), route
                         links = page.locator("#desktop-toc a").evaluate_all("a=>a.map(x=>x.getAttribute('href'))")
                         assert links and all(page.locator(f'[id="{href[1:]}"]').count() == 1 for href in links), route
@@ -141,39 +124,26 @@ def main():
                         page.screenshot(path=str(OUT / f"desktop-{index}.png"))
                     if route.startswith("articles/"):
                         page.set_viewport_size({"width":1180,"height":844})
-                        assert sidebar.is_visible(), route
+                        assert sidebar.count() == 0, route
                         assert not outline.is_visible() and page.locator("details.mobile-toc").is_visible(), route
                         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (route,"narrow laptop overflow")
                     for mobile_width in (320, 390, 430, 768):
                         page.set_viewport_size({"width":mobile_width,"height":844})
                         mobile_bar = page.locator(".vd-mobile-bar")
                         home_mobile_bar = page.locator(".hp-mobile-home-bar")
-                        menu = mobile_bar.locator(".vd-mobile-library")
-                        mobile_nav = menu.locator(".vd-mobile-nav")
                         home_layout = not route or route in home_template_routes
                         home_header_at_tablet = home_layout and mobile_width > 760
                         if home_header_at_tablet:
-                            assert not mobile_bar.is_visible() and not home_mobile_bar.is_visible() and not sidebar.is_visible(), (route, mobile_width)
+                            assert not mobile_bar.is_visible() and not home_mobile_bar.is_visible() and sidebar.count() == 0, (route, mobile_width)
                             assert page.locator("header.vd-global-header").is_visible(), (route, mobile_width)
                             assert page.locator("header.vd-global-header .hp-library-search input").is_visible(), (route, mobile_width)
                         elif home_layout:
-                            assert not mobile_bar.is_visible() and home_mobile_bar.is_visible() and not sidebar.is_visible(), (route, mobile_width)
+                            assert not mobile_bar.is_visible() and home_mobile_bar.is_visible() and sidebar.count() == 0, (route, mobile_width)
                             assert home_mobile_bar.locator(".vd-mobile-search").is_visible(), (route, mobile_width)
                         else:
-                            assert mobile_bar.is_visible() and not sidebar.is_visible(), (route, mobile_width)
-                            assert mobile_bar.locator(".vd-mobile-search").is_visible(), (route, mobile_width)
+                            assert not mobile_bar.is_visible() and sidebar.count() == 0, (route, mobile_width)
+                            assert page.locator("header:visible").count() >= 1, (route, mobile_width)
                         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (route, mobile_width, "mobile overflow")
-                        assert not mobile_nav.is_visible(), (route, mobile_width)
-                        if mobile_width == 390 and route and route not in home_template_routes:
-                            menu.locator(":scope > summary").click()
-                            assert mobile_nav.is_visible(), route
-                            assert mobile_nav.locator(".vd-docs-group > summary").all_text_contents() == expected_subjects, route
-                            assert set(mobile_nav.locator(".vd-docs-group a").evaluate_all("nodes=>nodes.map(a=>a.getAttribute('href'))")) == set(sidebar.locator(".vd-docs-group a").evaluate_all("nodes=>nodes.map(a=>a.getAttribute('href'))")), route
-                            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (route, "open mobile menu overflow")
-                            menu.locator(":scope > summary").click()
-                            assert not mobile_nav.is_visible(), route
-                        elif mobile_width == 390:
-                            assert not menu.is_visible(), route
                         if route.startswith("articles/"):
                             mobile_outline = page.locator("details.mobile-toc")
                             assert mobile_outline.is_visible() and not outline.is_visible(), (route, mobile_width)
