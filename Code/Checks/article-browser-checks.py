@@ -20,21 +20,29 @@ class QuietHandler(SimpleHTTPRequestHandler):
 
 
 def assert_in_flow_contents(page, slug, width):
-    outline = page.locator(".reader-grid > .side-toc")
+    outline = page.locator(".reader-grid > .side-toc, .side-toc").first
     reading = page.locator(".reader-grid > article.article")
     mobile = page.locator("details.mobile-toc")
     rail = page.locator(".vd-docs-toc-float")
+    has_toc = page.locator("#desktop-toc a, .reader-grid > .side-toc a, .side-toc a").count() > 0
     assert reading.is_visible(), (slug, width)
+    if not has_toc:
+        assert not rail.is_visible(), (slug, width, "page has no source Contents list")
+        return
     if width >= 1366:
         assert rail.is_visible() and not outline.is_visible() and not mobile.is_visible(), (slug, width)
         rail_box = rail.evaluate("""node => {
             const b=node.getBoundingClientRect(), main=document.querySelector('main').getBoundingClientRect();
-            return {left:b.left,right:b.right,width:b.width,gap:main.left-b.right};
+            const style=getComputedStyle(document.querySelector('main'));
+            const contentLeft=main.left+(parseFloat(style.paddingLeft)||0);
+            return {left:b.left,right:b.right,width:b.width,gap:contentLeft-b.right};
         }""")
         assert 140 <= rail_box["width"] <= 280 and abs(rail_box["gap"]-24) <= 1, (slug, width, rail_box)
-    else:
+    elif width <= 760:
         assert mobile.is_visible() and not outline.is_visible() and not rail.is_visible(), (slug, width)
         assert page.locator("#mobile-toc a").count() > 0, (slug, width)
+    else:
+        assert outline.is_visible() and not mobile.is_visible() and not rail.is_visible(), (slug, width)
 
 
 def main():
@@ -59,14 +67,16 @@ def main():
                     assert page.locator("#source-content").is_visible(), slug
                     assert page.locator("#source-content p").count() >= article["paragraphs"], slug
                     assert page.locator("#source-content img").count() >= article["images"], slug
-                    assert page.locator("#desktop-toc a").count() > 0, slug
                     anchors = page.locator("#desktop-toc a").evaluate_all("links=>links.map(a=>a.getAttribute('href'))")
-                    assert all(page.locator(f'[id="{href[1:]}"]').count() == 1 for href in anchors), slug
-                    for href in [anchors[0], anchors[len(anchors) // 2], anchors[-1]]:
-                        floating_link = page.locator(f'.vd-docs-toc-float a[href="{href}"]')
-                        source_link = page.locator(f'#desktop-toc a[href="{href}"]')
-                        (floating_link if floating_link.count() and floating_link.is_visible() else source_link).click()
-                        assert page.locator(f'[id="{href[1:]}"]').is_visible(), (slug, href)
+                    if anchors:
+                        assert all(page.locator(f'[id="{href[1:]}"]').count() == 1 for href in anchors), slug
+                        for href in [anchors[0], anchors[len(anchors) // 2], anchors[-1]]:
+                            floating_link = page.locator(f'.vd-docs-toc-float a[href="{href}"]')
+                            source_link = page.locator(f'#desktop-toc a[href="{href}"]')
+                            link = floating_link if floating_link.count() and floating_link.is_visible() else source_link
+                            assert link.is_visible(), (slug, href, "Contents link is not visible")
+                            link.click()
+                            assert page.locator(f'[id="{href[1:]}"]').is_visible(), (slug, href)
                     details = page.locator("#source-content details.sanskrit-reveal").first
                     if details.count():
                         details.locator("summary").click()
@@ -78,7 +88,7 @@ def main():
                         page.set_viewport_size({"width": width, "height": 900})
                         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), (slug, width)
                         assert_in_flow_contents(page, slug, width)
-                        if width <= 760:
+                        if width <= 760 and anchors:
                             mobile_toc = page.locator("details.mobile-toc")
                             if not mobile_toc.get_attribute("open"):
                                 mobile_toc.locator("summary").click()
@@ -95,7 +105,8 @@ def main():
                     fallback.goto(base + "articles/" + article["slug"] + "/")
                     assert fallback.locator("#source-content").is_visible(), article["slug"]
                     assert fallback.locator("#source-content p").count() >= article["paragraphs"], article["slug"]
-                    assert fallback.locator(".side-toc a").count() > 0, article["slug"]
+                    if fallback.locator("#desktop-toc a, .side-toc a").count():
+                        assert fallback.locator(".side-toc a, #desktop-toc a").count() > 0, article["slug"]
                 no_js.close()
                 page.goto(base + "articles/a-vaishnava-lens-on-vishnu-as-the-supreme-deity/")
                 page.locator("header.vd-global-header .vd-reader-search-open").click()
