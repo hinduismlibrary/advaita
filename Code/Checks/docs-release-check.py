@@ -47,11 +47,18 @@ def assert_in_flow_contents(page, route: str, viewport: int) -> None:
     assert brand.is_visible() and (brand.inner_text().strip() or brand.get_attribute("aria-label")), (route, viewport, brand_state)
     assert page.locator("header.vd-global-header .vd-reader-search-open").is_visible(), (route, viewport)
     if not has_toc:
-        assert not rail.is_visible(), (route, viewport, "page has no source Contents list")
+        rail_shown = rail.count() > 0 and rail.evaluate("node => node.classList.contains('shown')")
+        assert not rail_shown, (route, viewport, "page has no source Contents list")
         page.evaluate("window.scrollTo(0,0)")
         return
     rail.wait_for(state="attached", timeout=20000)
     wide = viewport >= 1366
+    if wide:
+        page.wait_for_function("() => document.querySelector('.vd-docs-toc-float')?.classList.contains('shown')")
+        rail_shown = rail.evaluate("node => node.classList.contains('shown') && node.getAttribute('aria-hidden') !== 'true'")
+    else:
+        page.wait_for_function("() => { const node=document.querySelector('.vd-docs-toc-float'); return !node || !node.classList.contains('shown'); }")
+        rail_shown = rail.evaluate("node => node.classList.contains('shown') && node.getAttribute('aria-hidden') !== 'true'")
     if wide:
         wide_state = page.evaluate("""() => {
             const main=document.querySelector('main'),rail=document.querySelector('.vd-docs-toc-float');
@@ -62,7 +69,7 @@ def assert_in_flow_contents(page, route: str, viewport: int) -> None:
                 shown:rail?.classList.contains('shown'),sourceHidden:outline?getComputedStyle(outline).display==='none':null,
                 sourceClass:outline?.className,sourceAriaHidden:outline?.getAttribute('aria-hidden'),sourceInlineDisplay:outline?.style.display};
         }""")
-        assert rail.is_visible() and (not outline.count() or not outline.is_visible()), (route, viewport, wide_state)
+        assert rail_shown and rail.is_visible() and (not outline.count() or not outline.is_visible()), (route, viewport, wide_state)
         rail_box = rail.evaluate("""node => {
             const b=node.getBoundingClientRect(), main=document.querySelector('main').getBoundingClientRect();
             const contentLeft=main.left+(parseFloat(getComputedStyle(document.querySelector('main')).paddingLeft)||0);
@@ -79,7 +86,7 @@ def assert_in_flow_contents(page, route: str, viewport: int) -> None:
         assert rail_box["overflow"] == "auto" and bounded_height, (route, viewport, rail_box)
         assert rail_box["current"], (route, viewport, rail_box)
     elif viewport <= 760:
-        assert not rail.is_visible(), (route, viewport)
+        assert not rail_shown, (route, viewport)
         if mobile.is_visible():
             assert not outline.is_visible(), (route, viewport)
             assert page.locator("#mobile-toc a").count() > 0, (route, viewport)
@@ -95,7 +102,7 @@ def assert_in_flow_contents(page, route: str, viewport: int) -> None:
                 ariaHidden:node.getAttribute('aria-hidden'),inert:node.inert,rect:(()=>{const r=node.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height}})()}:null;
             return {outline:describe(outline),toc:describe(toc),rail:describe(rail),mobile:describe(document.querySelector('details.mobile-toc'))};
         }""")
-        assert outline.is_visible() and not rail.is_visible() and not mobile.is_visible(), (route, viewport, "reader should keep its in-flow Contents", flow_state)
+        assert outline.is_visible() and not rail_shown and not mobile.is_visible(), (route, viewport, "reader should keep its in-flow Contents", flow_state)
         boxes = page.evaluate("""() => {
             const outline=document.querySelector('.reader-grid > .side-toc, .side-toc');
             const reading=document.querySelector('.reader-grid > article.article');
