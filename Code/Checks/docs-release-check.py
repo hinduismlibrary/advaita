@@ -153,7 +153,7 @@ def main():
                     assert sidebar.count() == 0, route
                     if not route:
                         home_groups = page.locator(".vd-topic-directory .hp-panel")
-                        expected_home_titles = ["Varna and Social Topics", "Other Topics", "Scriptures", "Advaita treatises and stotrams", "History & Indology"]
+                        expected_home_titles = ["Varna and Social Topics", "Other Topics", "Scriptures", "Advaita treatises and stotrams", "Buddhism", "History & Indology"]
                         assert home_groups.count() == 6
                         home_titles = home_groups.locator(".hp-section-en").all_text_contents()
                         assert home_titles == expected_home_titles, home_titles
@@ -167,7 +167,8 @@ def main():
                         assert page.locator(".hp-home-intro").count() == 0
                         assert page.locator(".hp-home a[href='/advaita/articles/scripture/']").count() == 0
                         assert page.locator(".hp-home a[href='/advaita/pages/indology/']").count() == 0
-                        assert page.locator("#buddhism .hp-section-title").count() == 0
+                        assert page.locator("#buddhism .hp-section-title").count() == 1
+                        assert page.locator("#buddhism .hp-section-title").inner_text().strip() == "Buddhism"
                         assert page.locator("#buddhism .hp-link-list li").count() == 1
                         assert page.locator("#buddhism .hp-link-list a").all_text_contents() == ["Mūlamadhyamakakārikā"]
                         assert page.locator("#buddhism .hp-link-desc").count() == 0
