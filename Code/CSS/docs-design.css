@@ -842,7 +842,7 @@ html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader)
 html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) main{
   box-sizing:border-box!important;width:min(64rem,calc(100% - 2rem))!important;
   max-width:64rem!important;min-width:0!important;margin:0 auto!important;
-  padding-left:0!important;padding-right:0!important;
+  padding-left:1.25rem!important;padding-right:1.25rem!important;
 }
 
 /* Match Firehymn reader scale: compact page copy and a restrained article hierarchy. */
@@ -868,4 +868,27 @@ html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader)
 }
 html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader)>header.vd-global-header .vd-reader-brand-label{
   display:inline!important;visibility:visible!important;opacity:1!important;color:var(--vd-reader-fg)!important;font:650 14px/1.35 var(--vd-docs-ui)!important;
+}
+
+/* Firehymn reading inset inside the centered 64rem outer column. */
+html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader)>header.site-header.vd-global-header .vd-nav-wrap,
+html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader)>header.vd-global-header .vd-nav-wrap{
+  box-sizing:border-box!important;padding:8px 1.25rem!important;
+}
+html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader)>header.sitebar.vd-global-header{
+  box-sizing:border-box!important;
+  padding-left:max(calc((100% - 64rem)/2 + 1.25rem),2.25rem)!important;
+  padding-right:max(calc((100% - 64rem)/2 + 1.25rem),2.25rem)!important;
+}
+html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) :is(.shankara-content .gita-sanskrit,.shankara-content .reader-devanagari-text,.shankara-content .reader-inline-iast,.shankara-content .gita-translation,.gita-verse .gita-sanskrit,.gita-verse .gita-transliteration,.gita-verse .gita-iast,.gita-verse .reader-inline-iast,.gita-verse .gita-translation){
+  text-align:left!important;
+}
+@media(max-width:760px){
+  html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader)>header.site-header.vd-global-header .vd-nav-wrap,
+  html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader)>header.vd-global-header .vd-nav-wrap{
+    padding:8px 1rem!important;
+  }
+  html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader)>header.sitebar.vd-global-header{
+    padding-left:1rem!important;padding-right:1rem!important;
+  }
 }
