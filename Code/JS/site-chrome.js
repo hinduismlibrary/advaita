@@ -864,11 +864,25 @@ function docsTocDispose(state){
   window.removeEventListener("resize",state.schedule);
   if(state.frame)window.cancelAnimationFrame(state.frame);
   state.float?.remove();
-  if(state.sourceContainer){
-    state.sourceContainer.classList.remove("vd-docs-toc-source-hidden");
-    state.sourceContainer.removeAttribute("aria-hidden");
-    state.sourceContainer.inert=false;
-  }
+  docsTocRestoreSource(state);
+}
+function docsTocRestoreSource(state){
+  const node=state?.sourceContainer;
+  if(!node)return;
+  node.classList.remove("vd-docs-toc-source-hidden");
+  if(state.sourceDisplayValue)node.style.setProperty("display",state.sourceDisplayValue,state.sourceDisplayPriority||"");
+  else node.style.removeProperty("display");
+  node.removeAttribute("aria-hidden");
+  node.inert=false;
+}
+function docsTocSetSourceHidden(state,hidden){
+  const node=state.sourceContainer;
+  node.classList.toggle("vd-docs-toc-source-hidden",hidden);
+  if(hidden)node.style.setProperty("display","none","important");
+  else if(state.sourceDisplayValue)node.style.setProperty("display",state.sourceDisplayValue,state.sourceDisplayPriority||"");
+  else node.style.removeProperty("display");
+  node.setAttribute("aria-hidden",String(hidden));
+  node.inert=hidden;
 }
 function docsTocUpdate(state){
   if(!state||!state.source.isConnected||!state.main.isConnected){
@@ -883,9 +897,7 @@ function docsTocUpdate(state){
   state.float.classList.toggle("shown",visible);
   state.float.setAttribute("aria-hidden",String(!visible));
   state.float.inert=!visible;
-  state.sourceContainer.classList.toggle("vd-docs-toc-source-hidden",visible);
-  state.sourceContainer.setAttribute("aria-hidden",String(visible));
-  state.sourceContainer.inert=visible;
+  docsTocSetSourceHidden(state,visible);
   if(visible)docsTocSetActive(state);
 }
 function initDocsToc(){
@@ -914,7 +926,8 @@ function initDocsToc(){
   const float=docsTocBuildFloat(source),links=docsTocLinks(float),anchorMode=docsTocIsAnchorRail(links);
   if(!anchorMode)docsTocMarkCurrentRoute(float);
   document.body.append(float);
-  const state={source,sourceContainer:source.closest(".side-toc")||source,main,float,anchorMode,markup,frame:0};
+  const sourceContainer=source.closest(".side-toc")||source;
+  const state={source,sourceContainer,sourceDisplayValue:sourceContainer.style.getPropertyValue("display"),sourceDisplayPriority:sourceContainer.style.getPropertyPriority("display"),main,float,anchorMode,markup,frame:0};
   const schedule=()=>{
     if(state.frame)return;
     state.frame=window.requestAnimationFrame(()=>{state.frame=0;docsTocUpdate(state)});
