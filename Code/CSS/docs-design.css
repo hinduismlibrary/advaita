@@ -844,4 +844,28 @@ html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader)
   max-width:64rem!important;min-width:0!important;margin:0 auto!important;
   padding-left:0!important;padding-right:0!important;
 }
-\n/* Match Firehymn reader scale: compact page copy and a restrained article hierarchy. */\nhtml body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader){\n  font-family:var(--vd-docs-ui)!important;font-size:14px!important;line-height:1.42!important;\n  --vd-reading-size:15px!important;--vd-reading-leading:1.45!important;\n}\nhtml body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) main :is(article,.article,.article-shell,.article-body,.document-content,.gita-content,.bp-reader,.shankara-content,.mmk-content,.home-content,.sections,.contents-group,.reading-grid,.reader-grid,.post){\n  font:400 15px/1.45 var(--vd-docs-ui)!important;\n}\nhtml body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) :is(h1,.hp-home-title,.article-head h1,.hero h1,#work-title){\n  font-size:1.45rem!important;line-height:1.3!important;\n}\nhtml body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) :is(h2,.document-group-heading,.hp-section-title,.hp-section-en){\n  font-size:1.1rem!important;line-height:1.35!important;\n}\nhtml body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) :is(h3,.document-section-title){\n  font-size:1rem!important;line-height:1.4!important;\n}\n/* Keep both native reader brands visible, even when their name is Sanskrit-only. */\nhtml body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader)>header.vd-global-header .brand{\n  display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center!important;min-height:1.35em!important;\n}\nhtml body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader)>header.vd-global-header .vd-reader-brand-label{\n  display:inline!important;visibility:visible!important;opacity:1!important;color:var(--vd-reader-fg)!important;font:650 14px/1.35 var(--vd-docs-ui)!important;\n}\n
+
+/* Match Firehymn reader scale: compact page copy and a restrained article hierarchy. */
+html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader){
+  font-family:var(--vd-docs-ui)!important;font-size:14px!important;line-height:1.42!important;
+  --vd-reading-size:15px!important;--vd-reading-leading:1.45!important;
+}
+html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) main :is(article,.article,.article-shell,.article-body,.document-content,.gita-content,.bp-reader,.shankara-content,.mmk-content,.home-content,.sections,.contents-group,.reading-grid,.reader-grid,.post){
+  font:400 15px/1.45 var(--vd-docs-ui)!important;
+}
+html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) :is(h1,.hp-home-title,.article-head h1,.hero h1,#work-title){
+  font-size:1.45rem!important;line-height:1.3!important;
+}
+html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) :is(h2,.document-group-heading,.hp-section-title,.hp-section-en){
+  font-size:1.1rem!important;line-height:1.35!important;
+}
+html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) :is(h3,.document-section-title){
+  font-size:1rem!important;line-height:1.4!important;
+}
+/* Keep both native reader brands visible, even when their name is Sanskrit-only. */
+html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader)>header.vd-global-header .brand{
+  display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center!important;min-height:1.35em!important;
+}
+html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader)>header.vd-global-header .vd-reader-brand-label{
+  display:inline!important;visibility:visible!important;opacity:1!important;color:var(--vd-reader-fg)!important;font:650 14px/1.35 var(--vd-docs-ui)!important;
+}
