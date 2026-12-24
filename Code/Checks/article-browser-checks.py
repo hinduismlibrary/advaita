@@ -39,8 +39,12 @@ def assert_in_flow_contents(page, slug, width):
         }""")
         assert 140 <= rail_box["width"] <= 280 and abs(rail_box["gap"]-24) <= 1, (slug, width, rail_box)
     elif width <= 760:
-        assert mobile.is_visible() and not outline.is_visible() and not rail.is_visible(), (slug, width)
-        assert page.locator("#mobile-toc a").count() > 0, (slug, width)
+        assert not rail.is_visible(), (slug, width)
+        if mobile.is_visible():
+            assert not outline.is_visible(), (slug, width)
+            assert page.locator("#mobile-toc a").count() > 0, (slug, width)
+        else:
+            assert outline.is_visible(), (slug, width, "source Contents should remain in flow when no mobile disclosure exists")
     else:
         assert outline.is_visible() and not mobile.is_visible() and not rail.is_visible(), (slug, width)
 
