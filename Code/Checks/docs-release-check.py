@@ -75,8 +75,12 @@ def assert_in_flow_contents(page, route: str, viewport: int) -> None:
         assert rail_box["overflow"] == "auto" and "100vh" in rail_box["maxHeight"], (route, viewport, rail_box)
         assert rail_box["current"], (route, viewport, rail_box)
     elif viewport <= 760:
-        assert mobile.is_visible() and not outline.is_visible() and not rail.is_visible(), (route, viewport, "narrow reader should keep its in-flow Contents")
-        assert page.locator("#mobile-toc a").count() > 0, (route, viewport)
+        assert not rail.is_visible(), (route, viewport)
+        if mobile.is_visible():
+            assert not outline.is_visible(), (route, viewport)
+            assert page.locator("#mobile-toc a").count() > 0, (route, viewport)
+        else:
+            assert outline.is_visible(), (route, viewport, "source Contents should remain in flow when no mobile disclosure exists")
     else:
         assert outline.is_visible() and not rail.is_visible() and not mobile.is_visible(), (route, viewport, "reader should keep its in-flow Contents")
         boxes = page.evaluate("""() => {
