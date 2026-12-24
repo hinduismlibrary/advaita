@@ -14,6 +14,7 @@ import json
 CACHE_VERSION = "20261224-firehymn-reader-2"
 ARTICLE_STANDARD_ASSET_VERSION = "20261121-joined-quote-rail-1"
 DEFAULT_REPOSITORY = "hinduismlibrary/advaita"
+ROOT_HOME_PATHS = frozenset({"index.html", "Website/index.html"})
 TEXT_SUFFIXES = frozenset({".html", ".css", ".js", ".mjs", ".json", ".xml", ".svg", ".txt", ".md", ".csv", ".webmanifest", ".map"})
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_SITE = REPO_ROOT / "site"
@@ -62,6 +63,24 @@ ISOLATED_READER = re.compile(r"\bdata-reader-isolated\s*=\s*([\"'])mandukya\1", 
 VP_CSS_LINK = re.compile(r"\s*<link\b[^>]*vishnu-purana-chapter-reader\.css[^>]*>", re.IGNORECASE)
 
 
+def remove_nonroot_home_markers(content: str, relative: str) -> str:
+    """Reserve the homepage layout hooks for the actual root index only."""
+    if relative in ROOT_HOME_PATHS:
+        return content
+    body = BODY_TAG.search(content)
+    if not body:
+        return content
+    tag = body.group(0)
+    tag = re.sub(r"""\s+id\s*=\s*(["'])home-directory\1""", "", tag, flags=re.IGNORECASE)
+    class_match = CLASS_ATTR.search(tag)
+    if class_match:
+        classes = [name for name in class_match.group(2).split() if name != "home-page"]
+        tag = tag[:class_match.start(2)] + " ".join(classes) + tag[class_match.end(2):]
+    if tag == body.group(0):
+        return content
+    return content[:body.start()] + tag + content[body.end():]
+
+
 def ensure_shared_chrome(content: str, relative: str = "") -> str:
     if not HTML_DOC.search(content) or not BODY_TAG.search(content):
         return content
@@ -74,7 +93,7 @@ def ensure_shared_chrome(content: str, relative: str = "") -> str:
     if 'data-article-standard="1"' in content or 'data-article-tool="1"' in content:
         return content
 
-    is_homepage = relative == "index.html" and 'id="home-directory"' in content
+    is_homepage = relative in ROOT_HOME_PATHS
     if is_homepage:
         content = CHROME_LINK_TAG.sub("", content)
     else:
@@ -154,11 +173,9 @@ def ensure_docs_design(content: str, relative: str) -> str:
         return content
 
     route = relative.removesuffix("index.html").removesuffix(".html").rstrip("/")
-    # Catalogue pages keep the homepage skin. Bhāgavatam canto pages share
-    # that shell but are readers, so they also receive the reading stylesheet.
-    is_home_template = 'id="home-directory"' in content
-    is_home_reader = 'data-bhagavatam-reader' in content
-    needs_reader_skin = bool(route) and (not is_home_template or is_home_reader)
+    # Only the actual root index keeps the homepage palette and directory layout.
+    is_root_home = relative in ROOT_HOME_PATHS
+    needs_reader_skin = not is_root_home
 
     # Some generated pages already contain the marker or an older stylesheet
     # link. Keep this step idempotent while still refreshing that link version.
@@ -195,7 +212,7 @@ def ensure_docs_design(content: str, relative: str) -> str:
         '</div>'
     )
     add_home_mobile = (
-        (not route or is_home_template)
+        is_root_home
         and not re.search(r'class=["\x27][^"\x27]*\bhp-mobile-home-bar\b', content, re.IGNORECASE)
     )
     prefix = home_mobile if add_home_mobile else ""
@@ -238,6 +255,7 @@ def prepare(site: Path) -> tuple[int, int]:
         updated = SHANKARA_READER_URL.sub(f"/advaita/assets/js/shankara-reader.js?v={CACHE_VERSION}", updated)
         updated = SHANKARA_READER_RUNTIME_URL.sub("/advaita/assets/js/shankara-reader-runtime.js?v=20261224-firehymn-reader-1", updated)
         updated = WORD_SUMMARY.sub(r'\1Word for Word\2', updated)
+        updated = remove_nonroot_home_markers(updated, relative)
         updated = ensure_shared_chrome(updated, relative)
 
         if relative.startswith(MMK_PREFIX + "/"):
@@ -271,7 +289,7 @@ def prepare(site: Path) -> tuple[int, int]:
                     nav = nav.replace('<a href="/advaita/pages/indology/">Indology</a>', '<a href="/advaita/pages/purana-library/">Puranas</a><a href="/advaita/pages/indology/">Indology</a>')
                 return nav
             updated = re.sub(r'<nav aria-label="Primary navigation">[\s\S]*?</nav>', align_navigation, updated)
-        is_home_template = 'id="home-directory"' in updated
+        is_home_template = relative in ROOT_HOME_PATHS
         if not is_home_template:
             updated = ensure_varna_theme(updated, relative)
         if not is_home_template and HEAD_CLOSE.search(updated) and BODY_TAG.search(updated) and 'reading-layout.css' not in updated:
