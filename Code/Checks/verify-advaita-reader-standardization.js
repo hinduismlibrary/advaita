@@ -88,7 +88,7 @@ for (const work of expectedWorks) {
   }
   if (editorialWorks.has(work) && navigation.note(work) !== expectedEditorialNote) fail(`${work}: required editorial transparency note is missing.`);
 
-  const directoryText = work === "bhaja-govindam" || stotrams.includes(`?work=${work}`) ? stotrams : directory;
+  const directoryText = directory;
   const directoryRoute = directTextWorks.has(work)
     ? `/book-chapter.html?work=${work}&amp;full=1`
     : `/book-contents.html?work=${work}`;

@@ -776,30 +776,37 @@
 
   function renderCantoContents(config) {
     const titles = chapterTitleMap(config);
+    const directory = document.createElement('div');
+    directory.className = 'hp-directory';
+    const column = document.createElement('div');
+    column.className = 'hp-column';
     const section = document.createElement('section');
-    section.className = 'gita-chapter-index';
+    section.className = 'hp-panel';
+    section.id = 'canto-' + canto;
     const heading = document.createElement('h2');
-    heading.textContent = 'Contents';
-    const intro = document.createElement('p');
-    intro.className = 'gita-index-intro';
-    intro.textContent = 'Canto ' + canto + ' — ' + config.chapter_count + ' chapters';
-    const grid = document.createElement('div');
-    grid.className = 'gita-chapter-grid';
+    heading.className = 'hp-section-title';
+    heading.textContent = 'Chapters';
+    const list = document.createElement('ul');
+    list.className = 'hp-link-list';
     for (let chapter = 1; chapter <= config.chapter_count; chapter += 1) {
+      const item = document.createElement('li');
       const link = document.createElement('a');
-      link.className = 'gita-chapter-card';
       link.href = chapterReaderUrl(chapter);
-      const number = document.createElement('span');
-      number.className = 'gita-chapter-number';
-      number.textContent = 'Chapter ' + chapter;
-      const name = document.createElement('span');
-      name.className = 'gita-chapter-name';
-      name.textContent = titles[String(chapter)] || '';
-      link.append(number, name);
-      grid.appendChild(link);
+      link.textContent = 'Chapter ' + chapter;
+      item.appendChild(link);
+      const title = titles[String(chapter)];
+      if (title) {
+        const description = document.createElement('span');
+        description.className = 'hp-link-desc';
+        description.textContent = ' — ' + title;
+        item.appendChild(description);
+      }
+      list.appendChild(item);
     }
-    section.append(heading, intro, grid);
-    host.replaceChildren(section);
+    section.append(heading, list);
+    column.appendChild(section);
+    directory.appendChild(column);
+    host.replaceChildren(directory);
     if (heroTitle) heroTitle.textContent = 'Canto ' + canto;
     if (titleNode) titleNode.textContent = 'Contents';
     setStatus('Canto ' + canto + ' contents');

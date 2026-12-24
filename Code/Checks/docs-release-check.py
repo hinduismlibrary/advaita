@@ -39,7 +39,18 @@ def main():
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 routes = ["", "pages/purana-library/", "pages/vishnu-purana/",
                           "pages/bhagavatam-with-sridhara-bhasya/", "pages/bhagavad-gita/",
-                          "books/adi-shankaracharya/", "pages/indology/"]
+                          "pages/bhavishya-purana/", "pages/bhavishya-purana-brahmaparvan/",
+                          "pages/bhavishya-purana-pratisargaparvan/",
+                          "pages/bhavishya-purana-brahmaparvan-181-189/",
+                          "books/", "books/adi-shankaracharya/", "pages/indology/"]
+                home_template_routes = {
+                    "pages/purana-library/", "pages/vishnu-purana/",
+                    "pages/bhagavatam-with-sridhara-bhasya/", "pages/bhagavad-gita/",
+                    "pages/bhavishya-purana/", "pages/bhavishya-purana-brahmaparvan/",
+                    "pages/bhavishya-purana-pratisargaparvan/",
+                    "pages/bhavishya-purana-brahmaparvan-181-189/",
+                    "books/", "books/adi-shankaracharya/",
+                }
                 routes += ["articles/" + slug + "/" for slug in DOCS]
                 for index, route in enumerate(routes):
                     page.set_viewport_size({"width": 1366, "height": 900})
@@ -47,13 +58,13 @@ def main():
                     assert response and response.ok, route
                     sidebar = page.locator(".vd-docs-sidebar")
                     expected_subjects = ["Defending Dharma", "Scriptures", "Learn Sanskrit", "Advaita Vedānta", "Theology & Scriptural Authority", "Eastern Philosophy", "History & Indology"]
-                    if route:
+                    if route and route not in home_template_routes:
                         assert sidebar.is_visible(), route
                         assert sidebar.locator('nav[aria-label="Library navigation"]').count() == 1, route
                         assert sidebar.locator("a").count() >= 20, route
                         assert sidebar.locator(".vd-docs-group > summary").all_text_contents() == expected_subjects, route
                     else:
-                        assert sidebar.count() == 0, "homepage must not receive the shared contents sidebar"
+                        assert sidebar.count() == 0, "homepage-template directories should not receive the shared contents sidebar"
                     if not route:
                         home_groups = page.locator(".vd-topic-directory .hp-panel")
                         expected_home_titles = ["Varna and Social Topics", "Other Topics", "Scriptures", "Advaita treatises and stotrams", "Buddhism", "History & Indology"]
@@ -68,9 +79,9 @@ def main():
                         assert page.locator("#buddhism .hp-link-list a").all_text_contents() == ["Mūlamadhyamakakārikā with Candrakīrti"]
                         assert page.locator("#buddhism .hp-link-desc").count() == 0
                         assert page.locator("#buddhism a[href='/advaita/pages/introduction-to-eastern-philosophy/']").count() == 0
-                        assert [home_groups.nth(i).locator(".hp-link-list li").count() for i in range(len(expected_home_titles))] == [3, 2, 3, 2, 1, 3]
+                        assert [home_groups.nth(i).locator(".hp-link-list li").count() for i in range(len(expected_home_titles))] == [3, 2, 3, 30, 1, 3]
                         assert home_groups.locator(".hp-subsection-title").count() == 0
-                        assert home_groups.locator(".hp-link-desc").count() == 13
+                        assert home_groups.locator(".hp-link-desc").count() == 41
                         home_links = page.locator(".hp-home .hp-link-list a").evaluate_all("nodes=>nodes.map(a=>a.getAttribute('href'))")
                         hidden_home_links = {
                             "/advaita/articles/a-defence-of-the-manusmriti/",
@@ -81,20 +92,20 @@ def main():
                             "/advaita/articles/a-case-for-the-scriptural-validity-of-the-agamas/",
                             "/advaita/pages/purana-library/",
                         }
-                        assert len(home_links) == len(set(home_links)) == 14, home_links
+                        assert len(home_links) == len(set(home_links)) == 42, home_links
                         assert home_links[0] == "/advaita/articles/varna-vicara/", home_links
-                        assert page.locator(".hp-home .hp-link-desc").count() == 13
+                        assert page.locator(".hp-home .hp-link-desc").count() == 41
                         assert not (set(home_links) & hidden_home_links), home_links
                         assert page.locator("#documents").count() == 1
                     if route == "articles/hinduism-on-women/":
                         assert sidebar.locator(".vd-docs-group[open] > summary").all_text_contents() == ["Defending Dharma"]
-                    if route:
+                    if route and route not in home_template_routes:
                         assert sidebar.bounding_box()["width"] == 236, route
                     else:
                         assert sidebar.count() == 0, route
                     assert page.locator("main").first.is_visible(), route
                     main_x = page.locator("main").first.bounding_box()["x"]
-                    assert main_x >= (235 if route else 0), (route, main_x)
+                    assert main_x >= (235 if route and route not in home_template_routes else 0), (route, main_x)
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (route, "desktop overflow")
                     if route.startswith("articles/"):
                         assert page.locator("#source-content").is_visible(), route
@@ -139,12 +150,13 @@ def main():
                         home_mobile_bar = page.locator(".hp-mobile-home-bar")
                         menu = mobile_bar.locator(".vd-mobile-library")
                         mobile_nav = menu.locator(".vd-mobile-nav")
-                        home_header_at_tablet = not route and mobile_width > 760
+                        home_layout = not route or route in home_template_routes
+                        home_header_at_tablet = home_layout and mobile_width > 760
                         if home_header_at_tablet:
                             assert not mobile_bar.is_visible() and not home_mobile_bar.is_visible() and not sidebar.is_visible(), (route, mobile_width)
                             assert page.locator("header.vd-global-header").is_visible(), (route, mobile_width)
-                            assert page.locator("header.vd-global-header .vd-search-form input").is_visible(), (route, mobile_width)
-                        elif not route:
+                            assert page.locator("header.vd-global-header .hp-library-search input").is_visible(), (route, mobile_width)
+                        elif home_layout:
                             assert not mobile_bar.is_visible() and home_mobile_bar.is_visible() and not sidebar.is_visible(), (route, mobile_width)
                             assert home_mobile_bar.locator(".vd-mobile-search").is_visible(), (route, mobile_width)
                         else:
@@ -152,7 +164,7 @@ def main():
                             assert mobile_bar.locator(".vd-mobile-search").is_visible(), (route, mobile_width)
                         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (route, mobile_width, "mobile overflow")
                         assert not mobile_nav.is_visible(), (route, mobile_width)
-                        if mobile_width == 390 and route:
+                        if mobile_width == 390 and route and route not in home_template_routes:
                             menu.locator(":scope > summary").click()
                             assert mobile_nav.is_visible(), route
                             assert mobile_nav.locator(".vd-docs-group > summary").all_text_contents() == expected_subjects, route

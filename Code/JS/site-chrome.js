@@ -416,7 +416,7 @@ function makeHeader(path){
   button.textContent="Search";
   stackLabel(button,"Search","अन्वेषणम्");
   form.append(label,input,button);
-  if(path==="/advaita"||path==="/"){
+  if(document.body.classList.contains("home-page")){
     form.classList.add("hp-library-search");
     form.id="hp-library-search";
     button.replaceChildren(document.createTextNode("Search"));
@@ -483,7 +483,7 @@ function makeHeader(path){
     row.append(brand,toggle,nav,form);
   }
   header.append(row);
-  const crumbs=(path==="/advaita"||path==="/")?[]:makeCrumbs(path);
+  const crumbs=document.body.classList.contains("home-page")?[]:makeCrumbs(path);
   if(crumbs.length){
     const crumbRow=document.createElement("div");
     crumbRow.className="vd-breadcrumb-row";
