@@ -23,19 +23,18 @@ def assert_in_flow_contents(page, slug, width):
     outline = page.locator(".reader-grid > .side-toc")
     reading = page.locator(".reader-grid > article.article")
     mobile = page.locator("details.mobile-toc")
-    assert outline.is_visible() and reading.is_visible() and not mobile.is_visible(), (slug, width)
-    boxes = page.evaluate("""() => {
-        const outline=document.querySelector('.reader-grid > .side-toc');
-        const reading=document.querySelector('.reader-grid > article.article');
-        const o=outline.getBoundingClientRect(), r=reading.getBoundingClientRect();
-        return {outlineLeft:o.left,outlineWidth:o.width,readingLeft:r.left,readingWidth:r.width,
-            readingTop:r.top,outlineTop:o.top,position:getComputedStyle(outline).position,
-            scroll:getComputedStyle(outline).overflowY};
-    }""")
-    assert abs(boxes["outlineLeft"] - boxes["readingLeft"]) <= 1, (slug, width, boxes)
-    assert abs(boxes["outlineWidth"] - boxes["readingWidth"]) <= 1, (slug, width, boxes)
-    assert boxes["readingWidth"] >= 280 and boxes["readingTop"] > boxes["outlineTop"], (slug, width, boxes)
-    assert boxes["position"] == "static" and boxes["scroll"] == "visible", (slug, width, boxes)
+    rail = page.locator(".vd-docs-toc-float")
+    assert reading.is_visible(), (slug, width)
+    if width >= 1366:
+        assert rail.is_visible() and not outline.is_visible() and not mobile.is_visible(), (slug, width)
+        rail_box = rail.evaluate("""node => {
+            const b=node.getBoundingClientRect(), main=document.querySelector('main').getBoundingClientRect();
+            return {left:b.left,right:b.right,width:b.width,gap:main.left-b.right};
+        }""")
+        assert 140 <= rail_box["width"] <= 280 and abs(rail_box["gap"]-24) <= 1, (slug, width, rail_box)
+    else:
+        assert mobile.is_visible() and not outline.is_visible() and not rail.is_visible(), (slug, width)
+        assert page.locator("#mobile-toc a").count() > 0, (slug, width)
 
 
 def main():
@@ -80,8 +79,11 @@ def main():
                         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), (slug, width)
                         assert_in_flow_contents(page, slug, width)
                         if width <= 760:
-                            page.locator("#desktop-toc a").first.click()
-                            assert page.locator("#desktop-toc a").first.is_visible(), slug
+                            mobile_toc = page.locator("details.mobile-toc")
+                            if not mobile_toc.get_attribute("open"):
+                                mobile_toc.locator("summary").click()
+                            mobile_toc.locator("#mobile-toc a").first.click()
+                            assert mobile_toc.locator("#mobile-toc a").first.is_visible(), slug
                     if slug in {"hinduism-on-women", "a-vaishnava-lens-on-vishnu-as-the-supreme-deity", "on-the-lack-of-steppe-ancestry-and-haplogroups-in-ancient-iranians"}:
                         page.goto(base + "articles/" + slug + "/")
                         page.screenshot(path=str(OUT / (slug + ".png")))
