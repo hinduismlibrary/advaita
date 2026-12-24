@@ -44,7 +44,7 @@ if(!window.__vivekaHideDevanagariRuns){
 }
 const SITE="/advaita/";
 const FAVICON=SITE+"favicon.svg";
-const CSS=SITE+"assets/css/site-chrome.css?v=20261224-firehymn-reader-4";
+const CSS=SITE+"assets/css/site-chrome.css?v=20261224-firehymn-reader-6";
 
 function addFavicon(){
   let icons=[...document.querySelectorAll('link[rel~="icon"]')];
@@ -362,7 +362,7 @@ function makeReaderThemeToggle(){
   let savedReaderTheme=null;
   try{savedReaderTheme=localStorage.getItem("theme")}catch(e){}
   if(savedReaderTheme==="light"||savedReaderTheme==="dark")document.documentElement.dataset.theme=savedReaderTheme;
-  else document.documentElement.dataset.theme="dark";
+  else document.documentElement.removeAttribute("data-theme");
   const readerDarkQuery=window.matchMedia?window.matchMedia("(prefers-color-scheme: dark)"):null;
   const readerTheme=()=>document.documentElement.dataset.theme||(readerDarkQuery&&readerDarkQuery.matches?"dark":"light");
   const syncReaderTheme=()=>{
@@ -753,6 +753,38 @@ function initializePrimaryShastraContents(){
  if(!window.matchMedia("(max-width:700px)").matches)return;
  document.querySelectorAll("details.contents-disclosure[open]").forEach(menu=>{menu.open=false;});
 }
+const gitaChapterLabels=[
+ "Arjuna-viṣāda-yoga","Sāṃkhya-yoga","Karma-yoga","Jñāna-karma-saṃnyāsa-yoga",
+ "Karma-saṃnyāsa-yoga","Dhyāna-yoga","Jñāna-vijñāna-yoga","Akṣara-brahma-yoga",
+ "Rāja-vidyā-rāja-guhya-yoga","Vibhūti-yoga","Viśvarūpa-darśana-yoga","Bhakti-yoga",
+ "Kṣetra-kṣetrajña-vibhāga-yoga","Guṇa-traya-vibhāga-yoga","Puruṣottama-yoga",
+ "Daivāsura-sampad-vibhāga-yoga","Śraddhā-traya-vibhāga-yoga","Mokṣa-saṃnyāsa-yoga"
+];
+const gitaChapterSubtitles=[
+ "First Discourse: The Despondency of Arjuna","Second Discourse: Sankhya-Yoga",
+ "Third Discourse: Karma-Yoga","Fourth Discourse: Jnana-Yoga","Fifth Discourse: Samnyasa-Yoga",
+ "Sixth Discourse: Dhyana-Yoga","Seventh Discourse: Vijnana-Yoga","Eighth Discourse: Abhyasa-Yoga",
+ "Ninth Discourse: Sovereign Wisdom and Secret","Tenth Discourse: Divine Manifestations",
+ "Eleventh Discourse: The Universal Form","Twelfth Discourse: Bhakti-Yoga",
+ "Thirteenth Discourse: Matter and Spirit","Fourteenth Discourse: The Three Gunas",
+ "Fifteenth Discourse: The Supreme Spirit","Sixteenth Discourse: Spirituality and Materialism",
+ "Seventeenth Discourse: The Threefold Faith","Eighteenth Discourse: Conclusion"
+];
+function normalizeGitaChapterHeading(){
+ if(!document.body?.classList.contains("gita-page")||document.body.classList.contains("bhagavatam-page"))return;
+ const hero=document.querySelector(".gita-hero"),heading=hero?.querySelector("h1");
+ if(!heading)return;
+ const explicit=Number(document.querySelector("[data-gita-chapter]")?.dataset.gitaChapter);
+ const match=heading.textContent.trim().match(/^(\d+)\s*\./);
+ const chapter=explicit||(match?Number(match[1]):0);
+ if(!chapter||!gitaChapterLabels[chapter-1])return;
+ heading.textContent=chapter+". "+gitaChapterLabels[chapter-1];
+ hero.querySelector(".eyebrow")?.remove();
+ hero.querySelector(".gita-rule")?.remove();
+ let subtitle=hero.querySelector(".subtitle");
+ if(!subtitle){subtitle=document.createElement("p");subtitle.className="subtitle";heading.after(subtitle)}
+ subtitle.textContent=gitaChapterSubtitles[chapter-1];
+}
 let docsTocState=null;
 function docsTocSource(){
   if(!document.body||document.body.classList.contains("home-page")||document.body.id==="home-directory")return null;
@@ -770,16 +802,24 @@ function docsTocMain(){
 }
 function constrainReaderMain(){
   if(!document.body||document.body.classList.contains("home-page")||document.body.id==="home-directory")return false;
+  const body=document.body;
   const main=document.querySelector("main.site-main")||document.querySelector("main");
   if(!main)return false;
+  body.style.setProperty("display","block","important");
+  body.style.setProperty("box-sizing","border-box","important");
+  body.style.setProperty("width","100%","important");
+  body.style.setProperty("max-width","64rem","important");
+  body.style.setProperty("min-width","0","important");
+  body.style.setProperty("margin","0 auto","important");
+  body.style.setProperty("padding","0 1.25rem 2.5rem","important");
   main.style.setProperty("box-sizing","border-box","important");
-  main.style.setProperty("width","min(64rem, calc(100% - 2rem))","important");
+  main.style.setProperty("width","calc(100% + 2.5rem)","important");
   main.style.setProperty("max-width","64rem","important");
   main.style.setProperty("min-width","0","important");
   main.style.setProperty("padding-left","1.25rem","important");
   main.style.setProperty("padding-right","1.25rem","important");
-  main.style.setProperty("margin-left","auto","important");
-  main.style.setProperty("margin-right","auto","important");
+  main.style.setProperty("margin-left","-1.25rem","important");
+  main.style.setProperty("margin-right","-1.25rem","important");
   return true;
 }
 function docsTocLinks(root){return root?[...root.querySelectorAll("a[href]")]:[]}
@@ -898,6 +938,10 @@ function docsTocUpdate(state){
   const visible=width>=140;
   state.float.style.width=(visible?width:Math.max(140,width))+"px";
   state.float.style.left=Math.max(0,contentLeft-(visible?width:140)-24)+"px";
+  state.float.style.setProperty("display",visible?"block":"none","important");
+  state.float.style.setProperty("opacity",visible?"1":"0","important");
+  state.float.style.setProperty("visibility",visible?"visible":"hidden","important");
+  state.float.style.setProperty("pointer-events",visible?"auto":"none","important");
   state.float.classList.toggle("shown",visible);
   state.float.setAttribute("aria-hidden",String(!visible));
   state.float.inert=!visible;
@@ -905,6 +949,7 @@ function docsTocUpdate(state){
   if(visible)docsTocSetActive(state);
 }
 function initDocsToc(){
+  normalizeGitaChapterHeading();
   if(document.body?.classList.contains("home-page")||document.body?.id==="home-directory"){
     if(docsTocState)docsTocDispose(docsTocState);
     docsTocState=null;

@@ -61,6 +61,8 @@ SUPPORTED_THEME_VERSIONS = (
     "20261213-subject-library-4",
     "20261214-subject-library-5",
     "20261216-defending-dharma-3",
+    "20261224-firehymn-reader-5",
+    "20261224-firehymn-reader-6",
 )
 SUPPORTED_THEME_PATTERN = "|".join(re.escape(version) for version in SUPPORTED_THEME_VERSIONS)
 LOADER = re.compile(
