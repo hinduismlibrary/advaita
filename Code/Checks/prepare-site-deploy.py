@@ -30,6 +30,10 @@ SHANKARA_READER_URL = re.compile(
     r"""/advaita/assets/js/shankara-reader\.js(?:\?[^"'\s>]*)?""",
     re.IGNORECASE,
 )
+SHANKARA_READER_RUNTIME_URL = re.compile(
+    r"""/advaita/assets/js/shankara-reader-runtime\.js(?:\?[^"'\s>]*)?""",
+    re.IGNORECASE,
+)
 SITE_CHROME_JS_URL = re.compile(
     r"""/advaita/assets/js/site-chrome\.js(?:\?[^"'\s>]*)?""",
     re.IGNORECASE,
@@ -232,6 +236,7 @@ def prepare(site: Path) -> tuple[int, int]:
         updated = re.sub(r'/advaita/assets/css/varna-vicara-editorial\.css(?:\?[^"\'\s>]*)?', '/advaita/assets/css/varna-vicara-editorial.css?v=20261213-grouped-contents-3', updated)
         updated = BHAVISHYA_CONTROLS_URL.sub(f"/advaita/assets/js/bhavishya-controls.js?v={CACHE_VERSION}", updated)
         updated = SHANKARA_READER_URL.sub(f"/advaita/assets/js/shankara-reader.js?v={CACHE_VERSION}", updated)
+        updated = SHANKARA_READER_RUNTIME_URL.sub("/advaita/assets/js/shankara-reader-runtime.js?v=20261224-firehymn-reader-1", updated)
         updated = WORD_SUMMARY.sub(r'\1Word for Word\2', updated)
         updated = ensure_shared_chrome(updated, relative)
 
