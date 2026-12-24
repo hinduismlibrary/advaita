@@ -44,7 +44,7 @@ if(!window.__vivekaHideDevanagariRuns){
 }
 const SITE="/advaita/";
 const FAVICON=SITE+"favicon.svg";
-const CSS=SITE+"assets/css/site-chrome.css?v=20261224-firehymn-reader-5";
+const CSS=SITE+"assets/css/site-chrome.css?v=20261224-firehymn-reader-6";
 
 function addFavicon(){
   let icons=[...document.querySelectorAll('link[rel~="icon"]')];
@@ -753,6 +753,38 @@ function initializePrimaryShastraContents(){
  if(!window.matchMedia("(max-width:700px)").matches)return;
  document.querySelectorAll("details.contents-disclosure[open]").forEach(menu=>{menu.open=false;});
 }
+const gitaChapterLabels=[
+ "Arjuna-viṣāda-yoga","Sāṃkhya-yoga","Karma-yoga","Jñāna-karma-saṃnyāsa-yoga",
+ "Karma-saṃnyāsa-yoga","Dhyāna-yoga","Jñāna-vijñāna-yoga","Akṣara-brahma-yoga",
+ "Rāja-vidyā-rāja-guhya-yoga","Vibhūti-yoga","Viśvarūpa-darśana-yoga","Bhakti-yoga",
+ "Kṣetra-kṣetrajña-vibhāga-yoga","Guṇa-traya-vibhāga-yoga","Puruṣottama-yoga",
+ "Daivāsura-sampad-vibhāga-yoga","Śraddhā-traya-vibhāga-yoga","Mokṣa-saṃnyāsa-yoga"
+];
+const gitaChapterSubtitles=[
+ "First Discourse: The Despondency of Arjuna","Second Discourse: Sankhya-Yoga",
+ "Third Discourse: Karma-Yoga","Fourth Discourse: Jnana-Yoga","Fifth Discourse: Samnyasa-Yoga",
+ "Sixth Discourse: Dhyana-Yoga","Seventh Discourse: Vijnana-Yoga","Eighth Discourse: Abhyasa-Yoga",
+ "Ninth Discourse: Sovereign Wisdom and Secret","Tenth Discourse: Divine Manifestations",
+ "Eleventh Discourse: The Universal Form","Twelfth Discourse: Bhakti-Yoga",
+ "Thirteenth Discourse: Matter and Spirit","Fourteenth Discourse: The Three Gunas",
+ "Fifteenth Discourse: The Supreme Spirit","Sixteenth Discourse: Spirituality and Materialism",
+ "Seventeenth Discourse: The Threefold Faith","Eighteenth Discourse: Conclusion"
+];
+function normalizeGitaChapterHeading(){
+ if(!document.body?.classList.contains("gita-page")||document.body.classList.contains("bhagavatam-page"))return;
+ const hero=document.querySelector(".gita-hero"),heading=hero?.querySelector("h1");
+ if(!heading)return;
+ const explicit=Number(document.querySelector("[data-gita-chapter]")?.dataset.gitaChapter);
+ const match=heading.textContent.trim().match(/^(\d+)\s*\./);
+ const chapter=explicit||(match?Number(match[1]):0);
+ if(!chapter||!gitaChapterLabels[chapter-1])return;
+ heading.textContent=chapter+". "+gitaChapterLabels[chapter-1];
+ hero.querySelector(".eyebrow")?.remove();
+ hero.querySelector(".gita-rule")?.remove();
+ let subtitle=hero.querySelector(".subtitle");
+ if(!subtitle){subtitle=document.createElement("p");subtitle.className="subtitle";heading.after(subtitle)}
+ subtitle.textContent=gitaChapterSubtitles[chapter-1];
+}
 let docsTocState=null;
 function docsTocSource(){
   if(!document.body||document.body.classList.contains("home-page")||document.body.id==="home-directory")return null;
@@ -909,6 +941,7 @@ function docsTocUpdate(state){
   if(visible)docsTocSetActive(state);
 }
 function initDocsToc(){
+  normalizeGitaChapterHeading();
   if(document.body?.classList.contains("home-page")||document.body?.id==="home-directory"){
     if(docsTocState)docsTocDispose(docsTocState);
     docsTocState=null;
