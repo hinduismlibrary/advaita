@@ -103,6 +103,14 @@ function addFonts(){
   link.dataset.vivekaSiteFonts="true";
   document.head.append(preconnect,preconnectFonts,link);
 }
+function placeDocsDesignLast(){
+  if(!document.head)return;
+  const docsStyle=document.querySelector('link[rel~="stylesheet"][href*="docs-design.css"]');
+  if(!docsStyle)return;
+  const styleNodes=[...document.head.querySelectorAll('link[rel~="stylesheet"],style')];
+  if(styleNodes.length&&styleNodes[styleNodes.length-1]!==docsStyle)document.head.append(docsStyle);
+}
+
 function currentTitle(){
   const raw=(document.title||"").trim();
   const title=raw.replace(/\s*[|–—-]\s*(?:Viveka\s+Dṛṣṭi|Viveka\s+Drishti|Viveka\s+Drshti)(?:\s*[|–—-].*)?$/i,"").trim();
@@ -665,6 +673,7 @@ function mount(){
   addFavicon();
   addFonts();
   addStyles();
+  placeDocsDesignLast();
   document.body.classList.add("vd-chrome-page");
   initializePrimaryShastraContents();
   const homePage=document.body.classList.contains("home-page");
