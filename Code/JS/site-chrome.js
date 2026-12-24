@@ -352,6 +352,80 @@ function addLink(parent,href,label,current){
   }
   parent.append(li);
 }
+function makeReaderThemeToggle(){
+  const readerThemeToggle=document.createElement("button");
+  readerThemeToggle.className="vd-reader-theme-toggle";
+  readerThemeToggle.type="button";
+  readerThemeToggle.setAttribute("data-theme-toggle","");
+  readerThemeToggle.setAttribute("aria-label","Toggle dark mode");
+  readerThemeToggle.innerHTML='<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg>';
+  let savedReaderTheme=null;
+  try{savedReaderTheme=localStorage.getItem("theme")}catch(e){}
+  if(savedReaderTheme==="light"||savedReaderTheme==="dark")document.documentElement.dataset.theme=savedReaderTheme;
+  else document.documentElement.dataset.theme="dark";
+  const readerDarkQuery=window.matchMedia?window.matchMedia("(prefers-color-scheme: dark)"):null;
+  const readerTheme=()=>document.documentElement.dataset.theme||(readerDarkQuery&&readerDarkQuery.matches?"dark":"light");
+  const syncReaderTheme=()=>{
+    const dark=readerTheme()==="dark";
+    readerThemeToggle.setAttribute("aria-pressed",String(dark));
+    readerThemeToggle.title=dark?"Switch to light mode":"Switch to dark mode";
+  };
+  readerThemeToggle.addEventListener("click",()=>{
+    const next=readerTheme()==="dark"?"light":"dark";
+    document.documentElement.dataset.theme=next;
+    try{localStorage.setItem("theme",next)}catch(e){}
+    syncReaderTheme();
+  });
+  if(readerDarkQuery&&readerDarkQuery.addEventListener)readerDarkQuery.addEventListener("change",syncReaderTheme);
+  syncReaderTheme();
+  return readerThemeToggle;
+}
+function installReaderSearch(header){
+  if(!header||document.body.classList.contains("home-page"))return;
+  const form=header.querySelector('.vd-search-form,form[role="search"]');
+  if(!form||header.querySelector(".vd-reader-search-open"))return;
+  form.classList.add("vd-reader-search-form");
+  if(!form.id)form.id="vd-reader-search-form";
+  const input=form.querySelector('input[type="search"],input[name="q"]');
+  const trigger=document.createElement("button");
+  trigger.className="vd-reader-search-open";
+  trigger.type="button";
+  trigger.setAttribute("aria-label","Search");
+  trigger.setAttribute("aria-expanded","false");
+  trigger.setAttribute("aria-controls",form.id);
+  const label=document.createElement("span");
+  label.textContent="Search";
+  const shortcut=document.createElement("kbd");
+  shortcut.textContent=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent||"")?"⌘K":"Ctrl K";
+  trigger.append(label,shortcut);
+  form.parentNode.insertBefore(trigger,form);
+  const open=()=>{
+    form.classList.add("is-open");
+    trigger.setAttribute("aria-expanded","true");
+    input?.focus();
+  };
+  const close=()=>{
+    form.classList.remove("is-open");
+    trigger.setAttribute("aria-expanded","false");
+    trigger.focus();
+  };
+  trigger.addEventListener("click",()=>form.classList.contains("is-open")?close():open());
+  input?.addEventListener("keydown",event=>{
+    if(event.key==="Escape"&&form.classList.contains("is-open")){
+      event.preventDefault();
+      close();
+    }
+  });
+  if(!document.body.dataset.vdReaderSearchShortcut){
+    document.body.dataset.vdReaderSearchShortcut="true";
+    document.addEventListener("keydown",event=>{
+      if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==="k"){
+        const current=document.querySelector("header.vd-global-header .vd-reader-search-open");
+        if(current){event.preventDefault();current.click()}
+      }
+    });
+  }
+}
 function makeHeader(path){
   const header=document.createElement("header");
   header.className="site-header vd-global-header";
@@ -488,34 +562,10 @@ function makeHeader(path){
     syncHomeTheme();
     row.append(brand,toggle,nav,form,themeButton);
   }else{
-    const readerThemeToggle=document.createElement("button");
-    readerThemeToggle.className="vd-reader-theme-toggle";
-    readerThemeToggle.type="button";
-    readerThemeToggle.setAttribute("data-theme-toggle","");
-    readerThemeToggle.setAttribute("aria-label","Toggle dark mode");
-    readerThemeToggle.innerHTML='<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg>';
-    let savedReaderTheme=null;
-    try{savedReaderTheme=localStorage.getItem("theme")}catch(e){}
-    if(savedReaderTheme==="light"||savedReaderTheme==="dark")document.documentElement.dataset.theme=savedReaderTheme;
-    else document.documentElement.dataset.theme="dark";
-    const readerDarkQuery=window.matchMedia?window.matchMedia("(prefers-color-scheme: dark)"):null;
-    const readerTheme=()=>document.documentElement.dataset.theme||(readerDarkQuery&&readerDarkQuery.matches?"dark":"light");
-    const syncReaderTheme=()=>{
-      const dark=readerTheme()==="dark";
-      readerThemeToggle.setAttribute("aria-pressed",String(dark));
-      readerThemeToggle.title=dark?"Switch to light mode":"Switch to dark mode";
-    };
-    readerThemeToggle.addEventListener("click",()=>{
-      const next=readerTheme()==="dark"?"light":"dark";
-      document.documentElement.dataset.theme=next;
-      try{localStorage.setItem("theme",next)}catch(e){}
-      syncReaderTheme();
-    });
-    if(readerDarkQuery&&readerDarkQuery.addEventListener)readerDarkQuery.addEventListener("change",syncReaderTheme);
-    syncReaderTheme();
-    row.append(brand,toggle,nav,form,readerThemeToggle);
+    row.append(brand,toggle,nav,form,makeReaderThemeToggle());
   }
   header.append(row);
+  if(!document.body.classList.contains("home-page"))installReaderSearch(header);
   const crumbs=document.body.classList.contains("home-page")?[]:makeCrumbs(path);
   if(crumbs.length){
     const crumbRow=document.createElement("div");
@@ -777,6 +827,11 @@ function docsTocDispose(state){
   window.removeEventListener("resize",state.schedule);
   if(state.frame)window.cancelAnimationFrame(state.frame);
   state.float?.remove();
+  if(state.sourceContainer){
+    state.sourceContainer.classList.remove("vd-docs-toc-source-hidden");
+    state.sourceContainer.removeAttribute("aria-hidden");
+    state.sourceContainer.inert=false;
+  }
 }
 function docsTocUpdate(state){
   if(!state||!state.source.isConnected||!state.main.isConnected){
@@ -785,12 +840,15 @@ function docsTocUpdate(state){
     return;
   }
   const mainRect=state.main.getBoundingClientRect(),leftRoom=mainRect.left-24,width=Math.min(280,leftRoom);
-  const visible=state.source.getBoundingClientRect().bottom<0&&width>=160;
+  const visible=width>=160;
   state.float.style.width=(visible?width:Math.max(160,width))+"px";
   state.float.style.left=Math.max(0,mainRect.left-(visible?width:160)-24)+"px";
   state.float.classList.toggle("shown",visible);
   state.float.setAttribute("aria-hidden",String(!visible));
   state.float.inert=!visible;
+  state.sourceContainer.classList.toggle("vd-docs-toc-source-hidden",visible);
+  state.sourceContainer.setAttribute("aria-hidden",String(visible));
+  state.sourceContainer.inert=visible;
   if(visible)docsTocSetActive(state);
 }
 function initDocsToc(){
@@ -819,7 +877,7 @@ function initDocsToc(){
   const float=docsTocBuildFloat(source),links=docsTocLinks(float),anchorMode=docsTocIsAnchorRail(links);
   if(!anchorMode)docsTocMarkCurrentRoute(float);
   document.body.append(float);
-  const state={source,main,float,anchorMode,markup,frame:0};
+  const state={source,sourceContainer:source.closest(".side-toc")||source,main,float,anchorMode,markup,frame:0};
   const schedule=()=>{
     if(state.frame)return;
     state.frame=window.requestAnimationFrame(()=>{state.frame=0;docsTocUpdate(state)});
@@ -845,14 +903,19 @@ function mount(){
   document.body.classList.add("vd-chrome-page");
   initializePrimaryShastraContents();
   const homePage=document.body.classList.contains("home-page");
-  let header=document.querySelector("body > header.site-header.vd-global-header");
+  let header=document.querySelector("body > header.vd-global-header");
+  if(header&&!header.classList.contains("site-header"))header.classList.add("site-header");
   document.querySelectorAll("body > header.site-header, body > header.sitebar, body > header.topbar, body > header.ad-topbar").forEach(node=>{
     if(node!==header)node.remove();
   });
   if(!header){
     header=makeHeader(normalizedPath());
     document.body.prepend(header);
+  }else if(!homePage&&!header.querySelector(".vd-reader-theme-toggle")){
+    const row=header.querySelector(".vd-nav-wrap")||header;
+    row.append(makeReaderThemeToggle());
   }
+  if(!homePage)installReaderSearch(header);
   applyPageLabels();
   normalizeScriptureIndexLabels();
   enhancePuranaChapterLabels();
@@ -885,7 +948,7 @@ function init(){
   const observer=new MutationObserver(records=>{
     records.forEach(record=>record.addedNodes.forEach(node=>cleanMaskPlaceholders(node)));
     normalizeScriptureIndexLabels();
-    if(!document.querySelector("body > header.site-header.vd-global-header"))mount();
+    if(!document.querySelector("body > header.vd-global-header"))mount();
     else initDocsToc();
   });
   observer.observe(document.body,{childList:true,subtree:true});
