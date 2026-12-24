@@ -837,3 +837,10 @@ html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader)
   html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader)>header.site-header.vd-global-header .vd-search-form input,
   html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader)>header.vd-global-header .vd-search-form input{width:min(35vw,160px)!important}
 }
+
+/* Reader articles use the same centered 64rem column, including article-standard pages. */
+html body.vd-docs-reader:not(.home-page):not(#home-directory):not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) main{
+  box-sizing:border-box!important;width:min(64rem,calc(100% - 2rem))!important;
+  max-width:64rem!important;min-width:0!important;margin:0 auto!important;
+  padding-left:0!important;padding-right:0!important;
+}
