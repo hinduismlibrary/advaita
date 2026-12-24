@@ -90,7 +90,7 @@ def main():
                         assert home_titles == expected_home_titles, home_titles
                         advaita_home_link = page.locator("#advaita .hp-link-list a")
                         assert advaita_home_link.count() == 1
-                        assert advaita_home_link.get_attribute("href") == "/advaita/books/adi-shankaracharya/"
+                        assert advaita_home_link.get_attribute("href") == "/advaita/pages/advaita-treatises-and-stotrams/"
                         assert advaita_home_link.inner_text().strip() == "Browse the collection"
                         assert page.locator("#advaita .hp-link-desc").inner_text().strip() == ", with 30 Sanskrit and English treatises and stotrams."
                         home_index = page.locator(".hp-home-index")
