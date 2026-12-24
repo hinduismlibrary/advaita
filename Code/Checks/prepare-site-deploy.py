@@ -139,7 +139,7 @@ def ensure_varna_theme(content: str, relative: str) -> str:
 
 
 
-DOCS_DESIGN_VERSION = "20261224-home-style-reader-skin-4"
+DOCS_DESIGN_VERSION = "20261224-home-style-reader-skin-5"
 def ensure_docs_design(content: str, relative: str) -> str:
     """Apply the shared reading skin without touching text or route content."""
     if not BODY_TAG.search(content) or not HEAD_CLOSE.search(content):

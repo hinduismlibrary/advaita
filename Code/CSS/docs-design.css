@@ -688,40 +688,40 @@ html body[data-vd-docs="1"]:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body
 }
 
 /* Keep the book-reader headings ahead of their page-specific legacy colour rules. */
-html body[data-vd-docs="1"]:not(#vd-docs):not(#vd-docs):not(#vd-docs):not(#vd-docs) h1,
-html body[data-vd-docs="1"]:not(#vd-docs):not(#vd-docs):not(#vd-docs):not(#vd-docs) h2,
-html body[data-vd-docs="1"]:not(#vd-docs):not(#vd-docs):not(#vd-docs):not(#vd-docs) h3,
-html body[data-vd-docs="1"]:not(#vd-docs):not(#vd-docs):not(#vd-docs):not(#vd-docs) h4,
-html body[data-vd-docs="1"]:not(#vd-docs):not(#vd-docs):not(#vd-docs):not(#vd-docs) h5,
-html body[data-vd-docs="1"]:not(#vd-docs):not(#vd-docs):not(#vd-docs):not(#vd-docs) #work-title,
-html body[data-vd-docs="1"]:not(#vd-docs):not(#vd-docs):not(#vd-docs):not(#vd-docs) .reader-reference {
+html body[data-vd-docs="1"]:not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) h1,
+html body[data-vd-docs="1"]:not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) h2,
+html body[data-vd-docs="1"]:not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) h3,
+html body[data-vd-docs="1"]:not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) h4,
+html body[data-vd-docs="1"]:not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) h5,
+html body[data-vd-docs="1"]:not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) #work-title,
+html body[data-vd-docs="1"]:not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) .reader-reference {
   color:var(--vd-reader-fg)!important;
   font-family:var(--vd-docs-ui)!important;
   font-weight:650!important;
 }
-html body[data-vd-docs="1"]:not(#vd-docs):not(#vd-docs):not(#vd-docs):not(#vd-docs) h1,
-html body[data-vd-docs="1"]:not(#vd-docs):not(#vd-docs):not(#vd-docs):not(#vd-docs) #work-title {
+html body[data-vd-docs="1"]:not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) h1,
+html body[data-vd-docs="1"]:not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) #work-title {
   margin:0 0 1rem!important;
   font-size:clamp(28px,4vw,36px)!important;
   line-height:1.2!important;
   text-align:left!important;
 }
-html body[data-vd-docs="1"]:not(#vd-docs):not(#vd-docs):not(#vd-docs):not(#vd-docs) .reader-reference {
+html body[data-vd-docs="1"]:not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) .reader-reference {
   margin:.6em 0!important;
   font-size:16px!important;
   line-height:1.3!important;
   text-align:left!important;
 }
-html body[data-vd-docs="1"]:not(#vd-docs):not(#vd-docs):not(#vd-docs):not(#vd-docs) #chapter-reader {
+html body[data-vd-docs="1"]:not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) #chapter-reader {
   background:var(--vd-reader-bg)!important;
   color:var(--vd-reader-fg)!important;
 }
-html body[data-vd-docs="1"]:not(#vd-docs):not(#vd-docs):not(#vd-docs):not(#vd-docs) .shankara-content .reader-devanagari-text,
-html body[data-vd-docs="1"]:not(#vd-docs):not(#vd-docs):not(#vd-docs):not(#vd-docs) .shankara-content .gita-sanskrit,
-html body[data-vd-docs="1"]:not(#vd-docs):not(#vd-docs):not(#vd-docs):not(#vd-docs) .shankara-content .gita-translation {
+html body[data-vd-docs="1"]:not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) .shankara-content .reader-devanagari-text,
+html body[data-vd-docs="1"]:not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) .shankara-content .gita-sanskrit,
+html body[data-vd-docs="1"]:not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) .shankara-content .gita-translation {
   color:var(--vd-reader-fg)!important;
 }
-html body[data-vd-docs="1"]:not(#vd-docs):not(#vd-docs):not(#vd-docs):not(#vd-docs) .shankara-content .gita-translation {
+html body[data-vd-docs="1"]:not(#never-reader):not(#never-reader):not(#never-reader):not(#never-reader) .shankara-content .gita-translation {
   border-left:3px solid var(--vd-reader-rule)!important;
   padding-left:.8em!important;
   font-weight:700!important;
