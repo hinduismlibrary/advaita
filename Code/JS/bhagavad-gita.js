@@ -24,17 +24,6 @@
   const chapter = Number(root.dataset.gitaChapter);
   const counts = [47,72,43,42,29,47,30,28,34,42,55,20,35,27,20,24,28,78];
   const names = ["Arjuna Viṣāda Yoga","Sāṅkhya Yoga","Karma Yoga","Jñāna Karma Sannyāsa Yoga","Karma Sannyāsa Yoga","Ātma Saṃyama Yoga","Jñāna Vijñāna Yoga","Akṣara Brahma Yoga","Rāja Vidyā Rāja Guhya Yoga","Vibhūti Yoga","Viśvarūpa Darśana Yoga","Bhakti Yoga","Kṣetra Kṣetrajña Vibhāga Yoga","Guṇatraya Vibhāga Yoga","Puruṣottama Yoga","Daivāsura Sampad Vibhāga Yoga","Śraddhātraya Vibhāga Yoga","Mokṣa Sannyāsa Yoga"];
-  const chapterTocLabels = ["Arjuna-viśāda-yoga","Sāṃkhya-yoga","Karma-yoga","Jñāna-karma-saṃnyāsa-yoga","Karma-saṃnyāsa-yoga","Dhyāna-yoga","Jñāna-vijñāna-yoga","Akṣara-brahma-yoga","Rāja-vidyā-rāja-guhya-yoga","Vibhūti-yoga","Viśvarūpa-darśana-yoga","Bhakti-yoga","Kṣetra-kṣetrajña-vibhāga-yoga","Guṇa-traya-vibhāga-yoga","Puruṣottama-yoga","Daivāsura-sampad-vibhāga-yoga","Śraddhā-traya-vibhāga-yoga","Mokṣa-saṃnyāsa-yoga"];
-  const renderChapterToc = () => '<nav class="gita-reader-toc" aria-label="Bhagavad Gītā chapters">' +
-    '<p class="gita-reader-toc-title">Contents</p><ul>' +
-    chapterTocLabels.map((label, index) => {
-      const currentChapter = index + 1;
-      const href = '/advaita/articles/bhagavad-gita-chapter-' + currentChapter + '/';
-      const current = currentChapter === chapter ? ' aria-current="page"' : '';
-      return '<li><a href="' + href + '"' + current + '>' + currentChapter + '. ' + label + '</a></li>';
-    }).join('') +
-    '</ul></nav>';
-
   const sridharaEnglish = {
     2: {
       "1": "Then, expecting what happened, Sañjaya said “him thus”: he whose eyes were full and agitated with tears; to Arjuna grieving in the manner described, Madhusūdana spoke these words.",
@@ -1225,35 +1214,34 @@
         : '') + english + '</p>';
     const verseId = 'gita-' + chapter + '-' + n;
     const wordMeaningPanelId = verseId + '-word-for-word-panel';
-    const transliterationPanelId = verseId + '-transliteration-panel';
     const sridharaPanelId = verseId + '-sridhara-sanskrit-panel';
     const wordMeaningPanel = '<details class="gita-details gita-word-for-word"><summary aria-controls="' + wordMeaningPanelId + '" aria-expanded="false">Word for Word</summary><div class="gita-reveal" id="' + wordMeaningPanelId + '">' +
       renderWordMeaningRows(wordMeaning, 'No word-for-word meaning is supplied separately in the pinned source record.') +
       '</div></details>';
-    const transliterationPanel = transliteration
-      ? '<details class="gita-details"><summary aria-controls="' + transliterationPanelId + '" aria-expanded="false">Transliteration</summary><div class="gita-reveal" id="' + transliterationPanelId + '"><p><em>' + transliteration + '</em></p></div></details>'
+    const hasTransliteration = !!transliteration && !/unavailable in the source/i.test(transliteration);
+    const transliterationMarkup = hasTransliteration
+      ? '<p class="gita-transliteration" lang="sa-Latn"><em>' + transliteration + '</em></p>'
       : '';
 
     return '<article class="gita-verse" id="' + verseId + '">' +
       '<h2><span>BG</span> ' + chapter + '.' + n + '</h2><hr class="gita-verse-rule">' +
       '<div class="gita-sanskrit" lang="sa-Deva">' + rootLines + '</div>' +
+      transliterationMarkup +
       translationPanel +
       '<div class="gita-controls">' +
       wordMeaningPanel +
-      transliterationPanel +
       (sridhara ? '<details class="gita-details"><summary aria-controls="' + sridharaPanelId + '" aria-expanded="false">Śrīdhara Sanskrit' +
         (sridhara.start !== sridhara.end ? ' (' + chapter + '.' + sridhara.start + '–' + sridhara.end + ')' : '') +
         '</summary><div class="gita-reveal" id="' + sridharaPanelId + '"><p lang="sa">' + commentary + '</p></div></details>' : '') +
       '</div>' +
-      (sridhara ? '<section class="gita-commentary"><h3>Śrīdhara’s Commentary</h3><p>' + translatedCommentary + '</p></section>' : '') +
+      (sridhara ? '<details class="gita-details gita-commentary-details"><summary>Śrīdhara’s Commentary</summary><div class="gita-reveal"><p>' + translatedCommentary + '</p></div></details>' : '') +
       '</article>';
   };
 
   const renderChapter = (data, meanings, sourceMode) => {
     root.innerHTML = '<header class="gita-hero"><p class="eyebrow">Śrīmad Bhagavad Gītā</p><h1>' + chapter + '. ' + names[chapter - 1] + '</h1><div class="gita-rule" aria-hidden="true"></div></header>' +
-      renderChapterToc() +
       '<nav class="gita-chapter-nav" aria-label="Chapter navigation"><a class="gita-nav-all" href="/advaita/pages/bhagavad-gita/">All chapters</a>' + (chapter > 1 ? '<a class="gita-nav-prev" href="/advaita/articles/bhagavad-gita-chapter-' + (chapter - 1) + '/">← Previous</a>' : '') + (chapter < 18 ? '<a class="gita-nav-next" href="/advaita/articles/bhagavad-gita-chapter-' + (chapter + 1) + '/">Next chapter →</a>' : '') + '</nav>' +
-      '<div class="gita-contents"><h2>Contents</h2><ol>' + data.map((d) => '<li><a href="#gita-' + chapter + '-' + d.verse + '">Verse ' + d.verse + '</a></li>').join('') + '</ol></div>' +
+      '<details class="gita-contents"><summary>Verse index</summary><ol>' + data.map((d) => '<li><a href="#gita-' + chapter + '-' + d.verse + '">Verse ' + d.verse + '</a></li>').join('') + '</ol></details>' +
       data.map((d) => makeVerse(d, meanings, sourceMode)).join('');
     window.VDInitDocsToc?.();
   };
