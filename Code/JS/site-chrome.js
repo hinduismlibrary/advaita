@@ -693,7 +693,7 @@ function initializePrimaryShastraContents(){
 let docsTocState=null;
 function docsTocSource(){
   if(!document.body||document.body.classList.contains("home-page")||document.body.id==="home-directory")return null;
-  const selectors=[".gita-reader-toc",".side-toc .toc","#canto-nav",".gita-contents",".mmk-reader-toc","#reader-toc","main article nav.toc","main article .toc"];
+  const selectors=[".gita-reader-toc",".side-toc .toc",".side-toc #desktop-toc","#desktop-toc","#canto-nav",".gita-contents",".mmk-reader-toc","#reader-toc","main article nav.toc","main article .toc"];
   for(const selector of selectors){
     const node=document.querySelector(selector);
     if(node&&!node.closest(".vd-docs-toc-float"))return node;
