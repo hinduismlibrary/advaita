@@ -136,6 +136,31 @@ def generate_bhagavatam_chapter_pages(site: Path) -> int:
             created += 1
     return created
 
+def version_scripture_assets(site: Path) -> None:
+    """Give updated scripture assets fresh URLs so browsers load the new reader styles."""
+    asset_paths = (
+        "assets/js/bhagavad-gita.js",
+        "assets/js/bhagavatam-sridhara-reader.js",
+        "assets/css/home-library.css",
+        "assets/css/site.css",
+        "assets/css/gita-bhavishya-exact.css",
+        "assets/css/bhavishya-reader.css",
+        "assets/css/mmk-reader.css",
+        "assets/css/shankara-reader-standard.css",
+        "assets/css/puranas/current/vishnu-purana-chapter-reader.css",
+    )
+    version = "20261224-firehymn-reader-1"
+    for page in site.rglob("*.html"):
+        text = page.read_text(encoding="utf-8")
+        updated = text
+        for path in asset_paths:
+            url = "/advaita/" + path
+            pattern = re.escape(url) + r"(?:\?v=[^\"'\s>]*)?"
+            updated = re.sub(pattern, url + "?v=" + version, updated)
+        if updated != text:
+            page.write_text(updated, encoding="utf-8")
+
+
 def main():
     if any((ROOT / name).exists() or (ROOT / name).is_symlink() for name in ("site", "tools")):
         raise RuntimeError("Build in a fresh checkout; existing site/tools will not be overwritten.")
@@ -163,6 +188,7 @@ def main():
         copy2(ROOT / "Code/article-content-audit.json", tools)
         copy2(ROOT / "Code/tools.gitignore", tools / ".gitignore")
         generated_chapters = generate_bhagavatam_chapter_pages(site)
+        version_scripture_assets(site)
         print(f"Assembled {len(seen)} public files and generated {generated_chapters} Bhāgavatam chapter routes.")
         site.rename(ROOT / "site")
         tools.rename(ROOT / "tools")
