@@ -99,10 +99,12 @@ def main():
                         assert page.locator(".hp-home-intro").count() == 0
                         assert page.locator(".hp-home a[href='/advaita/articles/scripture/']").count() == 0
                         assert page.locator(".hp-home a[href='/advaita/pages/indology/']").count() == 0
+                        assert page.locator("#buddhism .hp-section-title").count() == 0
+                        assert page.locator("#buddhism .hp-link-list li").count() == 1
                         assert page.locator("#buddhism .hp-link-list a").all_text_contents() == ["Mūlamadhyamakakārikā"]
                         assert page.locator("#buddhism .hp-link-desc").count() == 0
                         assert page.locator("#buddhism a[href='/advaita/pages/introduction-to-eastern-philosophy/']").count() == 0
-                        assert [home_groups.nth(i).locator(".hp-link-list li").count() for i in range(len(expected_home_titles))] == [3, 2, 3, 1, 1, 3]
+                        assert [home_groups.nth(i).locator(".hp-link-list li").count() for i in range(home_groups.count())] == [3, 2, 3, 1, 1, 3]
                         assert home_groups.locator(".hp-subsection-title").count() == 0
                         assert home_groups.locator(".hp-link-desc").count() == 12
                         home_links = page.locator(".hp-home .hp-link-list a").evaluate_all("nodes=>nodes.map(a=>a.getAttribute('href'))")
