@@ -155,7 +155,7 @@ def main():
                         if home_header_at_tablet:
                             assert not mobile_bar.is_visible() and not home_mobile_bar.is_visible() and not sidebar.is_visible(), (route, mobile_width)
                             assert page.locator("header.vd-global-header").is_visible(), (route, mobile_width)
-                            assert page.locator("header.vd-global-header .hp-library-search-open").is_visible(), (route, mobile_width)
+                            assert page.locator("header.vd-global-header .hp-library-search input").is_visible(), (route, mobile_width)
                         elif home_layout:
                             assert not mobile_bar.is_visible() and home_mobile_bar.is_visible() and not sidebar.is_visible(), (route, mobile_width)
                             assert home_mobile_bar.locator(".vd-mobile-search").is_visible(), (route, mobile_width)
