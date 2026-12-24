@@ -94,7 +94,7 @@ def run() -> None:
                 assert "Vivekadrishti" in page.title(), page.title()
                 assert page.locator(".hp-home-title-iast").count() == 0
                 assert page.locator(".hp-home-title").inner_text().strip() == "Library"
-                assert page.locator(".hp-home-intro").count() == 1
+                assert page.locator(".hp-home-intro, .hp-home-index").count() == 0
                 assert page.locator(".site-footer").count() == 0
                 home_text = page.locator(".hp-home").inner_text().lower()
                 for note in ("reference library for hindu scripture", "verification in progress", "pinned source mirror", "audit log", "translation review is ongoing"):
@@ -107,7 +107,7 @@ def run() -> None:
                 page.evaluate("() => document.fonts.ready")
                 home_style = page.evaluate("""() => {
                     const body = getComputedStyle(document.body);
-                    const link = getComputedStyle(document.querySelector('.hp-home-index a'));
+                    const link = getComputedStyle(document.querySelector('#dharma .hp-link-list a'));
                     return {font: body.fontFamily, background: body.backgroundColor,
                         foreground: body.color, accent: link.color,
                         mainBackground: getComputedStyle(document.querySelector('.hp-home')).backgroundColor};
@@ -125,18 +125,21 @@ def run() -> None:
                 assert panels.count() == 6
                 expected_subjects = {"Varna and Social Topics", "Other Topics", "Scriptures", "Advaita treatises and stotrams", "Buddhism", "History & Indology"}
                 assert set(panels.locator(".hp-section-en").all_text_contents()) == expected_subjects
-                assert page.locator(".hp-home-index a").count() == 1
-                assert page.locator(".hp-home-index a").inner_text().strip() == "Index of Hindu Scriptures"
-                assert page.locator(".hp-link-list a").count() == 17
-                assert page.locator(".hp-link-desc").count() == 17
-                assert panels.locator(".hp-link-list a").count() == 16
-                assert panels.locator(".hp-link-list a").evaluate_all("nodes => nodes.every(a => a.nextElementSibling?.classList.contains('hp-link-desc'))")
+                assert page.locator(".hp-home a[href='/advaita/articles/scripture/']").count() == 0
+                assert page.locator(".hp-home a[href='/advaita/pages/indology/']").count() == 0
+                assert page.locator(".hp-home a[href='/advaita/pages/introduction-to-eastern-philosophy/']").count() == 0
+                assert page.locator("#buddhism .hp-link-list a").all_text_contents() == ["Mūlamadhyamakakārikā with Candrakīrti"]
+                assert page.locator("#buddhism .hp-link-desc").count() == 0
+                assert page.locator(".hp-link-list a").count() == 14
+                assert page.locator(".hp-link-desc").count() == 13
+                assert panels.locator(".hp-link-list a").count() == 14
+                assert panels.locator(".hp-link-list a").evaluate_all("nodes => nodes.every(a => a.closest('#buddhism') ? !a.nextElementSibling?.classList.contains('hp-link-desc') : a.nextElementSibling?.classList.contains('hp-link-desc'))")
                 assert page.locator("#dharma a[href='/advaita/articles/hinduism-on-women/']").count() == 1
                 assert page.locator("#dharma a[href='/advaita/articles/varna-vicara/']").count() == 1
                 assert page.locator("#other-topics a[href='/advaita/articles/meat-eating-in-hinduism-through-the-lens-of-shastra/']").count() == 1
                 assert page.locator("#other-topics a[href='/advaita/articles/practical-guide-to-learning-sanskrit/']").count() == 1
                 assert page.locator("#shastras a").count() == 3
-                report["home"] = {"categories": 6, "documents": 16, "top_index": True, "contents_sidebar": "absent", "search_visible": True}
+                report["home"] = {"categories": 6, "documents": 14, "scripture_index": "hidden", "contents_sidebar": "absent", "search_visible": True}
                 page.screenshot(path=str(OUT / "home.png"))
                 page.set_viewport_size({"width": 390, "height": 844})
                 page.reload(wait_until="domcontentloaded")
