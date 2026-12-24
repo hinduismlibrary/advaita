@@ -743,8 +743,10 @@ function docsTocBuildFloat(source){
   float.setAttribute("aria-label",source.getAttribute("aria-label")||"Contents");
   const title=document.createElement("div");
   title.className="vd-docs-toc-title";
-  title.textContent="Contents";
+  const sourceTitle=source.querySelector(".gita-reader-toc-title");
+  title.textContent=sourceTitle?.textContent.replace(/\s+/g," ").trim()||"Contents";
   const contents=source.cloneNode(true);
+  contents.querySelector(".gita-reader-toc-title")?.remove();
   docsTocRemoveIds(contents);
   contents.removeAttribute("aria-label");
   float.append(title,contents);
