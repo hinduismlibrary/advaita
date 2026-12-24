@@ -1139,3 +1139,38 @@ html body :is(
   color: #202122;
   font: 500 clamp(28px, 4vw, 36px)/1.35 Merriweather, Georgia, serif;
 }
+
+
+/* Firehymn-inspired dark reading surface for the Mīmāṃsā Sūtra pages. */
+body.post-page:has(.sutra-unit) {
+  color-scheme: dark !important;
+  background: #111214 !important;
+  color: #e4e4e7 !important;
+}
+body.post-page:has(.sutra-unit) .site-header,
+body.post-page:has(.sutra-unit) main,
+body.post-page:has(.sutra-unit) .article-shell,
+body.post-page:has(.sutra-unit) .article-body {
+  background: #111214 !important;
+  color: #e4e4e7 !important;
+  border-color: #292a2e !important;
+}
+body.post-page:has(.sutra-unit) .sutra-unit,
+body.post-page:has(.sutra-unit) .sutra-unit p,
+body.post-page:has(.sutra-unit) .sutra-unit blockquote,
+body.post-page:has(.sutra-unit) .sutra-unit .wp-block-quote,
+body.post-page:has(.sutra-unit) .sutra-unit .wp-block-paragraph {
+  background: transparent !important;
+  color: #e4e4e7 !important;
+  border-color: #292a2e !important;
+}
+body.post-page:has(.sutra-unit) .sutra-unit blockquote,
+body.post-page:has(.sutra-unit) .sutra-unit .wp-block-quote {
+  padding-left: 18px !important;
+  border-left: 2px solid #292a2e !important;
+}
+body.post-page:has(.sutra-unit) .sutra-unit h2,
+body.post-page:has(.sutra-unit) .sutra-unit h3 {
+  color: #56aeb0 !important;
+}
+body.post-page:has(.sutra-unit) .sutra-unit a { color: #8aa9ff !important; }
