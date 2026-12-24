@@ -361,6 +361,7 @@ body#home-directory.home-page .hp-link-list a:visited {
   font: inherit !important;
   text-decoration: none !important;
   text-underline-offset: 2px !important;
+  overflow-wrap: anywhere !important;
 }
 
 body#home-directory.home-page .hp-link-list a:hover,
@@ -374,6 +375,7 @@ body#home-directory.home-page .hp-link-list .hp-link-desc {
   color: var(--hl-fg) !important;
   -webkit-text-fill-color: var(--hl-fg) !important;
   font: inherit !important;
+  overflow-wrap: anywhere !important;
 }
 
 body#home-directory.home-page .vd-visually-hidden {
