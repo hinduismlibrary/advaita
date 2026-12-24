@@ -4284,3 +4284,626 @@ html body.article-standard-page.advaita-standard-reader.advaita-standard-reader
 #chapter-reader #chapter-content > .shankara-verse > .gita-sanskrit [lang*="-Deva-"] {
   display: none !important;
 }
+
+
+/* Firehymn reader shell: compact centered layout and floating contents rail. */
+:root {
+  --fh-bg:#ffffff;
+  --fh-fg:#16171a;
+  --fh-muted:#64666d;
+  --fh-faint:#9a9ca3;
+  --fh-rule:#e6e6e9;
+  --fh-hover:#f3f3f5;
+  --fh-accent:#2f5bd3;
+  --fh-code:#f4f4f6;
+  --fh-mark:#fff0b3;
+  --fh-shadow:0 12px 40px rgba(0,0,0,.18);
+  --fh-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --fh-mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+:root[data-theme="dark"] {
+  --fh-bg:#111214;
+  --fh-fg:#e4e4e7;
+  --fh-muted:#9a9ba1;
+  --fh-faint:#66676d;
+  --fh-rule:#26272b;
+  --fh-hover:#1b1c1f;
+  --fh-accent:#8aa9ff;
+  --fh-code:#1a1b1e;
+  --fh-mark:#4a3f12;
+  --fh-shadow:0 12px 40px rgba(0,0,0,.6);
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:dark) {
+  :root:not([data-theme="light"]) {
+    --fh-bg:#111214;
+    --fh-fg:#e4e4e7;
+    --fh-muted:#9a9ba1;
+    --fh-faint:#66676d;
+    --fh-rule:#26272b;
+    --fh-hover:#1b1c1f;
+    --fh-accent:#8aa9ff;
+    --fh-code:#1a1b1e;
+    --fh-mark:#4a3f12;
+    --fh-shadow:0 12px 40px rgba(0,0,0,.6);
+    color-scheme:dark;
+  }
+}
+html {
+  background:var(--fh-bg)!important;
+  color:var(--fh-fg)!important;
+  color-scheme:light dark;
+  scroll-padding-top:3.5rem;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) {
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:64rem!important;
+  min-width:0!important;
+  min-height:100vh!important;
+  margin:0 auto!important;
+  padding:0 1.25rem 2.5rem!important;
+  grid-template-columns:none!important;
+  background:var(--fh-bg)!important;
+  color:var(--fh-fg)!important;
+  font:14px/1.42 var(--fh-sans)!important;
+  font-feature-settings:"tnum" 1!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) :is(.vd-docs-sidebar,.vd-mobile-bar) {
+  display:none!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > header.site-header.vd-global-header {
+  position:sticky!important;
+  top:0!important;
+  z-index:2000!important;
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin:0 0 1rem!important;
+  padding:0!important;
+  border:0!important;
+  border-bottom:1px solid var(--fh-rule)!important;
+  border-radius:0!important;
+  background:var(--fh-bg)!important;
+  color:var(--fh-fg)!important;
+  box-shadow:none!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > header.site-header.vd-global-header > .vd-nav-wrap {
+  display:flex!important;
+  box-sizing:border-box!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  flex-wrap:nowrap!important;
+  gap:1rem!important;
+  width:100%!important;
+  max-width:none!important;
+  min-height:0!important;
+  height:auto!important;
+  margin:0!important;
+  padding:.75rem 0 .5rem!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > header.site-header.vd-global-header .brand {
+  display:inline-block!important;
+  flex:0 0 auto!important;
+  margin:0!important;
+  padding:0!important;
+  color:var(--fh-fg)!important;
+  font:650 15px/1.3 var(--fh-sans)!important;
+  letter-spacing:.01em!important;
+  text-decoration:none!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > header.site-header.vd-global-header :is(.vd-menu-toggle,.vd-primary-nav,.vd-back-link,.vd-breadcrumb-row) {
+  display:none!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > header.site-header.vd-global-header .vd-reader-search-open,
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > header.site-header.vd-global-header .vd-reader-theme-toggle,
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > header.site-header.vd-global-header .hp-library-theme-toggle {
+  display:inline-flex!important;
+  box-sizing:border-box!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:6px!important;
+  height:24px!important;
+  min-height:24px!important;
+  margin:0!important;
+  padding:2px 6px!important;
+  border:1px solid var(--fh-rule)!important;
+  border-radius:4px!important;
+  background:var(--fh-bg)!important;
+  color:var(--fh-muted)!important;
+  font:12px/1 var(--fh-sans)!important;
+  box-shadow:none!important;
+  cursor:pointer!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > header.site-header.vd-global-header :is(.vd-reader-search-open,.vd-reader-theme-toggle,.hp-library-theme-toggle):hover {
+  background:var(--fh-hover)!important;
+  color:var(--fh-fg)!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > header.site-header.vd-global-header .vd-reader-theme-toggle,
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > header.site-header.vd-global-header .hp-library-theme-toggle {
+  width:24px!important;
+  min-width:24px!important;
+  padding:2px!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > header.site-header.vd-global-header :is(.vd-reader-theme-toggle,.hp-library-theme-toggle) svg {
+  display:block!important;
+  width:14px!important;
+  height:14px!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > header.site-header.vd-global-header .vd-reader-search-open kbd {
+  padding:2px 4px!important;
+  border:1px solid var(--fh-rule)!important;
+  border-bottom-width:2px!important;
+  border-radius:3px!important;
+  background:var(--fh-bg)!important;
+  color:var(--fh-muted)!important;
+  font:10.5px/1 var(--fh-mono)!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > header.site-header.vd-global-header .vd-search-form {
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:6px!important;
+  flex:0 0 auto!important;
+  width:auto!important;
+  max-width:none!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > header.site-header.vd-global-header .vd-search-form:not(.is-open) :is(input,button) {
+  display:none!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > header.site-header.vd-global-header .vd-search-form.is-open input {
+  display:block!important;
+  box-sizing:border-box!important;
+  flex:0 1 18rem!important;
+  width:clamp(9rem,28vw,18rem)!important;
+  min-width:0!important;
+  height:24px!important;
+  margin:0!important;
+  padding:2px 6px!important;
+  border:1px solid var(--fh-rule)!important;
+  border-radius:4px!important;
+  outline:0!important;
+  background:var(--fh-bg)!important;
+  color:var(--fh-fg)!important;
+  font:12px/1.3 var(--fh-sans)!important;
+  box-shadow:none!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > header.site-header.vd-global-header .vd-search-form.is-open button {
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  height:24px!important;
+  margin:0!important;
+  padding:2px 6px!important;
+  border:1px solid var(--fh-rule)!important;
+  border-radius:4px!important;
+  background:var(--fh-bg)!important;
+  color:var(--fh-muted)!important;
+  font:12px/1 var(--fh-sans)!important;
+  box-shadow:none!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > main.site-main,
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > main#main-content,
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > main.page {
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:visible!important;
+  background:transparent!important;
+  color:var(--fh-fg)!important;
+  box-shadow:none!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > main :is(.article-shell,.article-body,.document-content,.article,.post) {
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:var(--fh-fg)!important;
+  box-shadow:none!important;
+  font:15px/1.45 var(--fh-sans)!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > main :is(.article-shell,.article-body,.document-content,.article,.post) :is(p,ul,ol,blockquote,pre,table,figure) {
+  font:inherit!important;
+  color:var(--fh-fg)!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > main :is(.article-shell,.article-body,.document-content,.article,.post) p,
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > main :is(.article-shell,.article-body,.document-content,.article,.post) li {
+  line-height:1.45!important;
+  margin-block:0 0.7em!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > main :is(.article-shell,.article-body,.document-content,.article,.post) :is(h1,h2,h3,h4,h5,h6) {
+  color:var(--fh-fg)!important;
+  font-family:var(--fh-sans)!important;
+  letter-spacing:normal!important;
+  text-align:left!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > main :is(.article-shell,.article-body,.document-content,.article,.post) h1 {
+  margin:0 0 4px!important;
+  font-size:1.45rem!important;
+  font-weight:650!important;
+  line-height:1.2!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > main :is(.article-shell,.article-body,.document-content,.article,.post) h2 {
+  margin:1.4em 0 .4em!important;
+  font-size:1.1rem!important;
+  font-weight:600!important;
+  line-height:1.25!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > main :is(.article-shell,.article-body,.document-content,.article,.post) h3 {
+  margin:1.2em 0 .3em!important;
+  font-size:1rem!important;
+  font-weight:600!important;
+  line-height:1.3!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > main .hp-home {
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+  background:transparent!important;
+  color:var(--fh-fg)!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > main .hp-home-header {
+  margin:0 0 1rem!important;
+  padding:0!important;
+  text-align:left!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > main .hp-directory,
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > main .hp-column {
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > main .hp-panel {
+  display:block!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > main .hp-panel .hp-section-title {
+  margin:1.4em 0 .4em!important;
+  padding:0!important;
+  color:var(--fh-fg)!important;
+  font:600 1.1rem/1.25 var(--fh-sans)!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > main .hp-link-list {
+  display:block!important;
+  list-style:disc!important;
+  margin:0 0 .7em!important;
+  padding:0 0 0 1.3em!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > main .hp-link-list > li {
+  display:list-item!important;
+  margin:.15em 0!important;
+  padding:0!important;
+  border:0!important;
+  list-style:disc!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > main .hp-link-list > li > a {
+  display:inline!important;
+  margin:0!important;
+  padding:0!important;
+  color:var(--fh-accent)!important;
+  font:inherit!important;
+  line-height:1.45!important;
+  text-decoration:none!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > main .hp-link-list > li > a:hover {
+  text-decoration:underline!important;
+  text-underline-offset:2px!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > main .hp-link-desc {
+  color:var(--fh-fg)!important;
+  font:inherit!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) :is(.gita-content,.gita-chapter-index,.bp-reader) {
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:var(--fh-fg)!important;
+  font:15px/1.45 var(--fh-sans)!important;
+  box-shadow:none!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-hero {
+  margin:0 0 .8rem!important;
+  padding:.25rem 0 0!important;
+  text-align:left!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-hero .eyebrow {
+  display:none!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-hero h1 {
+  margin:0 0 4px!important;
+  color:var(--fh-fg)!important;
+  font:650 1.1rem/1.25 var(--fh-sans)!important;
+  letter-spacing:-.01em!important;
+  text-align:left!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-hero .subtitle {
+  margin:0!important;
+  max-width:none!important;
+  color:var(--fh-fg)!important;
+  font:italic 15px/1.45 var(--fh-sans)!important;
+  text-align:left!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-rule,
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-verse-rule {
+  display:none!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-intro {
+  margin:0 0 1rem!important;
+  padding:0 0 0 .8rem!important;
+  border:0!important;
+  border-left:2px solid var(--fh-rule)!important;
+  background:transparent!important;
+  color:var(--fh-fg)!important;
+  font:15px/1.45 var(--fh-sans)!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-chapter-nav {
+  justify-content:flex-start!important;
+  gap:10px!important;
+  margin:0 0 1rem!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-chapter-nav a {
+  min-height:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:var(--fh-accent)!important;
+  font:13px/1.45 var(--fh-sans)!important;
+  text-decoration:none!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-chapter-nav a:hover {
+  background:transparent!important;
+  text-decoration:underline!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-verse {
+  margin:0 0 1rem!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-verse h2 {
+  margin:0 0 .35em!important;
+  color:var(--fh-fg)!important;
+  font:600 15px/1.35 var(--fh-sans)!important;
+  letter-spacing:normal!important;
+  text-align:left!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-verse h2 span {
+  color:var(--fh-muted)!important;
+  font:inherit!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-sanskrit {
+  max-width:none!important;
+  margin:0 0 .5em!important;
+  color:var(--fh-fg)!important;
+  font:400 16px/1.6 "Noto Sans Devanagari","Kohinoor Devanagari","Nirmala UI","Mangal",var(--fh-sans)!important;
+  text-align:left!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-translation {
+  max-width:none!important;
+  margin:0 0 .65em!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  color:var(--fh-fg)!important;
+  font:400 15px/1.45 var(--fh-sans)!important;
+  text-align:left!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-controls,
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-commentary,
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-details {
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0 0 6px!important;
+  padding:0!important;
+  color:var(--fh-fg)!important;
+  font:15px/1.45 var(--fh-sans)!important;
+  text-align:left!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-details {
+  border:1px solid var(--fh-rule)!important;
+  border-radius:4px!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-details summary {
+  display:block!important;
+  width:auto!important;
+  max-width:none!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:5px 10px!important;
+  border:0!important;
+  border-radius:4px!important;
+  background:transparent!important;
+  color:var(--fh-fg)!important;
+  font:500 15px/1.45 var(--fh-sans)!important;
+  text-align:left!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-details summary::before {
+  content:"▸"!important;
+  display:inline-block!important;
+  width:.9em!important;
+  margin-right:.3em!important;
+  color:var(--fh-muted)!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-details[open] summary {
+  border-bottom:1px solid var(--fh-rule)!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-details .gita-reveal {
+  margin:0!important;
+  padding:8px 10px 1px!important;
+  color:var(--fh-fg)!important;
+  font:15px/1.45 var(--fh-sans)!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-details .gita-reveal p,
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-commentary p {
+  margin:0 0 .7em!important;
+  color:var(--fh-fg)!important;
+  font:inherit!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-commentary h3 {
+  margin:0 0 4px!important;
+  color:var(--fh-fg)!important;
+  font:600 15px/1.3 var(--fh-sans)!important;
+  text-align:left!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-word-row,
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-wfw-list {
+  color:var(--fh-fg)!important;
+  font:15px/1.45 var(--fh-sans)!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) .vd-docs-toc-float {
+  position:fixed!important;
+  top:1.25rem!important;
+  z-index:1990!important;
+  box-sizing:border-box!important;
+  min-width:140px!important;
+  max-width:280px!important;
+  max-height:calc(100vh - 2.5rem)!important;
+  overflow:auto!important;
+  padding:2px 0!important;
+  background:var(--fh-bg)!important;
+  color:var(--fh-fg)!important;
+  scrollbar-width:thin!important;
+  opacity:0!important;
+  visibility:hidden!important;
+  transition:opacity .15s,visibility .15s!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) .vd-docs-toc-float.shown {
+  opacity:1!important;
+  visibility:visible!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) .vd-docs-toc-float .vd-docs-toc-title {
+  margin:0 0 .35em!important;
+  color:var(--fh-muted)!important;
+  font:600 12px/1.35 var(--fh-sans)!important;
+  letter-spacing:.04em!important;
+  text-transform:uppercase!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) .vd-docs-toc-float :is(ul,ol) {
+  display:block!important;
+  columns:1!important;
+  column-count:1!important;
+  margin:0!important;
+  padding:0!important;
+  list-style:none!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) .vd-docs-toc-float li {
+  margin:0!important;
+  padding:0!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) .vd-docs-toc-float a {
+  display:block!important;
+  box-sizing:border-box!important;
+  margin:0!important;
+  padding:2px 0 2px 9px!important;
+  border:0!important;
+  border-left:2px solid var(--fh-rule)!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:var(--fh-accent)!important;
+  font:400 13px/1.35 var(--fh-sans)!important;
+  text-decoration:none!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) .vd-docs-toc-float a:hover {
+  text-decoration:underline!important;
+  text-underline-offset:2px!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) .vd-docs-toc-float a[aria-current="page"],
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) .vd-docs-toc-float a[aria-current="location"],
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) .vd-docs-toc-float a.active {
+  border-left-color:var(--fh-accent)!important;
+  color:var(--fh-fg)!important;
+  font-weight:600!important;
+}
+html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) :is(.site-footer,footer.site) {
+  margin:2.5rem 0 0!important;
+  padding:.5rem 0 0!important;
+  border-top:1px solid var(--fh-rule)!important;
+  background:transparent!important;
+  color:var(--fh-muted)!important;
+  font:12px/1.42 var(--fh-sans)!important;
+}
+@media(max-width:980px) {
+  html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > header.site-header.vd-global-header > .vd-nav-wrap {
+    width:100%!important;
+    min-height:0!important;
+    height:auto!important;
+    flex-wrap:nowrap!important;
+    gap:.75rem!important;
+    padding:.75rem 0 .5rem!important;
+  }
+  html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > header.site-header.vd-global-header :is(.vd-menu-toggle,.vd-primary-nav) {
+    display:none!important;
+  }
+  html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > header.site-header.vd-global-header .vd-search-form {
+    flex:0 0 auto!important;
+    width:auto!important;
+  }
+}
+@media(max-width:560px) {
+  html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) {
+    padding-right:1rem!important;
+    padding-left:1rem!important;
+  }
+  html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > header.site-header.vd-global-header > .vd-nav-wrap {
+    gap:.5rem!important;
+  }
+  html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > header.site-header.vd-global-header .brand {
+    font-size:14px!important;
+  }
+  html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > header.site-header.vd-global-header .vd-reader-search-open {
+    gap:4px!important;
+    padding:2px 5px!important;
+    font-size:11px!important;
+  }
+  html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > header.site-header.vd-global-header .vd-reader-search-open kbd {
+    font-size:9.5px!important;
+  }
+  html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) > header.site-header.vd-global-header .vd-search-form.is-open input {
+    width:min(38vw,9rem)!important;
+  }
+  html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) .vd-docs-toc-float {
+    display:none!important;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  html body.vd-chrome-page.vd-chrome-page:not(.home-page):not(#home-directory) .vd-docs-toc-float {
+    transition:none!important;
+  }
+}

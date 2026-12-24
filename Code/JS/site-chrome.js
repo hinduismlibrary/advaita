@@ -44,7 +44,7 @@ if(!window.__vivekaHideDevanagariRuns){
 }
 const SITE="/advaita/";
 const FAVICON=SITE+"favicon.svg";
-const CSS=SITE+"assets/css/site-chrome.css?v=20261224-firehymn-reader-4";
+const CSS=SITE+"assets/css/site-chrome.css?v=20261224-firehymn-reader-5";
 
 function addFavicon(){
   let icons=[...document.querySelectorAll('link[rel~="icon"]')];
@@ -362,7 +362,7 @@ function makeReaderThemeToggle(){
   let savedReaderTheme=null;
   try{savedReaderTheme=localStorage.getItem("theme")}catch(e){}
   if(savedReaderTheme==="light"||savedReaderTheme==="dark")document.documentElement.dataset.theme=savedReaderTheme;
-  else document.documentElement.dataset.theme="dark";
+  else document.documentElement.removeAttribute("data-theme");
   const readerDarkQuery=window.matchMedia?window.matchMedia("(prefers-color-scheme: dark)"):null;
   const readerTheme=()=>document.documentElement.dataset.theme||(readerDarkQuery&&readerDarkQuery.matches?"dark":"light");
   const syncReaderTheme=()=>{
