@@ -381,7 +381,7 @@ html body#home-directory[data-vd-docs="1"] .vd-topic-directory .hp-link-list > l
 @media print { .vd-mobile-bar {display:none!important;} }
 
 /* Firehymn reading palette: every reading route shares the homepage colours. */
-:root{--vd-reader-bg:var(--vd-reader-bg);--vd-reader-fg:#16171a;--vd-reader-muted:#64666d;--vd-reader-rule:#e6e6e9;--vd-reader-hover:#f3f3f5;--vd-reader-accent:#2f5bd3;--vd-reader-code:#f4f4f6;--vd-reader-quote-rule:var(--vd-reader-rule);--vd-reader-quote-text:var(--vd-reader-fg);--vd-reader-sanskrit:var(--vd-reader-fg);color-scheme:light}
+:root{--vd-reader-bg:#fff;--vd-reader-fg:#16171a;--vd-reader-muted:#64666d;--vd-reader-rule:#e6e6e9;--vd-reader-hover:#f3f3f5;--vd-reader-accent:#2f5bd3;--vd-reader-code:#f4f4f6;--vd-reader-quote-rule:var(--vd-reader-rule);--vd-reader-quote-text:var(--vd-reader-fg);--vd-reader-sanskrit:var(--vd-reader-fg);color-scheme:light}
 :root[data-theme="dark"]{--vd-reader-bg:#111214;--vd-reader-fg:#e4e4e7;--vd-reader-muted:#9a9ba1;--vd-reader-rule:#26272b;--vd-reader-hover:#1b1c1f;--vd-reader-accent:#8aa9ff;--vd-reader-code:#1a1b1e;--vd-reader-quote-rule:var(--vd-reader-rule);--vd-reader-quote-text:var(--vd-reader-fg);--vd-reader-sanskrit:var(--vd-reader-fg);color-scheme:dark}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--vd-reader-bg:#111214;--vd-reader-fg:#e4e4e7;--vd-reader-muted:#9a9ba1;--vd-reader-rule:#26272b;--vd-reader-hover:#1b1c1f;--vd-reader-accent:#8aa9ff;--vd-reader-code:#1a1b1e;--vd-reader-quote-rule:var(--vd-reader-rule);--vd-reader-quote-text:var(--vd-reader-fg);--vd-reader-sanskrit:var(--vd-reader-fg);color-scheme:dark}}
 html body.vd-docs-reader:is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body):is(#vd-docs,body){--outer:var(--vd-reader-bg)!important;--paper:var(--vd-reader-bg)!important;--ink:var(--vd-reader-fg)!important;--muted:var(--vd-reader-muted)!important;--teal:var(--vd-reader-accent)!important;--vd-docs-ink:var(--vd-reader-fg)!important;--vd-docs-link:var(--vd-reader-accent)!important;--vd-docs-line:var(--vd-reader-rule)!important;--vd-docs-sidebar:0px!important;--vd-reading-paper:var(--vd-reader-bg)!important;--vd-reading-ink:var(--vd-reader-fg)!important;--vd-reading-teal:var(--vd-reader-accent)!important;--gita-paper:var(--vd-reader-bg)!important;--gita-ink:var(--vd-reader-fg)!important;--gita-line:var(--vd-reader-rule)!important;--gita-teal:var(--vd-reader-accent)!important;--bp-paper:var(--vd-reader-bg)!important;--bp-ink:var(--vd-reader-fg)!important;--bp-teal:var(--vd-reader-accent)!important;--bp-rule:var(--vd-reader-rule)!important;display:block!important;width:100%!important;max-width:64rem!important;min-height:100vh!important;margin:0 auto!important;padding:0 1.25rem 2.5rem!important;background:var(--vd-reader-bg)!important;color:var(--vd-reader-fg)!important;font:400 14px/1.5 var(--vd-docs-ui)!important;color-scheme:inherit!important;box-sizing:border-box!important}
@@ -725,4 +725,37 @@ html body.vd-docs-reader:not(#never-reader):not(#never-reader):not(#never-reader
   border-left:3px solid var(--vd-reader-rule)!important;
   padding-left:.8em!important;
   font-weight:700!important;
+}
+
+
+/* Keep Varṇa Vicāra's outline in the same single-column reading flow. */
+html body.vd-docs-reader.article-standard-page.varna-vicara-page #main-content.page > .reader-grid {
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  grid-template-columns:none!important;
+}
+html body.vd-docs-reader.article-standard-page.varna-vicara-page #main-content.page > .reader-grid > .side-toc {
+  display:block!important;
+  position:static!important;
+  inset:auto!important;
+  float:none!important;
+  width:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  overflow:visible!important;
+  margin:0 0 1.5rem!important;
+  padding:0 0 1rem!important;
+  border:0!important;
+  border-bottom:1px solid var(--vd-reader-rule)!important;
+}
+html body.vd-docs-reader.article-standard-page.varna-vicara-page #main-content.page > .reader-grid > article.article {
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+}
+html body.vd-docs-reader.article-standard-page.varna-vicara-page #main-content.page > .reader-grid > article.article > .mobile-toc {
+  display:none!important;
 }
