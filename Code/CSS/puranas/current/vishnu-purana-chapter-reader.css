@@ -858,3 +858,50 @@ body.gita-page.vp-book-1 article.gita-verse .gita-transliteration{
     line-height:1.45!important;
   }
 }
+
+/* Dark Firehymn-inspired overrides loaded after the shared reader CSS. */
+body.gita-page .gita-content,
+body.gita-page article.gita-verse {
+  background: #111214 !important;
+  color: #e4e4e7 !important;
+}
+body.gita-page article.gita-verse {
+  max-width: 1320px !important;
+  margin: 0 auto 30px !important;
+  padding: 8px 0 22px 22px !important;
+  border: 0 !important;
+  border-left: 2px solid #292a2e !important;
+  box-shadow: none !important;
+}
+body.gita-page article.gita-verse h2 { color: #e9e9eb !important; }
+body.gita-page article.gita-verse h2 span { color: #56aeb0 !important; }
+body.gita-page .gita-sanskrit {
+  max-width: 1180px !important; margin: 0 auto 12px !important;
+  color: #e7e7e9 !important; font-size: 19px !important;
+  line-height: 1.75 !important; text-align: left !important;
+}
+body.gita-page .gita-transliteration {
+  max-width: 1180px !important; margin: 0 auto 12px !important;
+  color: #a7a8ad !important; font: italic 15px/1.65 "Noto Serif", Georgia, serif !important;
+  text-align: left !important;
+}
+body.gita-page .gita-translation {
+  max-width: 1180px !important; margin: 0 auto 14px !important;
+  color: #e4e4e7 !important; font: 400 16px/1.7 "Noto Serif", Georgia, serif !important;
+  text-align: left !important;
+}
+body.gita-page .gita-details summary,
+body.gita-page .gita-contents summary {
+  border-color: #777980 !important; background: #111214 !important; color: #d7d8dc !important;
+}
+body.gita-page .gita-reveal { border-color: #3a3b40 !important; background: #151619 !important; color: #e1e1e4 !important; }
+body.gita-page .gita-reveal p { color: #e1e1e4 !important; }
+body.gita-page .gita-page-nav,
+body.gita-page .gita-contents { border-color: #292a2e !important; background: #111214 !important; color: #e4e4e7 !important; }
+body.gita-page .gita-page-nav a,
+body.gita-page .gita-contents a { color: #8aa9ff !important; }
+@media (max-width: 700px) {
+  body.gita-page article.gita-verse { padding-left: 14px !important; }
+  body.gita-page .gita-sanskrit { font-size: 18px !important; }
+  body.gita-page .gita-translation { font-size: 15px !important; }
+}
