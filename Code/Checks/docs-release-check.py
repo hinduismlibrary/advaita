@@ -35,8 +35,16 @@ def assert_in_flow_contents(page, route: str, viewport: int) -> None:
     assert reading.is_visible() and not mobile.is_visible(), (route, viewport)
     assert page.locator("header.vd-global-header").evaluate("(node)=>getComputedStyle(node).position") == "sticky", (route, viewport)
     assert page.locator("header.vd-global-header .vd-reader-theme-toggle").is_visible(), (route, viewport)
-    brand = page.locator("header.vd-global-header .brand, header.vd-global-header > a:first-child, header.vd-global-header .vd-nav-wrap > a:first-child").first
-    assert brand.is_visible() and brand.inner_text().strip(), (route, viewport, "reader brand is missing")
+    brand = page.locator("header.vd-global-header .brand").first
+    brand_state = page.evaluate("""() => {
+        const header=document.querySelector("header.vd-global-header");
+        return {count:header?.querySelectorAll(".brand").length||0,candidates:[...(header?.querySelectorAll(".brand")||[])].map(node=>{
+            const style=getComputedStyle(node),box=node.getBoundingClientRect();
+            return {text:node.innerText.trim(),ariaLabel:node.getAttribute("aria-label"),display:style.display,visibility:style.visibility,opacity:style.opacity,
+                width:box.width,height:box.height,parent:node.parentElement?.tagName,parentClasses:node.parentElement?.className};
+        })};
+    }""")
+    assert brand.is_visible() and (brand.inner_text().strip() or brand.get_attribute("aria-label")), (route, viewport, brand_state)
     assert page.locator("header.vd-global-header .vd-reader-search-open").is_visible(), (route, viewport)
     if wide:
         wide_state = page.evaluate("""() => {
