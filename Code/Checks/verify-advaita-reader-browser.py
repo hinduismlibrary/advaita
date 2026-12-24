@@ -298,7 +298,7 @@ def inspect_all_work(page, work: str, errors: list[str]) -> None:
     require(not page.locator(".vd-docs-toc-float").is_visible(),
             f"{work}: mobile should hide the desktop Contents rail")
     if layout["hasSourceContents"]:
-        require(page.locator(".gita-contents").is_visible(),
+        require(page.locator("#chapter-content > .gita-contents").is_visible(),
                 f"{work}: mobile should keep the in-flow Contents list")
     require(page.locator("#chapter-list, .reader-verse-link, .advaita-mobile-contents-toggle").count() == 0,
             f"{work}: old contents sidebar still takes up mobile space")
