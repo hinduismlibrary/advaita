@@ -116,6 +116,47 @@
       .trim();
   }
 
+  function iastToDevanagari(input) {
+    const vowels = {a:'अ',ā:'आ',i:'इ',ī:'ई',u:'उ',ū:'ऊ',ṛ:'ऋ',ṝ:'ॠ',ḷ:'ऌ',ḹ:'ॡ',e:'ए',ai:'ऐ',o:'ओ',au:'औ'};
+    const consonants = {kh:'ख',gh:'घ',ṅ:'ङ',ch:'छ',jh:'झ',ñ:'ञ',ṭh:'ठ',ṭ:'ट',ḍh:'ढ',ḍ:'ड',ṇ:'ण',th:'थ',dh:'ध',ph:'फ',bh:'भ',ś:'श',ṣ:'ष',k:'क',g:'ग',c:'च',j:'ज',t:'त',d:'द',n:'न',p:'प',b:'ब',m:'म',y:'य',r:'र',l:'ल',v:'व',s:'स',h:'ह'};
+    const matras = {a:'',ā:'ा',i:'ि',ī:'ी',u:'ु',ū:'ू',ṛ:'ृ',ṝ:'ॄ',ḷ:'ॢ',ḹ:'ॣ',e:'े',ai:'ै',o:'ो',au:'ौ'};
+    const marks = {'ṃ':'ं','ṁ':'ं','ḥ':'ः','m̐':'ँ','’':'ऽ',"'":'ऽ'};
+    const convertWord = (word) => {
+      let output = '';
+      let index = 0;
+      let afterConsonant = false;
+      while (index < word.length) {
+        const two = word.slice(index, index + 2);
+        const one = word[index];
+        if (marks[two]) { output += marks[two]; index += 2; continue; }
+        if (marks[one]) { output += marks[one]; index += 1; continue; }
+        const consonant = consonants[two] ? two : (consonants[one] ? one : '');
+        if (consonant) {
+          if (afterConsonant) output += '्';
+          output += consonants[consonant];
+          index += consonant.length;
+          afterConsonant = true;
+          continue;
+        }
+        const vowel = vowels[two] ? two : (vowels[one] ? one : '');
+        if (vowel) {
+          output += afterConsonant ? matras[vowel] : vowels[vowel];
+          index += vowel.length;
+          afterConsonant = false;
+          continue;
+        }
+        output += one;
+        index += 1;
+        afterConsonant = false;
+      }
+      return output;
+    };
+    return String(input || '').normalize('NFC').split(/(\\s+|[-–—/|.,;:!?()[\\]“”‘’'"])/u).map((part) => {
+      if (!part || /^\\s+$/.test(part) || /^[-–—/|.,;:!?()[\\]“”‘’'"]$/u.test(part)) return part;
+      return convertWord(part.toLocaleLowerCase());
+    }).join('').replace(/\\|\\s*\\|/gu, '॥').replace(/\\|/gu, '।');
+  }
+
   function stripInlineMarkdown(text) {
     return String(text || '')
       .replace(/\[\^[^\]]+\]/g, '')
@@ -632,7 +673,8 @@
     const rule = document.createElement('hr');
     rule.className = 'gita-verse-rule';
 
-    const devanagariText = entry.devanagari.join('\n') || devanagariOverrides[canto + '.' + chapter + '.' + entry.start] || '';
+    const sourceIast = entry.transliteration.join('\n');
+    const devanagariText = entry.devanagari.join('\n') || devanagariOverrides[canto + '.' + chapter + '.' + entry.start] || iastToDevanagari(sourceIast);
     const devanagari = document.createElement('div');
     devanagari.className = 'gita-sanskrit';
     devanagari.lang = 'sa-Deva';
@@ -654,7 +696,7 @@
       translationNodes.push(translation);
     }
 
-    const verseTransliteration = entry.transliteration.join('\n') || (devanagariText ? devanagariToIast(devanagariText) : '');
+    const verseTransliteration = sourceIast || (devanagariText ? devanagariToIast(devanagariText) : '');
     const transliteration = verseTransliteration
       ? makeParagraph(verseTransliteration, { italic: true, lang: 'sa-Latn', className: 'gita-transliteration' })
       : null;
