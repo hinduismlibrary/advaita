@@ -11,7 +11,7 @@ from site_seo import base_url_for, prepare_site_seo, url_for_page
 from generate_advaita_editions import generate_editions
 import json
 
-CACHE_VERSION = "20261225-bhagavatam-devanagari-3"
+CACHE_VERSION = "20261225-all-scripture-layout-4"
 ARTICLE_STANDARD_ASSET_VERSION = "20261121-joined-quote-rail-1"
 DEFAULT_REPOSITORY = "hinduismlibrary/advaita"
 ROOT_HOME_PATHS = frozenset({"index.html", "Website/index.html"})
@@ -29,6 +29,8 @@ PAIR_CSS_ASSETS = (
 
 PAIR_JS_ASSETS = (
     "/advaita/assets/js/bhagavatam-canto2.js",
+    "/advaita/assets/js/bhagavad-gita.js",
+    "/advaita/assets/js/bhagavad-gita-sridhara-all.js",
     "/advaita/assets/js/bhavishya-live-reader.js",
     "/advaita/assets/js/mandukya-editorial-reader.js",
     "/advaita/assets/js/shaiva-complete-reader.js",
