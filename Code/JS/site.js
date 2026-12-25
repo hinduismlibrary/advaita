@@ -226,7 +226,7 @@ if(vishnuPuranaRoute){
 const citation=/\/articles\/compilation-of-peer-reviewed-citations-against-aryan-migration-theory\/?$/.test(p),meat=/\/articles\/meat-eating-in-hinduism-through-the-lens-of-shastra\/?$/.test(p);
 const css=(key,href)=>{if(document.querySelector(`link[data-${key}]`))return;const l=document.createElement('link');l.rel='stylesheet';l.href=href;l.dataset[key]='1';document.head.append(l)};
 const js=(key,src)=>{if(document.querySelector(`script[data-${key}]`))return;const s=document.createElement('script');s.src=src;s.async=false;s.dataset[key]='1';document.body.append(s)};
-js('siteChrome','/advaita/assets/js/site-chrome.js?v=20261225-bhagavatam-devanagari-3');
+js('siteChrome','/advaita/assets/js/site-chrome.js?v=20261225-all-scripture-layout-4');
 if(article){
  document.querySelectorAll('link[href*="/assets/css/hindupedia-site.css"]').forEach(n=>n.remove());
  if(mmkChapter){
@@ -316,10 +316,22 @@ const pairDirectScriptBlocks=scope=>{
   const devanagari=children.find(node=>node.matches('.gita-sanskrit,.sb-devanagari,.sb-dev,[lang="sa-Deva"]'));
   const iast=children.find(node=>node.matches('.gita-transliteration,.sb-transliteration,.sb-iast,[lang="sa-Latn"]'));
   if(!devanagari||!iast)return;
+  const devanagariLabel=devanagari.previousElementSibling;
+  if(devanagariLabel?.matches('.gita-text-label')&&/^Sanskrit$/i.test(String(devanagariLabel.textContent||'').trim()))devanagariLabel.remove();
+  const iastLabel=iast.querySelector(':scope > .gita-text-label-inline');
+  if(iastLabel){
+   const next=iastLabel.nextElementSibling;
+   iastLabel.remove();
+   if(next?.tagName==='BR')next.remove();
+  }
   const pair=document.createElement('div');
   pair.className='scripture-script-pair gita-script-pair';
   devanagari.before(pair);
   pair.append(devanagari,iast);
+  const englishLabel=[...card.children].find(node=>node.matches('.gita-text-label')&&/^English translation$/i.test(String(node.textContent||'').trim()));
+  if(englishLabel)englishLabel.textContent='English';
+  const sridharaLabel=card.querySelector(':scope > .gita-sridhara-translation .gita-sridhara-label');
+  if(sridharaLabel&&/^Śrīdhara English translation$/i.test(String(sridharaLabel.textContent||'').trim()))sridharaLabel.textContent='Śrīdhara';
  });
 };
 const pairMmkRootScripts=scope=>{
