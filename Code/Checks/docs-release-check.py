@@ -266,6 +266,7 @@ def main():
                 gita_verses=page.locator(".gita-verse")
                 assert gita_verses.count()==78, "Gītā chapter 18 did not render all 78 verses"
                 assert page.locator("body.gita-page").count()==1
+                assert page.locator("main").first.evaluate("node=>node.getBoundingClientRect().width")>=1200, "Gītā reader is still constrained to the narrow article width"
                 assert page.locator(".gita-sanskrit").first.evaluate("node=>getComputedStyle(node).textAlign")=="left"
                 assert page.locator(".gita-translation").first.evaluate("node=>getComputedStyle(node).textAlign")=="left"
                 enhanced_verse=page.locator('.gita-verse[data-sridhara-tools-all="1"]').first
