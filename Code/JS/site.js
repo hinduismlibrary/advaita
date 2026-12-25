@@ -281,6 +281,71 @@ const enhanceMmkReader=()=>{
 };
 enhanceMmkReader();
 
+const devanagariFromIast=value=>{
+ const vowels={a:'अ',ā:'आ',i:'इ',ī:'ई',u:'उ',ū:'ऊ',ṛ:'ऋ',ṝ:'ॠ',ḷ:'ऌ',ḹ:'ॡ',e:'ए',ai:'ऐ',o:'ओ',au:'औ'};
+ const consonants={kh:'ख',gh:'घ',ṅ:'ङ',ch:'छ',jh:'झ',ñ:'ञ',ṭh:'ठ',ṭ:'ट',ḍh:'ढ',ḍ:'ड',ṇ:'ण',th:'थ',dh:'ध',ph:'फ',bh:'भ',ś:'श',ṣ:'ष',k:'क',g:'ग',c:'च',j:'ज',t:'त',d:'द',n:'न',p:'प',b:'ब',m:'म',y:'य',r:'र',l:'ल',v:'व',s:'स',h:'ह'};
+ const matras={a:'',ā:'ा',i:'ि',ī:'ी',u:'ु',ū:'ू',ṛ:'ृ',ṝ:'ॄ',ḷ:'ॢ',ḹ:'ॣ',e:'े',ai:'ै',o:'ो',au:'ौ'};
+ const marks={'ṃ':'ं','ḥ':'ः','m̐':'ँ','’':'ऽ'};
+ const convertWord=word=>{
+  let out='',i=0,afterConsonant=false;
+  while(i<word.length){
+   const two=word.slice(i,i+2),one=word[i];
+   if(marks[two]){out+=marks[two];i+=2;continue}
+   if(marks[one]){out+=marks[one];i++;continue}
+   const consonant=consonants[two]?two:(consonants[one]?one:'');
+   if(consonant){if(afterConsonant)out+='्';out+=consonants[consonant];i+=consonant.length;afterConsonant=true;continue}
+   const vowel=vowels[two]?two:(vowels[one]?one:'');
+   if(vowel){out+=afterConsonant?matras[vowel]:vowels[vowel];i+=vowel.length;afterConsonant=false;continue}
+   out+=one;i++;afterConsonant=false;
+  }
+  return out;
+ };
+ return String(value||'').normalize('NFC').split(/(\s+|[-–—/|.,;:!?()[\]“”‘’'"])/u).map(part=>{
+  if(!part||/^\s+$/.test(part)||/^[-–—/|.,;:!?()[\]“”‘’'"]$/u.test(part))return part;
+  return convertWord(part);
+ }).join('').replace(/\|\s*\|/gu,'॥').replace(/\|/gu,'।');
+};
+const pairDirectScriptBlocks=scope=>{
+ if(document.querySelector('.empyrean-bhagavatam-rebuild,.empyrean-bhagavatam-rebuild-part'))return;
+ const cards=[];
+ if(scope?.nodeType===1&&scope.matches('.gita-verse'))cards.push(scope);
+ scope?.querySelectorAll?.('.gita-verse').forEach(card=>cards.push(card));
+ cards.forEach(card=>{
+  if(card.querySelector(':scope > .scripture-script-pair'))return;
+  const children=[...card.children];
+  const devanagari=children.find(node=>node.matches('.gita-sanskrit,.sb-devanagari,.sb-dev,[lang="sa-Deva"]'));
+  const iast=children.find(node=>node.matches('.gita-transliteration,.sb-transliteration,.sb-iast,[lang="sa-Latn"]'));
+  if(!devanagari||!iast)return;
+  const pair=document.createElement('div');
+  pair.className='scripture-script-pair gita-script-pair';
+  devanagari.before(pair);
+  pair.append(devanagari,iast);
+ });
+};
+const pairMmkRootScripts=scope=>{
+ const verses=[];
+ if(scope?.nodeType===1&&scope.matches('.mmk-verse'))verses.push(scope);
+ scope?.querySelectorAll?.('.mmk-verse').forEach(verse=>verses.push(verse));
+ verses.forEach(verse=>{
+  if(verse.querySelector(':scope > .scripture-script-pair'))return;
+  const iast=verse.querySelector(':scope > .mmk-root-sanskrit[lang="sa-Latn"],:scope > .mmk-root-iast[lang="sa-Latn"]');
+  if(!iast)return;
+  const copy=iast.cloneNode(true);
+  copy.querySelectorAll('br').forEach(br=>br.replaceWith('\n'));
+  const devanagari=document.createElement('p');
+  devanagari.className='mmk-root-devanagari';
+  devanagari.lang='sa-Deva';
+  devanagari.textContent=devanagariFromIast(copy.textContent||'');
+  iast.classList.add('mmk-root-iast');
+  const pair=document.createElement('div');
+  pair.className='scripture-script-pair mmk-script-pair';
+  iast.before(pair);
+  pair.append(devanagari,iast);
+ });
+};
+pairDirectScriptBlocks(document);
+pairMmkRootScripts(document);
+
 const rebuild=document.querySelector('.empyrean-bhagavatam-rebuild,.empyrean-bhagavatam-rebuild-part');if(!rebuild)return;
 document.body.classList.add('bhagavatam-rebuild-page');
 if(/srimad-bhagavatam-second-canto-sridhara-svami-rebuild/.test(p)){

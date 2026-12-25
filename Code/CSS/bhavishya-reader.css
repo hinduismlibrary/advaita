@@ -96,3 +96,27 @@ body:has(.bp-reader) .site-header a { color: #e4e4e7 !important; }
 }
 .bp-reader .bp-source strong,
 .bp-reader .bp-detail summary { color: #56aeb0 !important; }
+
+
+/* Show Bhaviṣya Sanskrit and its IAST on the same verse row. */
+.bp-reader .bp-script-pair{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-items:start!important;
+  gap:clamp(16px,2.5vw,34px)!important;
+  width:100%!important;
+  max-width:1180px!important;
+  margin:14px auto 18px!important;
+}
+.bp-reader .bp-script-pair>.bp-sa,
+.bp-reader .bp-script-pair>.bp-transliteration{
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+  text-align:left!important;
+  overflow-wrap:anywhere!important;
+}
+.bp-reader .bp-script-pair>.bp-transliteration{color:#a7a8ad!important;font-style:italic!important}
+@media(max-width:760px){.bp-reader .bp-script-pair{grid-template-columns:minmax(0,1fr)!important;gap:8px!important;margin:10px auto 14px!important}}
+

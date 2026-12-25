@@ -632,10 +632,11 @@
     const rule = document.createElement('hr');
     rule.className = 'gita-verse-rule';
 
+    const devanagariText = entry.devanagari.join('\n') || devanagariOverrides[canto + '.' + chapter + '.' + entry.start] || '';
     const devanagari = document.createElement('div');
     devanagari.className = 'gita-sanskrit';
     devanagari.lang = 'sa-Deva';
-    appendLines(devanagari, entry.devanagari.join('\n') || devanagariOverrides[canto + '.' + chapter + '.' + entry.start] || '', false);
+    appendLines(devanagari, devanagariText, false);
 
     const translationTexts = Array.isArray(entry.translations) && entry.translations.length
       ? entry.translations.map((value) => String(value || '').trim()).filter(Boolean)
@@ -653,10 +654,14 @@
       translationNodes.push(translation);
     }
 
-    const verseTransliteration = entry.transliteration.join('\n');
+    const verseTransliteration = entry.transliteration.join('\n') || (devanagariText ? devanagariToIast(devanagariText) : '');
     const transliteration = verseTransliteration
       ? makeParagraph(verseTransliteration, { italic: true, lang: 'sa-Latn', className: 'gita-transliteration' })
       : null;
+    const originalPair = document.createElement('div');
+    originalPair.className = 'scripture-script-pair gita-script-pair';
+    originalPair.appendChild(devanagari);
+    if (transliteration) originalPair.appendChild(transliteration);
     const sridharaSanskrit = sridharaForRange(sridharaEntries, entry.start, entry.end, chapter);
     const commentaryStatus = commentaryStatusForRange(localCommentaryEntries, entry.start, entry.end);
 
@@ -688,26 +693,25 @@
     wordSections.push(makeDualSection('Śrīdhara', 'gita-dual-sridhara', sridharaWordNote));
     controls.appendChild(makeDetails('Word for Word', wordSections));
 
+    const sridharaScriptPair = document.createElement('div');
+    sridharaScriptPair.className = 'scripture-script-pair gita-script-pair';
     if (sridharaSanskrit) {
-      controls.appendChild(makeDetails('Śrīdhara Transliteration', [
-        makeDualSection('Śrīdhara', 'gita-dual-sridhara',
-          makeParagraph(devanagariToIast(sridharaSanskrit), { italic: true, lang: 'sa-Latn' }))
-      ]));
+      sridharaScriptPair.append(
+        makeParagraph(sridharaSanskrit, { lang: 'sa-Deva' }),
+        makeParagraph(devanagariToIast(sridharaSanskrit), { italic: true, lang: 'sa-Latn', className: 'gita-transliteration' })
+      );
+    } else {
+      sridharaScriptPair.appendChild(makeParagraph(
+        commentaryStatus === 'source-gap' ? 'Source gap.' :
+          commentaryStatus === 'no-commentary' ? 'No commentary.' :
+            'Śrīdhara source record unavailable.',
+        { className: 'gita-no-source' }
+      ));
     }
-
-    const sridharaSanskritDetails = makeDetails('Śrīdhara Sanskrit', [
-      sridharaSanskrit
-        ? makeParagraph(sridharaSanskrit, { lang: 'sa-Deva' })
-        : makeParagraph(
-          commentaryStatus === 'source-gap' ? 'Source gap.' :
-            commentaryStatus === 'no-commentary' ? 'No commentary.' :
-              'Śrīdhara source record unavailable.',
-          { className: 'gita-no-source' }
-        )
-    ]);
+    const sridharaSanskritDetails = makeDetails('Śrīdhara Sanskrit', [sridharaScriptPair]);
     controls.appendChild(sridharaSanskritDetails);
 
-    section.append(heading, rule, devanagari, ...(transliteration ? [transliteration] : []), ...translationNodes, controls);
+    section.append(heading, rule, originalPair, ...translationNodes, controls);
 
     const commentaryText = commentaryForRange(commentaryEntries, entry.start, entry.end) ||
       commentaryForRange(localCommentaryEntries, entry.start, entry.end);

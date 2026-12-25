@@ -119,6 +119,8 @@ function renderVerse(unit){
  deva.lang="sa-Deva";
  const iast=$("p","mk-iast",String(unit.iast||"").replace(/\|/g,"|"));
  iast.lang="sa-Latn";
+ const originalPair=$("div","scripture-script-pair mk-script-pair");
+ originalPair.append(deva,iast);
  const transLabel=$("p","mk-translation-label","Translation");
  const trans=$("p","mk-translation",unit.translation);
  const gloss=$("details","mk-gloss");
@@ -134,7 +136,7 @@ function renderVerse(unit){
   glossary.append(line);
  });
  gloss.append(summary,glossary);
- article.append(h,deva,iast,transLabel,trans,gloss);
+ article.append(h,originalPair,transLabel,trans,gloss);
  return article;
 }
 function sourceBox(data){

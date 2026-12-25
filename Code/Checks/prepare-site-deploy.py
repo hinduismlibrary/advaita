@@ -11,10 +11,28 @@ from site_seo import base_url_for, prepare_site_seo, url_for_page
 from generate_advaita_editions import generate_editions
 import json
 
-CACHE_VERSION = "20261224-firehymn-reader-6"
+CACHE_VERSION = "20261225-script-pairs-1"
 ARTICLE_STANDARD_ASSET_VERSION = "20261121-joined-quote-rail-1"
 DEFAULT_REPOSITORY = "hinduismlibrary/advaita"
 ROOT_HOME_PATHS = frozenset({"index.html", "Website/index.html"})
+
+PAIR_CSS_ASSETS = (
+    "/advaita/assets/css/site.css",
+    "/advaita/assets/css/gita-bhavishya-exact.css",
+    "/advaita/assets/css/bhavishya-reader.css",
+    "/advaita/assets/css/bhagavatam-canto2-verse-layout-v7.css",
+    "/advaita/assets/css/shankara-reader-standard.css",
+    "/advaita/assets/css/mandukya-editorial-reader.css",
+    "/advaita/assets/css/mmk-reader.css",
+    "/advaita/assets/css/puranas/current/vishnu-purana-chapter-reader.css",
+)
+
+PAIR_JS_ASSETS = (
+    "/advaita/assets/js/bhagavatam-canto2.js",
+    "/advaita/assets/js/bhavishya-live-reader.js",
+    "/advaita/assets/js/mandukya-editorial-reader.js",
+    "/advaita/assets/js/shaiva-complete-reader.js",
+)
 TEXT_SUFFIXES = frozenset({".html", ".css", ".js", ".mjs", ".json", ".xml", ".svg", ".txt", ".md", ".csv", ".webmanifest", ".map"})
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_SITE = REPO_ROOT / "site"
@@ -268,7 +286,14 @@ def prepare(site: Path) -> tuple[int, int]:
         updated = re.sub(r'/advaita/assets/css/varna-vicara-editorial\.css(?:\?[^"\'\s>]*)?', '/advaita/assets/css/varna-vicara-editorial.css?v=20261213-grouped-contents-3', updated)
         updated = BHAVISHYA_CONTROLS_URL.sub(f"/advaita/assets/js/bhavishya-controls.js?v={CACHE_VERSION}", updated)
         updated = SHANKARA_READER_URL.sub(f"/advaita/assets/js/shankara-reader.js?v={CACHE_VERSION}", updated)
-        updated = SHANKARA_READER_RUNTIME_URL.sub("/advaita/assets/js/shankara-reader-runtime.js?v=20261224-firehymn-reader-1", updated)
+        updated = SHANKARA_READER_RUNTIME_URL.sub(f"/advaita/assets/js/shankara-reader-runtime.js?v={CACHE_VERSION}", updated)
+        for asset_path in (*PAIR_CSS_ASSETS, *PAIR_JS_ASSETS):
+            updated = re.sub(
+                re.escape(asset_path) + r"(?:\?[^\"'\s>]*)?",
+                f"{asset_path}?v={CACHE_VERSION}",
+                updated,
+                flags=re.IGNORECASE,
+            )
         updated = WORD_SUMMARY.sub(r'\1Word for Word\2', updated)
         updated = remove_nonroot_home_markers(updated, relative)
         updated = ensure_shared_chrome(updated, relative)

@@ -244,6 +244,7 @@
       if (source) {
         const p = document.createElement('p');
         p.className = 'sb-sridhara-auto-transliteration';
+        p.lang = 'sa-Latn';
         const em = document.createElement('em');
         em.textContent = devanagariToIast(source.textContent || '');
         p.appendChild(em);
@@ -268,12 +269,33 @@
       makeLayer('Śrīdhara', 'sb-sridhara-layer', sridharaWordNodes)
     ]);
 
-    const bhagTranslitNode = bhagTranslit || Object.assign(document.createElement('p'), { textContent: 'No Bhāgavatam transliteration is stored for this verse.' });
+    const bhagTranslitNode = bhagTranslit || document.createElement('p');
     bhagTranslitNode.classList.add('sb-bhagavatam-transliteration-content');
-    const translitDetails = makeDetails('Transliteration', 'sb-combined-transliteration-details', [
-      makeLayer('Bhāgavatam', 'sb-bhagavatam-layer', [bhagTranslitNode]),
-      makeLayer('Śrīdhara', 'sb-sridhara-layer', sridharaTranslitNodes.length ? sridharaTranslitNodes : [Object.assign(document.createElement('p'), { textContent: 'No Śrīdhara transliteration is stored for this verse.' })])
-    ]);
+    bhagTranslitNode.lang = 'sa-Latn';
+    if (!bhagTranslitNode.textContent.trim() && devanagari) {
+      bhagTranslitNode.textContent = devanagariToIast(devanagari.textContent || '');
+    }
+    const originalPair = document.createElement('div');
+    originalPair.className = 'scripture-script-pair sb-script-pair';
+    if (devanagari) originalPair.appendChild(devanagari);
+    if (bhagTranslitNode.textContent.trim()) originalPair.appendChild(bhagTranslitNode);
+
+    if (sridharaSanskrit && (sridharaSanskritNodes.length || sridharaTranslitNodes.length)) {
+      const summaryNode = sridharaSanskrit.querySelector(':scope > summary');
+      const commentaryPair = document.createElement('div');
+      commentaryPair.className = 'scripture-script-pair sb-script-pair sb-sridhara-script-pair';
+      const devanagariColumn = document.createElement('div');
+      devanagariColumn.className = 'sb-script-column sb-script-column-deva';
+      sridharaSanskritNodes.forEach((node) => devanagariColumn.appendChild(node));
+      const transliterationColumn = document.createElement('div');
+      transliterationColumn.className = 'sb-script-column sb-script-column-iast';
+      sridharaTranslitNodes.forEach((node) => {
+        if (!node.lang) node.lang = 'sa-Latn';
+        transliterationColumn.appendChild(node);
+      });
+      commentaryPair.append(devanagariColumn, transliterationColumn);
+      sridharaSanskrit.replaceChildren(summaryNode, commentaryPair);
+    }
 
     [bhagWordDetails, bhagTranslitDetails, separateSridharaTranslit, separateSridharaWord].forEach((details) => {
       if (details && details.isConnected) removeEmptyDetailWrapper(details);
@@ -292,7 +314,7 @@
 
     heading.after(rule);
     let anchor = rule;
-    [devanagari, translation, wordDetails, translitDetails, sridharaSanskrit, commentary].forEach((node) => {
+    [originalPair, translation, wordDetails, sridharaSanskrit, commentary].forEach((node) => {
       if (!node) return;
       anchor.after(node);
       anchor = node;

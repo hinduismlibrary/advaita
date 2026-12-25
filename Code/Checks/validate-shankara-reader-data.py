@@ -335,12 +335,14 @@ def main() -> int:
     if "window.location.replace(readerUrl)" in contents_html:
         error("the contents page still redirects short works past their contents list")
 
+    if 'originalPair.className = "scripture-script-pair shankara-script-pair"' not in runtime or "originalPair.append(sanskrit, iast)" not in runtime:
+        error("the shared reader does not render Devanāgarī and IAST together")
     if not re.search(
-        r"\.shankara-study-button-row[^{]*\{[^}]*gap\s*:\s*0!important",
+        r"\.shankara-script-pair[^{]*\{[^}]*grid-template-columns\s*:\s*repeat\(2,minmax\(0,1fr\)\)!important",
         css,
         re.S,
     ):
-        error("the shared transliteration/word-gloss button row lacks the zero-gap rule")
+        error("the shared reader does not style both original scripts side by side")
 
     if errors:
         for message in errors:
@@ -358,7 +360,7 @@ def main() -> int:
     print("PASS: all units satisfy the reader loader and have Sanskrit, English, IAST, and word glosses.")
     print("PASS: verse texts use one source verse per card; numbered prose passage groups remain explicit.")
     print("PASS: named numeric contents ranges have no gaps or overlaps where directly comparable.")
-    print("PASS: shared transliteration and word-gloss buttons have zero gap.")
+    print("PASS: Devanāgarī and IAST appear together; word gloss controls remain available.")
     return 0
 
 
