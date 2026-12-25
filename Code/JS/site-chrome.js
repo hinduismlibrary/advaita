@@ -44,7 +44,7 @@ if(!window.__vivekaHideDevanagariRuns){
 }
 const SITE="/advaita/";
 const FAVICON=SITE+"favicon.svg";
-const CSS=SITE+"assets/css/site-chrome.css?v=20261225-all-scripture-layout-4";
+const CSS=SITE+"assets/css/site-chrome.css?v=20261225-all-scripture-layout-5";
 
 function addFavicon(){
   let icons=[...document.querySelectorAll('link[rel~="icon"]')];
