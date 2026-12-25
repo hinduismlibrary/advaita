@@ -4958,3 +4958,40 @@ html body.vd-chrome-page.vd-chrome-page.gita-page .gita-reader-toc a:hover {
 html body.vd-chrome-page.vd-chrome-page.gita-page .gita-chapter-nav {
   display:none!important;
 }
+
+
+/* Keep both Bhāgavatam verse scripts visible on the dark Firehymn reader. */
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .gita-script-pair{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-items:start!important;
+  gap:clamp(14px,2.4vw,32px)!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin:14px 0 18px!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .gita-script-pair>.gita-sanskrit,
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .gita-script-pair>.gita-transliteration{
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  margin:0!important;
+  color:var(--fh-fg)!important;
+  text-align:left!important;
+  overflow-wrap:anywhere!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .gita-script-pair>.gita-sanskrit{
+  font:500 clamp(15px,1.25vw,19px)/1.75 "Noto Serif Devanagari","Nirmala UI",Mangal,serif!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .gita-script-pair>.gita-transliteration{
+  font:italic 400 clamp(13px,1.05vw,16px)/1.7 var(--fh-sans)!important;
+}
+@media(max-width:560px){
+  html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .gita-script-pair{
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:7px!important;
+    margin:10px 0 14px!important;
+  }
+}

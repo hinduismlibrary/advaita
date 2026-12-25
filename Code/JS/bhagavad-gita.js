@@ -24,8 +24,8 @@
   const chapter = Number(root.dataset.gitaChapter);
   const counts = [47,72,43,42,29,47,30,28,34,42,55,20,35,27,20,24,28,78];
   const names = ["Arjuna Viṣāda Yoga","Sāṅkhya Yoga","Karma Yoga","Jñāna Karma Sannyāsa Yoga","Karma Sannyāsa Yoga","Ātma Saṃyama Yoga","Jñāna Vijñāna Yoga","Akṣara Brahma Yoga","Rāja Vidyā Rāja Guhya Yoga","Vibhūti Yoga","Viśvarūpa Darśana Yoga","Bhakti Yoga","Kṣetra Kṣetrajña Vibhāga Yoga","Guṇatraya Vibhāga Yoga","Puruṣottama Yoga","Daivāsura Sampad Vibhāga Yoga","Śraddhātraya Vibhāga Yoga","Mokṣa Sannyāsa Yoga"];
-  const GITA_DATA_COMMIT = '27d92fe5e3decde8bda747a1bfbb3ff4d6f67aeb';
-  const GITA_DATA_BASE = 'https://raw.githubusercontent.com/gita/gita-frontend-v2/' + GITA_DATA_COMMIT + '/data/';
+  const GITA_CHAPTER_DATA_URL = '/advaita/assets/data/bhagavad-gita-reader/chapter-' +
+    String(chapter).padStart(2, '0') + '.json?v=20261225-gita-chapter-split-1';
   const VASUKI_MANIFEST_URL = '/advaita/assets/data/bhagavad-gita-vasuki-manifest.json?v=20260922-content-audit-1';
 
   const fetchJson = (url) => fetch(url).then((response) => {
@@ -510,11 +510,12 @@
     const vasukiChapter = (vasukiManifest.chapters || {})[String(chapter)] || {};
     const vasukiPath = vasukiManifest._meta.source_path + '/' + vasukiChapter.file;
     const vasukiUrl = 'https://raw.githubusercontent.com/vishvAsa/mahAbhAratam/' + vasukiManifest._meta.source_commit + '/' + vasukiPath;
-    const [common, mukundananda, vasukiMarkdown] = await Promise.all([
-      fetchJson(GITA_DATA_BASE + 'common/common_en.json'),
-      fetchJson(GITA_DATA_BASE + 'authors/author_22_en.json'),
+    const [chapterSources, vasukiMarkdown] = await Promise.all([
+      fetchJson(GITA_CHAPTER_DATA_URL),
       fetchText(vasukiUrl)
     ]);
+    const common = chapterSources.common || {chapters: []};
+    const mukundananda = chapterSources.mukundananda || {chapters: []};
     const commonChapter = (common.chapters || []).find((entry) => Number(entry.chapter_number) === chapter) || {};
     const mukChapter = (mukundananda.chapters || []).find((entry) => Number(entry.chapter_number) === chapter) || {};
     const commonByVerse = expandEntries(commonChapter.verses);
