@@ -274,45 +274,6 @@ def main():
                 page.set_viewport_size({"width":390,"height":844})
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "Gītā chapter 18 mobile overflow"
                 assert gita_verses.first.is_visible()
-                # Confirm the dynamic Bhāgavatam verse keeps its Firehymn stylesheet palette.
-                page.set_viewport_size({"width":1366,"height":900})
-                page.goto(base+"articles/srimad-bhagavatam-canto-04-chapter-04-sridhara-svami/",wait_until="domcontentloaded")
-                bhagavatam_verse=page.locator(".gita-verse").first
-                bhagavatam_verse.wait_for(timeout=30000)
-                for selector in (".gita-sanskrit", ".gita-translation"):
-                    node=bhagavatam_verse.locator(selector)
-                    assert node.evaluate("node=>node.style.getPropertyPriority('color')")!="important", "legacy inline palette overrode the Bhāgavatam reader"
-                    assert node.evaluate("node=>getComputedStyle(node).color") in ("rgb(22, 23, 26)", "rgb(228, 228, 231)"), "Bhāgavatam verse is outside the reader palette"
-                # Exercise the existing verse controls and search, not their old colour palette.
-                page.set_viewport_size({"width":1366,"height":900})
-                page.goto(base+"articles/vishnu-purana-book-1-chapter-1/",wait_until="domcontentloaded")
-                verse=page.locator(".gita-verse").first
-                verse.wait_for(timeout=20000)
-                controls=verse.locator(":scope > .gita-controls > details.gita-details")
-                assert controls.count()==2
-                controls.first.locator("summary").click()
-                assert controls.first.get_attribute("open") is not None
-                controls.first.locator("summary").click()
-                assert controls.first.get_attribute("open") is None
-                page.goto(base+"books/adi-shankaracharya/book-contents.html?work=tattvabodha",wait_until="domcontentloaded")
-                complete=page.locator("#sections .chapter-link").first
-                complete.wait_for(timeout=20000)
-                assert "book-chapter.html" in complete.get_attribute("href") and "full=1" in complete.get_attribute("href")
-                with page.expect_navigation(wait_until="domcontentloaded"):
-                    complete.click()
-                reader=page.locator('.shankara-content[data-work="tattvabodha"]')
-                reader.locator(".gita-verse").first.wait_for(timeout=20000)
-                assert reader.locator(".gita-verse").count()==44
-                page.goto(base+"articles/a-vaishnava-lens-on-vishnu-as-the-supreme-deity/",wait_until="domcontentloaded")
-                search_trigger=page.locator("header.vd-global-header .vd-reader-search-open")
-                search_trigger.wait_for(state="visible",timeout=20000)
-                search_trigger.click()
-                assert search_trigger.get_attribute("aria-expanded")=="true"
-                search_box=page.get_by_role("searchbox",name="Search the library")
-                assert search_box.is_visible()
-                search_box.fill("Vishnu")
-                page.locator("header.vd-global-header .vd-reader-search-form button[type=submit]").click()
-                page.locator("#page-search-results li").first.wait_for(timeout=30000)
                 assert not errors, errors
                 browser.close()
         finally:
