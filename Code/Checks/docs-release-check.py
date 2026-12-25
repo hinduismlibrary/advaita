@@ -211,9 +211,15 @@ def main():
                         assert_in_flow_contents(page, route, 1680)
                         page.set_viewport_size({"width":1366,"height":900})
                         assert_in_flow_contents(page, route, 1366)
-                        links = page.locator("#desktop-toc a").evaluate_all("a=>a.map(x=>x.getAttribute('href'))")
-                        if links:
-                            assert all(page.locator(f'[id="{href[1:]}"]').count() == 1 for href in links), route
+                        toc_targets = page.evaluate("""() => {
+                            const links = [...document.querySelectorAll("#desktop-toc a")].map(link => link.getAttribute("href"));
+                            const id_counts = new Map();
+                            document.querySelectorAll("[id]").forEach(node => id_counts.set(node.id, (id_counts.get(node.id) || 0) + 1));
+                            const invalid = links.filter(href => !href || !href.startsWith("#") || id_counts.get(href.slice(1)) !== 1);
+                            return {count: links.length, invalid: invalid.slice(0, 20)};
+                        }""")
+                        if toc_targets["count"]:
+                            assert not toc_targets["invalid"], (route, toc_targets)
                             first_href = links[0]
                             floating_link = page.locator(f'.vd-docs-toc-float a[href="{first_href}"]')
                             source_link = page.locator(f'#desktop-toc a[href="{first_href}"]')
