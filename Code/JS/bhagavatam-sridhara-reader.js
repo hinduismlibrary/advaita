@@ -151,10 +151,10 @@
       }
       return output;
     };
-    return String(input || '').normalize('NFC').split(/(\\s+|[-–—/|.,;:!?()[\\]“”‘’'"])/u).map((part) => {
-      if (!part || /^\\s+$/.test(part) || /^[-–—/|.,;:!?()[\\]“”‘’'"]$/u.test(part)) return part;
-      return convertWord(part.toLocaleLowerCase());
-    }).join('').replace(/\\|\\s*\\|/gu, '॥').replace(/\\|/gu, '।');
+    const normalized = String(input || '').normalize('NFC').toLocaleLowerCase();
+    return convertWord(normalized)
+      .replace(/\|\s*\|/gu, '॥')
+      .replace(/\|/gu, '।');
   }
 
   function stripInlineMarkdown(text) {
