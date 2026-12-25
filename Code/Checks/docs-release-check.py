@@ -298,7 +298,8 @@ def main():
                 complete=page.locator("#sections .chapter-link").first
                 complete.wait_for(timeout=20000)
                 assert "book-chapter.html" in complete.get_attribute("href") and "full=1" in complete.get_attribute("href")
-                complete.click()
+                with page.expect_navigation(wait_until="domcontentloaded"):
+                    complete.click()
                 reader=page.locator('.shankara-content[data-work="tattvabodha"]')
                 reader.locator(".gita-verse").first.wait_for(timeout=20000)
                 assert reader.locator(".gita-verse").count()==44
