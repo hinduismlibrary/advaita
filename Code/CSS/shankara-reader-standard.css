@@ -316,3 +316,26 @@ body.article-standard-page.advaita-standard-reader #chapter-reader #chapter-cont
 body.article-standard-page.advaita-standard-reader #chapter-reader #chapter-content>.shankara-verse>.shankara-script-pair>.reader-inline-iast{font:italic 400 15px/1.6 Merriweather,Georgia,serif!important;color:#68635d!important}
 @media(max-width:760px){body.article-standard-page.advaita-standard-reader #chapter-reader #chapter-content>.shankara-verse>.shankara-script-pair{grid-template-columns:minmax(0,1fr)!important;gap:7px!important}}
 
+/* Keep non-primary notes inside a compact verse disclosure. */
+body.article-standard-page.advaita-standard-reader #chapter-reader details.reader-extra-details{
+  display:block!important;width:100%!important;max-width:none!important;margin:11px 0 0!important;
+}
+body.article-standard-page.advaita-standard-reader #chapter-reader details.reader-extra-details:not([open])>.reader-extra-content{
+  display:none!important;
+}
+body.article-standard-page.advaita-standard-reader #chapter-reader details.reader-extra-details[open]>.reader-extra-content{
+  display:block!important;box-sizing:border-box!important;margin:9px 0 0!important;padding:0 0 0 17px!important;
+  border-left:2px solid #292a2e!important;background:transparent!important;color:#e4e4e7!important;
+}
+body.article-standard-page.advaita-standard-reader #chapter-reader .reader-extra-content>.reader-edition-translation,
+body.article-standard-page.advaita-standard-reader #chapter-reader .reader-extra-content>.reader-source-reference,
+body.article-standard-page.advaita-standard-reader #chapter-reader .reader-extra-content>.reader-text-note{
+  display:block!important;box-sizing:border-box!important;width:100%!important;margin:0 0 11px!important;padding:0!important;
+  border:0!important;background:transparent!important;color:#c5c6cb!important;font:400 14px/1.65 Merriweather,Georgia,serif!important;
+  overflow-wrap:anywhere!important;
+}
+body.article-standard-page.advaita-standard-reader #chapter-reader .reader-extra-content .reader-note-label{
+  display:block!important;margin:0 0 3px!important;color:#aab8d2!important;font:700 11px/1.5 Merriweather,Georgia,serif!important;
+  letter-spacing:.04em!important;text-transform:uppercase!important;
+}
+body.article-standard-page.advaita-standard-reader #chapter-reader .reader-extra-content>.reader-text-note:last-child{margin-bottom:0!important}
