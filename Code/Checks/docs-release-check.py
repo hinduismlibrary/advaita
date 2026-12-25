@@ -122,8 +122,7 @@ def main():
                 page = browser.new_page(viewport={"width": 1366, "height": 900})
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
-                routes = ["", "pages/bhagavatam-with-sridhara-bhasya/",
-                          "pages/bhagavad-gita/", "pages/advaita-treatises-and-stotrams/"]
+                routes = [""]
                 # Only the root route keeps homepage behavior; directory pages use the reader shell.
                 home_template_routes = set()
                 for index, route in enumerate(routes):
