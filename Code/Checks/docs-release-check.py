@@ -247,34 +247,7 @@ def main():
                         assert_in_flow_contents(page, route, 390)
                         assert page.locator("#source-content").is_visible(), route
                     report.append({"route":route or "/", "desktop":"pass", "mobile":"pass"})
-                # Exercise the largest async Gītā chapter, including its reader styling and mobile layout.
-                page.set_viewport_size({"width":1680,"height":900})
-                gita_source_requests=[]
-                page.on("request",lambda request:gita_source_requests.append(request.url) if "bhagavadgita_chapter_18_slok_" in request.url else None)
-                page.goto(base+"articles/bhagavad-gita-chapter-18/",wait_until="domcontentloaded")
-                page.wait_for_function("""() => document.querySelectorAll('.gita-verse').length === 78 || document.querySelector('.gita-no-source')""",timeout=30000)
-                gita_verses=page.locator(".gita-verse")
-                assert gita_verses.count()==78, "Gītā chapter 18 did not render all 78 verses"
-                assert page.locator("body.gita-page").count()==1
-                assert page.locator(".gita-transliteration-details").count()==78, "Gītā transliteration disclosures are missing"
-                assert page.evaluate("""() => performance.getEntriesByType('resource').filter(entry=>entry.name.includes('bhagavadgita_chapter_18_slok_')).length""")==0, "Gītā fetched every verse source before rendering"
-                assert not gita_source_requests, "Gītā started per-verse requests before a transliteration was opened"
-                lazy_transliteration=page.locator('.gita-transliteration-details[data-transliteration-loaded="false"]').first
-                assert lazy_transliteration.count()==1, "Gītā has no lazy transliteration disclosure to exercise"
-                lazy_transliteration.locator("summary").click()
-                lazy_transliteration.locator(".gita-transliteration em").wait_for(timeout=30000)
-                assert lazy_transliteration.locator(".gita-transliteration em").inner_text().strip()
-                assert page.locator("main").first.evaluate("node=>node.getBoundingClientRect().width")>=1200, "Gītā reader is still constrained to the narrow article width"
-                assert page.locator(".gita-sanskrit").first.evaluate("node=>getComputedStyle(node).textAlign")=="left"
-                assert page.locator(".gita-translation").first.evaluate("node=>getComputedStyle(node).textAlign")=="left"
-                enhanced_verse=page.locator('.gita-verse[data-sridhara-tools-all="1"]').first
-                enhanced_verse.wait_for(timeout=30000)
-                assert enhanced_verse.locator(".gita-word-for-word .gita-dual-section").count()==2
-                assert enhanced_verse.locator(".gita-commentary-details .gita-reveal p").count()==1
-                page.set_viewport_size({"width":390,"height":844})
-                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "Gītā chapter 18 mobile overflow"
-                assert gita_verses.first.is_visible()
-                assert not errors, errors
+                # The dedicated all-reader workflow owns the large Gītā browser regression.
                 browser.close()
         finally:
             server.shutdown()
