@@ -638,24 +638,6 @@
       (entry.end !== entry.start ? '-' + entry.end : '');
   }
 
-  function populateContents(list, entries, chapter) {
-    if (!list) return;
-    list.replaceChildren();
-    entries.forEach((entry) => {
-      const li = document.createElement('li');
-      const link = document.createElement('a');
-      const range = entry.start === entry.end
-        ? String(entry.start)
-        : entry.start + '–' + entry.end;
-      link.href = '#' + verseId(chapter, entry);
-      link.textContent = entry.start === entry.end
-        ? 'Verse ' + range
-        : 'Verses ' + range;
-      li.appendChild(link);
-      list.appendChild(li);
-    });
-  }
-
   function renderVerse(chapter, entry, sridharaEntries, commentaryEntries, wordForWordEntries, localCommentaryEntries) {
     const section = document.createElement('article');
     section.className = 'gita-verse sb-verse-section';
@@ -695,6 +677,14 @@
       translation.textContent = 'Translation not present in the source record.';
       translationNodes.push(translation);
     }
+
+    const translationGroup = document.createElement('section');
+    translationGroup.className = 'gita-translation-group';
+    translationGroup.setAttribute('aria-label', 'English translation of the śloka');
+    const translationLabel = document.createElement('h3');
+    translationLabel.className = 'gita-section-label';
+    translationLabel.textContent = 'Śloka · English';
+    translationGroup.append(translationLabel, ...translationNodes);
 
     const verseTransliteration = sourceIast || (devanagariText ? devanagariToIast(devanagariText) : '');
     const transliteration = verseTransliteration
@@ -753,7 +743,7 @@
     const sridharaSanskritDetails = makeDetails('Śrīdhara Sanskrit', [sridharaScriptPair]);
     controls.appendChild(sridharaSanskritDetails);
 
-    section.append(heading, rule, originalPair, ...translationNodes);
+    section.append(heading, rule, originalPair, translationGroup);
 
     const commentaryText = commentaryForRange(commentaryEntries, entry.start, entry.end) ||
       commentaryForRange(localCommentaryEntries, entry.start, entry.end);
@@ -766,10 +756,10 @@
           : 'No Śrīdhara source block is available for this verse, so there is no English commentary translation to display.';
     const commentarySection = document.createElement('section');
     commentarySection.className = 'gita-sridhara-commentary';
-    commentarySection.setAttribute('aria-label', 'Śrīdhara’s Commentary');
+    commentarySection.setAttribute('aria-label', 'English translation of Śrīdhara Bhāṣya');
     const commentaryLabel = document.createElement('h3');
     commentaryLabel.className = 'gita-sridhara-commentary-label';
-    commentaryLabel.textContent = 'Śrīdhara';
+    commentaryLabel.textContent = 'Śrīdhara Bhāṣya · English';
     const commentaryBody = document.createElement('p');
     commentaryBody.className = commentaryText ? 'gita-commentary-text' : 'gita-commentary-note';
     commentaryBody.textContent = commentaryText || commentaryNote;
@@ -894,16 +884,10 @@
     shell.className = 'sb-chapter-shell';
     shell.id = 'chapter-' + chapter;
     shell.dataset.chapter = String(chapter);
-    const contents = document.createElement('details');
-    contents.className = 'gita-contents sb-contents';
-    const contentsHeading = document.createElement('summary');
-    contentsHeading.textContent = 'Verse index';
-    const contentsList = document.createElement('ol');
-    contents.append(contentsHeading, contentsList);
     const loading = document.createElement('p');
     loading.className = 'gita-loading';
     loading.textContent = 'Loading Canto ' + canto + ', Chapter ' + chapter + '…';
-    shell.append(contents, loading);
+    shell.append(loading);
     host.replaceChildren(shell);
     window.VDInitDocsToc?.();
     const chapterTitle = root.dataset.chapterTitle || chapterTitleMap(config)[String(chapter)] || '';
@@ -966,8 +950,6 @@
       if (!english.entries.length) throw new Error('No verse records found in the English source file.');
 
       loading.remove();
-      contentsHeading.textContent = 'Contents';
-      populateContents(contentsList, english.entries, chapter);
       if (heroTitle) heroTitle.textContent = 'Canto ' + canto + ', Chapter ' + chapter;
        if (titleNode) titleNode.textContent = english.title || 'Chapter ' + chapter;
       english.entries.forEach((entry) => shell.appendChild(renderVerse(chapter, entry, sridharaEntries, commentaryEntries, wordForWordEntries, localCommentaryEntries)));
