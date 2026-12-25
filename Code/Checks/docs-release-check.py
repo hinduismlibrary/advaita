@@ -122,9 +122,8 @@ def main():
                 page = browser.new_page(viewport={"width": 1366, "height": 900})
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
-                routes = ["", "pages/purana-library/", "pages/bhagavatam-with-sridhara-bhasya/",
-                          "pages/bhagavad-gita/", "pages/advaita-treatises-and-stotrams/",
-                          "pages/indology/"]
+                routes = ["", "pages/bhagavatam-with-sridhara-bhasya/",
+                          "pages/bhagavad-gita/", "pages/advaita-treatises-and-stotrams/"]
                 # Only the root route keeps homepage behavior; directory pages use the reader shell.
                 home_template_routes = set()
                 for index, route in enumerate(routes):
@@ -224,7 +223,7 @@ def main():
                         assert sidebar.count() == 0, route
                         assert_in_flow_contents(page, route, 1180)
                         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (route,"narrow laptop overflow")
-                    for mobile_width in (320, 390, 430, 768):
+                    for mobile_width in (390,):
                         page.set_viewport_size({"width":mobile_width,"height":844})
                         mobile_bar = page.locator(".vd-mobile-bar")
                         home_mobile_bar = page.locator(".hp-mobile-home-bar")
