@@ -816,7 +816,7 @@ function constrainReaderMain(){
   body.style.setProperty("padding","0 1.25rem 2.5rem","important");
   main.style.setProperty("box-sizing","border-box","important");
   main.style.setProperty("width",wideScripture?"100%":"calc(100% + 2.5rem)","important");
-  main.style.setProperty("max-width",wideScripture?"1320px":"64rem","important");
+  main.style.setProperty("max-width",wideScripture?"min(1320px, max(960px, calc(100vw - 360px)))":"64rem","important");
   main.style.setProperty("min-width","0","important");
   main.style.setProperty("padding-left","1.25rem","important");
   main.style.setProperty("padding-right","1.25rem","important");
