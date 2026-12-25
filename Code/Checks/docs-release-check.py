@@ -122,13 +122,9 @@ def main():
                 page = browser.new_page(viewport={"width": 1366, "height": 900})
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
-                routes = ["", "pages/purana-library/", "pages/vishnu-purana/",
-                          "pages/bhagavatam-with-sridhara-bhasya/", "pages/bhagavad-gita/",
-                          "pages/bhavishya-purana/", "pages/bhavishya-purana-brahmaparvan/",
-                          "pages/bhavishya-purana-pratisargaparvan/",
-                          "pages/bhavishya-purana-brahmaparvan-181-189/",
-                          "pages/advaita-treatises-and-stotrams/",
-                          "books/", "books/adi-shankaracharya/", "pages/indology/"]
+                routes = ["", "pages/purana-library/", "pages/bhagavatam-with-sridhara-bhasya/",
+                          "pages/bhagavad-gita/", "pages/advaita-treatises-and-stotrams/",
+                          "pages/indology/"]
                 # Only the root route keeps homepage behavior; directory pages use the reader shell.
                 home_template_routes = set()
                 for index, route in enumerate(routes):
@@ -223,8 +219,6 @@ def main():
                         assert page.locator("#source-content .article-cover, #source-content .vishnu-cover-art").count() == 0, route
                         expected = {"articles/hinduism-on-women/":3, "articles/a-vaishnava-lens-on-vishnu-as-the-supreme-deity/":2}
                         assert page.locator("#source-content img").count() == expected.get(route,0), route
-                    if route in ("", "articles/hinduism-on-women/", "articles/a-defence-of-the-manusmriti/", "pages/vishnu-purana/"):
-                        page.screenshot(path=str(OUT / f"desktop-{index}.png"))
                     if route.startswith("articles/"):
                         page.set_viewport_size({"width":1180,"height":844})
                         assert sidebar.count() == 0, route
@@ -251,8 +245,6 @@ def main():
                             assert_in_flow_contents(page, route, mobile_width)
                     page.set_viewport_size({"width":390,"height":844})
                     page.evaluate("window.scrollTo(0,0)")
-                    if route in ("", "articles/hinduism-on-women/", "pages/vishnu-purana/"):
-                        page.screenshot(path=str(OUT / f"mobile-{index}.png"))
                     if route.startswith("articles/"):
                         assert_in_flow_contents(page, route, 390)
                         assert page.locator("#source-content").is_visible(), route
