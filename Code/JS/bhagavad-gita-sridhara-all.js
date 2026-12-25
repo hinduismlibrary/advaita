@@ -290,7 +290,7 @@
     chapterData = null;
     hideFallbacks();
     root.querySelectorAll('.gita-commentary p').forEach((paragraph) => {
-      if (!/^Śrīdhara commentary is loading\\.?$/i.test(String(paragraph.textContent || '').trim())) return;
+      if (!/^Śrīdhara commentary is loading\.?$/i.test(String(paragraph.textContent || '').trim())) return;
       paragraph.textContent = 'Śrīdhara English commentary unavailable.';
       paragraph.classList.add('gita-no-source');
     });
