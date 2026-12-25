@@ -4,10 +4,28 @@
 
   const canto = Number(root.dataset.canto);
   const status = root.querySelector('[data-bhagavatam-status]');
-  const chapterNav = root.querySelector('[data-bhagavatam-chapters]');
   const host = root.querySelector('[data-bhagavatam-host]');
-  const titleNode = root.querySelector('[data-bhagavatam-chapter-title]');
-  const heroTitle = root.querySelector('.gita-hero h1');
+  if (!host) return;
+  const titleNode = root.querySelector('[data-bhagavatam-chapter-title]') ||
+    root.closest('article')?.querySelector('[data-bhagavatam-chapter-title]');
+  const heroTitle = root.querySelector('.gita-hero h1') ||
+    root.closest('article')?.querySelector('.gita-hero h1');
+  const chapterNav = root.querySelector('[data-bhagavatam-chapters]') || document.createElement('nav');
+  if (!chapterNav.hasAttribute('data-bhagavatam-chapters')) {
+    chapterNav.setAttribute('data-bhagavatam-chapters', '');
+  }
+  if (!root.querySelector('.bhagavatam-reader-layout')) {
+    const layout = document.createElement('div');
+    layout.className = 'bhagavatam-reader-layout';
+    const sidebar = document.createElement('aside');
+    sidebar.className = 'bhagavatam-reader-sidebar';
+    const main = document.createElement('div');
+    main.className = 'bhagavatam-reader-main';
+    sidebar.appendChild(chapterNav);
+    layout.append(sidebar, main);
+    host.parentNode.insertBefore(layout, host);
+    main.appendChild(host);
+  }
   const textCache = new Map();
   const jsonCache = new Map();
   const devanagariDigits = new Map(Object.entries({
@@ -683,7 +701,7 @@
     translationGroup.setAttribute('aria-label', 'English translation of the śloka');
     const translationLabel = document.createElement('h3');
     translationLabel.className = 'gita-section-label';
-    translationLabel.textContent = 'Śloka · English';
+    translationLabel.textContent = 'Translation';
     translationGroup.append(translationLabel, ...translationNodes);
 
     const verseTransliteration = sourceIast || (devanagariText ? devanagariToIast(devanagariText) : '');
@@ -759,7 +777,7 @@
     commentarySection.setAttribute('aria-label', 'English translation of Śrīdhara Bhāṣya');
     const commentaryLabel = document.createElement('h3');
     commentaryLabel.className = 'gita-sridhara-commentary-label';
-    commentaryLabel.textContent = 'Śrīdhara Bhāṣya · English';
+    commentaryLabel.textContent = 'Śrīdhara Bhāṣya';
     const commentaryBody = document.createElement('p');
     commentaryBody.className = commentaryText ? 'gita-commentary-text' : 'gita-commentary-note';
     commentaryBody.textContent = commentaryText || commentaryNote;
@@ -792,22 +810,41 @@
   }
 
   function buildChapterNav(config) {
-    if (!chapterNav) return;
     chapterNav.className = 'gita-chapter-nav bhagavatam-chapter-nav';
+    chapterNav.hidden = false;
     chapterNav.replaceChildren();
-    const add = (label, href) => {
-      const link = document.createElement('a');
-      link.href = href;
-      link.textContent = label;
-      chapterNav.appendChild(link);
-    };
     const chapter = selectedChapter(config);
-    add('All cantos', '/advaita/pages/bhagavatam-with-sridhara-bhasya/');
-    if (chapter > 1) add('Previous', chapterReaderUrl(chapter - 1));
-    if (chapter < config.chapter_count) add('Next', chapterReaderUrl(chapter + 1));
+    const titles = chapterTitleMap(config);
+    const title = document.createElement('h2');
+    title.id = 'bhagavatam-chapter-nav-title';
+    title.className = 'bhagavatam-chapter-nav-title';
+    title.textContent = 'Contents';
+    chapterNav.setAttribute('aria-labelledby', title.id);
+    const list = document.createElement('ol');
+    list.className = 'bhagavatam-chapter-list';
+    for (let number = 1; number <= config.chapter_count; number += 1) {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = chapterReaderUrl(number);
+      link.textContent = String(canto) + '.' + number +
+        (titles[String(number)] ? ' ' + titles[String(number)] : '');
+      link.dataset.chapter = String(number);
+      if (number === chapter) link.setAttribute('aria-current', 'page');
+      item.appendChild(link);
+      list.appendChild(item);
+    }
+    const footer = document.createElement('div');
+    footer.className = 'bhagavatam-chapter-nav-footer';
+    const allCantos = document.createElement('a');
+    allCantos.href = '/advaita/pages/bhagavatam-with-sridhara-bhasya/';
+    allCantos.textContent = 'All cantos';
+    footer.appendChild(allCantos);
+    chapterNav.append(title, list, footer);
   }
 
   function renderCantoContents(config) {
+    chapterNav.hidden = true;
+    root.querySelector('.bhagavatam-reader-layout')?.classList.add('is-canto-index');
     const titles = chapterTitleMap(config);
     const directory = document.createElement('div');
     directory.className = 'hp-directory';
