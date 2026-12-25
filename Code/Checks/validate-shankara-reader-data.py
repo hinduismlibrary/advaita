@@ -335,7 +335,7 @@ def main() -> int:
     if "window.location.replace(readerUrl)" in contents_html:
         error("the contents page still redirects short works past their contents list")
 
-    if 'originalPair.className = "scripture-script-pair shankara-script-pair"' not in runtime or "originalPair.append(sanskrit, iast)" not in runtime:
+    if 'originalPair.className = "scripture-script-pair shankara-script-pair"' not in reader_js or "originalPair.append(sanskrit, iast)" not in reader_js:
         error("the shared reader does not render Devanāgarī and IAST together")
     if not re.search(
         r"\.shankara-script-pair[^{]*\{[^}]*grid-template-columns\s*:\s*repeat\(2,minmax\(0,1fr\)\)!important",
