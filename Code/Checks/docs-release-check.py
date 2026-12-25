@@ -302,7 +302,7 @@ def main():
                 reader=page.locator('.shankara-content[data-work="tattvabodha"]')
                 reader.locator(".gita-verse").first.wait_for(timeout=20000)
                 assert reader.locator(".gita-verse").count()==44
-                page.goto(base+"articles/a-vaishnava-lens-on-vishnu-as-the-supreme-deity/")
+                page.goto(base+"articles/a-vaishnava-lens-on-vishnu-as-the-supreme-deity/",wait_until="domcontentloaded")
                 search_trigger=page.locator("header.vd-global-header .vd-reader-search-open")
                 search_trigger.wait_for(state="visible",timeout=20000)
                 search_trigger.click()
