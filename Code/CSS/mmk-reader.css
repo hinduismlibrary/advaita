@@ -76,3 +76,49 @@
 /* Root Sanskrit verse text on the MMK verse pages. */
 .mmk-content .mmk-root-sanskrit{max-width:840px;margin:17px auto 14px;color:#3c362e;font:400 18px/1.8 "Noto Serif",Georgia,serif;text-align:center;overflow-wrap:anywhere}
 @media(max-width:700px){.mmk-content .mmk-root-sanskrit{font-size:16px;line-height:1.7}}
+
+
+/* Keep the Madhyamaka text and notes on the same dark reader palette. */
+body.gita-page .mmk-content,
+body.gita-page .mmk-chapter,
+body.gita-page .mmk-introduction-en,
+body.gita-page .mmk-commentary-unit {
+  background: transparent !important;
+  color: #e4e4e7 !important;
+}
+body.gita-page .mmk-content h2,
+body.gita-page .mmk-content h3,
+body.gita-page .mmk-commentary-unit h2 {
+  color: #e9e9eb !important;
+}
+body.gita-page .mmk-content p,
+body.gita-page .mmk-commentary-unit > p,
+body.gita-page .mmk-introduction-en p {
+  color: #e4e4e7 !important;
+}
+body.gita-page .mmk-original-sanskrit,
+body.gita-page .mmk-commentary-gap,
+body.gita-page .mmk-entry-status {
+  color: #a7a8ad !important;
+}
+body.gita-page .mmk-verse-list li,
+body.gita-page .mmk-commentary-unit,
+body.gita-page .mmk-introduction-en {
+  border-color: #292a2e !important;
+}
+body.gita-page .mmk-verse-list a,
+body.gita-page .mmk-passage-list a,
+body.gita-page .mmk-page-nav a,
+body.gita-page .mmk-sanskrit-original summary,
+body.gita-page .mmk-introduction-sanskrit summary {
+  color: #8aa9ff !important;
+}
+body.gita-page .mmk-content .mmk-verse .gita-translation {
+  color: #e4e4e7 !important;
+  font: 400 16px/1.7 "Noto Serif", Georgia, serif !important;
+  text-align: left !important;
+}
+body.gita-page .mmk-original-sanskrit,
+body.gita-page .mmk-sanskrit-original .mmk-original-sanskrit {
+  color: #e7e7e9 !important;
+}

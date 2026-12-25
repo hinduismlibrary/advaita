@@ -24,17 +24,6 @@
   const chapter = Number(root.dataset.gitaChapter);
   const counts = [47,72,43,42,29,47,30,28,34,42,55,20,35,27,20,24,28,78];
   const names = ["Arjuna Viṣāda Yoga","Sāṅkhya Yoga","Karma Yoga","Jñāna Karma Sannyāsa Yoga","Karma Sannyāsa Yoga","Ātma Saṃyama Yoga","Jñāna Vijñāna Yoga","Akṣara Brahma Yoga","Rāja Vidyā Rāja Guhya Yoga","Vibhūti Yoga","Viśvarūpa Darśana Yoga","Bhakti Yoga","Kṣetra Kṣetrajña Vibhāga Yoga","Guṇatraya Vibhāga Yoga","Puruṣottama Yoga","Daivāsura Sampad Vibhāga Yoga","Śraddhātraya Vibhāga Yoga","Mokṣa Sannyāsa Yoga"];
-  const chapterTocLabels = ["Arjuna-viśāda-yoga","Sāṃkhya-yoga","Karma-yoga","Jñāna-karma-saṃnyāsa-yoga","Karma-saṃnyāsa-yoga","Dhyāna-yoga","Jñāna-vijñāna-yoga","Akṣara-brahma-yoga","Rāja-vidyā-rāja-guhya-yoga","Vibhūti-yoga","Viśvarūpa-darśana-yoga","Bhakti-yoga","Kṣetra-kṣetrajña-vibhāga-yoga","Guṇa-traya-vibhāga-yoga","Puruṣottama-yoga","Daivāsura-sampad-vibhāga-yoga","Śraddhā-traya-vibhāga-yoga","Mokṣa-saṃnyāsa-yoga"];
-  const renderChapterToc = () => '<nav class="gita-reader-toc" aria-label="Bhagavad Gītā chapters">' +
-    '<p class="gita-reader-toc-title">Contents</p><ul>' +
-    chapterTocLabels.map((label, index) => {
-      const currentChapter = index + 1;
-      const href = '/advaita/articles/bhagavad-gita-chapter-' + currentChapter + '/';
-      const current = currentChapter === chapter ? ' aria-current="page"' : '';
-      return '<li><a href="' + href + '"' + current + '>' + currentChapter + '. ' + label + '</a></li>';
-    }).join('') +
-    '</ul></nav>';
-
   const sridharaEnglish = {
     2: {
       "1": "Then, expecting what happened, Sañjaya said “him thus”: he whose eyes were full and agitated with tears; to Arjuna grieving in the manner described, Madhusūdana spoke these words.",
@@ -795,6 +784,7 @@
     return response.text();
   });
 
+
   const sourceHeadingRe = /^##\s+([0-9०-९]+)[।.]\s*([0-9०-९]+)(?:\s*[-–—]\s*([0-9०-९]+))?/gmu;
   const sourceLabelRe = /^[ \t]*(श्रीधर|मधुसूदन|विश्वनाथ|बलदेव)(?:ः[ \t]*-[ \t]*|[ \t]+-[ \t]*|[ \t]+:[ \t]*)/gmu;
   const sourceVerseMarkerRe = /॥\s*([0-9०-९]+)(?:\s*[-–—]\s*([0-9०-९]+))?\s*(?:॥|।)/g;
@@ -1225,36 +1215,61 @@
         : '') + english + '</p>';
     const verseId = 'gita-' + chapter + '-' + n;
     const wordMeaningPanelId = verseId + '-word-for-word-panel';
-    const transliterationPanelId = verseId + '-transliteration-panel';
     const sridharaPanelId = verseId + '-sridhara-sanskrit-panel';
     const wordMeaningPanel = '<details class="gita-details gita-word-for-word"><summary aria-controls="' + wordMeaningPanelId + '" aria-expanded="false">Word for Word</summary><div class="gita-reveal" id="' + wordMeaningPanelId + '">' +
       renderWordMeaningRows(wordMeaning, 'No word-for-word meaning is supplied separately in the pinned source record.') +
       '</div></details>';
-    const transliterationPanel = transliteration
-      ? '<details class="gita-details"><summary aria-controls="' + transliterationPanelId + '" aria-expanded="false">Transliteration</summary><div class="gita-reveal" id="' + transliterationPanelId + '"><p><em>' + transliteration + '</em></p></div></details>'
-      : '';
+    const hasTransliteration = !!transliteration && !/unavailable in the source/i.test(transliteration);
+    const transliterationPanelId = verseId + '-transliteration-panel';
+    const transliterationMarkup = '<details class="gita-details gita-transliteration-details" data-transliteration-source="' +
+      esc(d.transliterationSourceUrl || '') + '" data-transliteration-loaded="' + (hasTransliteration ? 'true' : 'false') + '">' +
+      '<summary aria-controls="' + transliterationPanelId + '" aria-expanded="false">Transliteration</summary>' +
+      '<div class="gita-reveal" id="' + transliterationPanelId + '"><p class="gita-transliteration" lang="sa-Latn">' +
+      (hasTransliteration ? '<em>' + transliteration + '</em>' : '') + '</p></div></details>';
 
     return '<article class="gita-verse" id="' + verseId + '">' +
       '<h2><span>BG</span> ' + chapter + '.' + n + '</h2><hr class="gita-verse-rule">' +
       '<div class="gita-sanskrit" lang="sa-Deva">' + rootLines + '</div>' +
+      transliterationMarkup +
       translationPanel +
       '<div class="gita-controls">' +
       wordMeaningPanel +
-      transliterationPanel +
       (sridhara ? '<details class="gita-details"><summary aria-controls="' + sridharaPanelId + '" aria-expanded="false">Śrīdhara Sanskrit' +
         (sridhara.start !== sridhara.end ? ' (' + chapter + '.' + sridhara.start + '–' + sridhara.end + ')' : '') +
         '</summary><div class="gita-reveal" id="' + sridharaPanelId + '"><p lang="sa">' + commentary + '</p></div></details>' : '') +
       '</div>' +
-      (sridhara ? '<section class="gita-commentary"><h3>Śrīdhara’s Commentary</h3><p>' + translatedCommentary + '</p></section>' : '') +
+      (sridhara ? '<details class="gita-details gita-commentary-details"><summary>Śrīdhara’s Commentary</summary><div class="gita-reveal"><p>' + translatedCommentary + '</p></div></details>' : '') +
       '</article>';
   };
 
   const renderChapter = (data, meanings, sourceMode) => {
     root.innerHTML = '<header class="gita-hero"><p class="eyebrow">Śrīmad Bhagavad Gītā</p><h1>' + chapter + '. ' + names[chapter - 1] + '</h1><div class="gita-rule" aria-hidden="true"></div></header>' +
-      renderChapterToc() +
       '<nav class="gita-chapter-nav" aria-label="Chapter navigation"><a class="gita-nav-all" href="/advaita/pages/bhagavad-gita/">All chapters</a>' + (chapter > 1 ? '<a class="gita-nav-prev" href="/advaita/articles/bhagavad-gita-chapter-' + (chapter - 1) + '/">← Previous</a>' : '') + (chapter < 18 ? '<a class="gita-nav-next" href="/advaita/articles/bhagavad-gita-chapter-' + (chapter + 1) + '/">Next chapter →</a>' : '') + '</nav>' +
-      '<div class="gita-contents"><h2>Contents</h2><ol>' + data.map((d) => '<li><a href="#gita-' + chapter + '-' + d.verse + '">Verse ' + d.verse + '</a></li>').join('') + '</ol></div>' +
+      '<details class="gita-contents"><summary>Verse index</summary><ol>' + data.map((d) => '<li><a href="#gita-' + chapter + '-' + d.verse + '">Verse ' + d.verse + '</a></li>').join('') + '</ol></details>' +
       data.map((d) => makeVerse(d, meanings, sourceMode)).join('');
+    root.querySelectorAll('details.gita-transliteration-details').forEach((details) => {
+      const summary = details.querySelector('summary');
+      if (details.dataset.transliterationLoaded === 'true') return;
+      details.addEventListener('toggle', async () => {
+        if (summary) summary.setAttribute('aria-expanded', String(details.open));
+        if (!details.open || details.dataset.transliterationLoaded === 'true' || details.dataset.transliterationLoading === 'true') return;
+        const output = details.querySelector('.gita-transliteration');
+        const sourceUrl = details.dataset.transliterationSource;
+        if (!output || !sourceUrl) return;
+        details.dataset.transliterationLoading = 'true';
+        output.textContent = 'Loading transliteration…';
+        try {
+          const source = await fetchJson(sourceUrl);
+          const value = cleanApiTransliteration(source.transliteration);
+          output.innerHTML = value ? '<em>' + lines(value) + '</em>' : 'Transliteration unavailable in this source record.';
+          details.dataset.transliterationLoaded = 'true';
+        } catch (_error) {
+          output.textContent = 'Could not load transliteration. Close and reopen to retry.';
+        } finally {
+          delete details.dataset.transliterationLoading;
+        }
+      });
+    });
     window.VDInitDocsToc?.();
   };
 
@@ -1265,18 +1280,15 @@
     const vasukiChapter = (vasukiManifest.chapters || {})[String(chapter)] || {};
     const vasukiPath = vasukiManifest._meta.source_path + '/' + vasukiChapter.file;
     const vasukiUrl = 'https://raw.githubusercontent.com/vishvAsa/mahAbhAratam/' + vasukiManifest._meta.source_commit + '/' + vasukiPath;
-    const vedicRecordCount = VEDICSCRIPTURES_COUNTS[chapter - 1] || 0;
-    const [common, mukundananda, vasukiMarkdown, vedicRecords] = await Promise.all([
+    const [common, mukundananda, vasukiMarkdown] = await Promise.all([
       fetchJson(GITA_DATA_BASE + 'common/common_en.json'),
       fetchJson(GITA_DATA_BASE + 'authors/author_22_en.json'),
-      fetchText(vasukiUrl),
-      Promise.all(Array.from({length: vedicRecordCount}, (_, index) => fetchJson(verseUrl(index + 1))))
+      fetchText(vasukiUrl)
     ]);
     const commonChapter = (common.chapters || []).find((entry) => Number(entry.chapter_number) === chapter) || {};
     const mukChapter = (mukundananda.chapters || []).find((entry) => Number(entry.chapter_number) === chapter) || {};
     const commonByVerse = expandEntries(commonChapter.verses);
     const mukByVerse = expandEntries(mukChapter.verses);
-    const vedicByVerse = Object.fromEntries((vedicRecords || []).map((entry) => [Number(entry.verse), entry]));
     const vasukiByVerse = pickVasukiByVerse(vasukiMarkdown, vasukiManifest, chapter);
     const commonOverrides = chapter === 2 ? {
       42: {
@@ -1294,23 +1306,11 @@
       const n = index + 1;
       const c = commonByVerse[n] || {};
       const m = mukByVerse[n] || {};
-      const api = vedicByVerse[n] || {};
       const override = commonOverrides[n] || {};
       const commonRange = getSourceRange(c, n);
       const mukRange = getSourceRange(m, n);
       const hasTransliterationOverride = Object.prototype.hasOwnProperty.call(override, 'transliteration');
       const hasWordMeaningOverride = Object.prototype.hasOwnProperty.call(override, 'wordMeaning');
-      const apiTransliteration = cleanApiTransliteration(api.transliteration);
-      // Prabhupāda's per-verse English here matches the Vedabase translation.
-      // The word-for-word glossary below is split to the same visible verse,
-      // so grouped source records can never spill onto neighboring cards.
-      const apiTranslation = cleanApiTranslation(
-        (api.prabhu && api.prabhu.et) ||
-        (api.gambir && api.gambir.et) ||
-        (api.purohit && api.purohit.et) ||
-        (api.adi && api.adi.et) ||
-        (api.siva && api.siva.et)
-      );
       const sridharaCommentary = vasukiByVerse[n] || null;
       const translatedCommentary = sridharaCommentary
         ? Array.from({length: sridharaCommentary.end - sridharaCommentary.start + 1}, (_, offset) => {
@@ -1320,20 +1320,16 @@
         : '';
       return {
         verse: n,
-        slok: override.slok || api.slok || pickSanskritVerse(c, n),
+        slok: override.slok || pickSanskritVerse(c, n),
         transliteration: hasTransliterationOverride
           ? (override.transliteration || '')
-          : (apiTransliteration || (commonRange.start === n ? (c.transliteration || '') : '')),
-        transliterationShared: apiTransliteration || hasTransliterationOverride || commonRange.start === n
-          ? null
-          : (c.transliteration ? commonRange : null),
+          : (commonRange.start === n ? (c.transliteration || '') : ''),
+        transliterationSourceUrl: verseUrl(n),
         wordMeaning: hasWordMeaningOverride
           ? (override.wordMeaning || pickWordMeaning(c, n))
           : pickWordMeaning(c, n),
-        wordMeaningShared: null,
         // The translation and word meanings come from the same pinned Gītā data release.
-        // Keep range translations together on their first card; continuation cards link back.
-        apiEnglish: apiTranslation,
+        // Individual verse transliteration records load only when a reader opens that disclosure.
         mukEnglish: m.translation || '',
         mukTranslationRange: mukRange,
         srid: sridharaCommentary,

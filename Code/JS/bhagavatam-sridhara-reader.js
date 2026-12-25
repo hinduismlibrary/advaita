@@ -654,6 +654,9 @@
     }
 
     const verseTransliteration = entry.transliteration.join('\n');
+    const transliteration = verseTransliteration
+      ? makeParagraph(verseTransliteration, { italic: true, lang: 'sa-Latn', className: 'gita-transliteration' })
+      : null;
     const sridharaSanskrit = sridharaForRange(sridharaEntries, entry.start, entry.end, chapter);
     const commentaryStatus = commentaryStatusForRange(localCommentaryEntries, entry.start, entry.end);
 
@@ -685,19 +688,12 @@
     wordSections.push(makeDualSection('Śrīdhara', 'gita-dual-sridhara', sridharaWordNote));
     controls.appendChild(makeDetails('Word for Word', wordSections));
 
-    const transliterationSections = [];
-    if (verseTransliteration) {
-      transliterationSections.push(makeDualSection('Bhāgavatam', 'gita-dual-gita',
-        makeParagraph(verseTransliteration, { italic: true, lang: 'sa-Latn' })));
-    } else {
-      transliterationSections.push(makeDualSection('Bhāgavatam', 'gita-dual-gita',
-        makeEmptyParagraph('No source text')));
-    }
     if (sridharaSanskrit) {
-      transliterationSections.push(makeDualSection('Śrīdhara', 'gita-dual-sridhara',
-        makeParagraph(devanagariToIast(sridharaSanskrit), { italic: true, lang: 'sa-Latn' })));
+      controls.appendChild(makeDetails('Śrīdhara Transliteration', [
+        makeDualSection('Śrīdhara', 'gita-dual-sridhara',
+          makeParagraph(devanagariToIast(sridharaSanskrit), { italic: true, lang: 'sa-Latn' }))
+      ]));
     }
-    controls.appendChild(makeDetails('Transliteration', transliterationSections));
 
     const sridharaSanskritDetails = makeDetails('Śrīdhara Sanskrit', [
       sridharaSanskrit
@@ -711,27 +707,24 @@
     ]);
     controls.appendChild(sridharaSanskritDetails);
 
-    section.append(heading, rule, devanagari, ...translationNodes, controls);
+    section.append(heading, rule, devanagari, ...(transliteration ? [transliteration] : []), ...translationNodes, controls);
 
     const commentaryText = commentaryForRange(commentaryEntries, entry.start, entry.end) ||
       commentaryForRange(localCommentaryEntries, entry.start, entry.end);
-    if (commentaryText) {
-      const commentary = document.createElement('section');
-      commentary.className = 'gita-commentary';
-      const commentaryHeading = document.createElement('h3');
-      commentaryHeading.textContent = 'Śrīdhara’s Commentary';
-      commentary.append(commentaryHeading, makeParagraph(commentaryText));
-      section.appendChild(commentary);
-    } else {
-      const note = commentaryStatus === 'no-commentary'
-        ? 'The pinned Śrīdhara source explicitly has no separate commentary for this verse.'
-        : commentaryStatus === 'source-gap'
-          ? 'The pinned Śrīdhara source has a gap here; no commentary text is available for this verse.'
-          : sridharaSanskrit
-            ? 'The Śrīdhara Sanskrit is retained, but its English commentary translation is not yet available.'
-            : 'No Śrīdhara source block is available for this verse, so there is no English commentary translation to display.';
-      section.appendChild(makeParagraph(note, { className: 'gita-commentary-note' }));
-    }
+    const commentaryNote = commentaryStatus === 'no-commentary'
+      ? 'The pinned Śrīdhara source explicitly has no separate commentary for this verse.'
+      : commentaryStatus === 'source-gap'
+        ? 'The pinned Śrīdhara source has a gap here; no commentary text is available for this verse.'
+        : sridharaSanskrit
+          ? 'The Śrīdhara Sanskrit is retained, but its English commentary translation is not yet available.'
+          : 'No Śrīdhara source block is available for this verse, so there is no English commentary translation to display.';
+    const commentaryDetails = makeDetails('Śrīdhara’s Commentary', [
+      makeParagraph(commentaryText || commentaryNote, {
+        className: commentaryText ? 'gita-commentary-text' : 'gita-commentary-note'
+      })
+    ]);
+    commentaryDetails.classList.add('gita-commentary-details');
+    controls.appendChild(commentaryDetails);
 
     return section;
   }
@@ -769,33 +762,9 @@
       chapterNav.appendChild(link);
     };
     const chapter = selectedChapter(config);
-    add('All chapters', '/advaita/pages/bhagavatam-with-sridhara-bhasya/');
+    add('All cantos', '/advaita/pages/bhagavatam-with-sridhara-bhasya/');
     if (chapter > 1) add('Previous', chapterReaderUrl(chapter - 1));
     if (chapter < config.chapter_count) add('Next', chapterReaderUrl(chapter + 1));
-  }
-
-  function renderChapterToc(config, currentChapter) {
-    const titles = chapterTitleMap(config);
-    const nav = document.createElement('nav');
-    nav.className = 'gita-reader-toc bhagavatam-reader-toc';
-    nav.setAttribute('aria-label', 'Śrīmad-Bhāgavatam Canto ' + canto + ' chapters');
-
-    const heading = document.createElement('p');
-    heading.className = 'gita-reader-toc-title';
-    heading.textContent = 'Contents';
-    const list = document.createElement('ul');
-    for (let chapter = 1; chapter <= config.chapter_count; chapter += 1) {
-      const item = document.createElement('li');
-      const link = document.createElement('a');
-      const title = titles[String(chapter)];
-      link.href = chapterReaderUrl(chapter);
-      link.textContent = chapter + '. ' + (title || 'Chapter ' + chapter);
-      if (chapter === currentChapter) link.setAttribute('aria-current', 'page');
-      item.appendChild(link);
-      list.appendChild(item);
-    }
-    nav.append(heading, list);
-    return nav;
   }
 
   function renderCantoContents(config) {
@@ -875,16 +844,16 @@
     shell.className = 'sb-chapter-shell';
     shell.id = 'chapter-' + chapter;
     shell.dataset.chapter = String(chapter);
-    const contents = document.createElement('div');
+    const contents = document.createElement('details');
     contents.className = 'gita-contents sb-contents';
-    const contentsHeading = document.createElement('h2');
-    contentsHeading.textContent = 'Contents';
+    const contentsHeading = document.createElement('summary');
+    contentsHeading.textContent = 'Verse index';
     const contentsList = document.createElement('ol');
     contents.append(contentsHeading, contentsList);
     const loading = document.createElement('p');
     loading.className = 'gita-loading';
     loading.textContent = 'Loading Canto ' + canto + ', Chapter ' + chapter + '…';
-    shell.append(renderChapterToc(config, chapter), contents, loading);
+    shell.append(contents, loading);
     host.replaceChildren(shell);
     window.VDInitDocsToc?.();
     const chapterTitle = root.dataset.chapterTitle || chapterTitleMap(config)[String(chapter)] || '';

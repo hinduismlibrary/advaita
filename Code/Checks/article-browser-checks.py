@@ -25,6 +25,17 @@ def assert_in_flow_contents(page, slug, width):
     mobile = page.locator("details.mobile-toc").first
     rail = page.locator(".vd-docs-toc-float")
     has_toc = page.locator("#desktop-toc a, .reader-grid > .side-toc a, .side-toc a").count() > 0
+    expected_rail = width >= 1366
+    page.wait_for_function(
+        """expected => {
+            const node=document.querySelector('.vd-docs-toc-float');
+            if(!node)return !expected;
+            const active=node.classList.contains('shown')&&node.getAttribute('aria-hidden')!=='true';
+            return active===expected;
+        }""",
+        arg=expected_rail,
+        timeout=10000,
+    )
     rail_active = rail.count() > 0 and rail.evaluate(
         "node => node.classList.contains('shown') && node.getAttribute('aria-hidden') !== 'true'"
     )

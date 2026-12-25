@@ -157,7 +157,7 @@
   const isFallback = (text) => /source repository supplies Śrīdhara Svāmī’s commentary in Sanskrit; no English translation field is supplied there\.?/i.test(String(text || '').trim());
 
   const hideFallbacks = () => {
-    root.querySelectorAll('.gita-commentary').forEach((section) => {
+    root.querySelectorAll('.gita-commentary, .gita-commentary-details').forEach((section) => {
       const paragraph = section.querySelector('p');
       if (paragraph && isFallback(paragraph.textContent)) section.hidden = true;
     });
@@ -170,13 +170,10 @@
     const verse = Number(match[1]);
     const verseData = chapterData.verses && chapterData.verses[String(verse)];
 
-    const details = article.querySelectorAll('.gita-details');
-    if (details.length < 2) return;
-    const wfwReveal = details[0].querySelector('.gita-reveal');
-    const transReveal = details[1].querySelector('.gita-reveal');
-    const sridTextNode = details[2] ? details[2].querySelector('.gita-reveal p') : null;
-    const englishNode = article.querySelector('.gita-commentary p');
-    if (!wfwReveal || !transReveal) return;
+    const wfwReveal = article.querySelector('.gita-word-for-word > .gita-reveal');
+    const sridTextNode = article.querySelector('.gita-controls .gita-details:not(.gita-word-for-word) .gita-reveal p[lang="sa"]');
+    const englishNode = article.querySelector('.gita-commentary-details .gita-reveal p, .gita-commentary p');
+    if (!wfwReveal) return;
 
     const gitaWfw = wfwReveal.dataset.gitaBaseHtml || wfwReveal.innerHTML;
     wfwReveal.dataset.gitaBaseHtml = gitaWfw;
@@ -185,14 +182,12 @@
       gitaWfw,
       renderPairs(sridPairs)
     );
-    transReveal.innerHTML = transReveal.dataset.gitaBaseHtml || transReveal.innerHTML;
-    transReveal.dataset.gitaBaseHtml = transReveal.innerHTML;
 
     const existingCommentary = englishNode ? (englishNode.innerText || englishNode.textContent || '') : '';
     const sridRaw = sridTextNode ? cleanSrid(sridTextNode.textContent) : '';
     const noCommentary = !sridRaw || /^no commentary\.?$/i.test(sridRaw);
     if (englishNode) {
-      const commentarySection = englishNode.closest('.gita-commentary');
+      const commentarySection = englishNode.closest('.gita-commentary-details, .gita-commentary');
       if (noCommentary) {
         englishNode.textContent = 'No commentary.';
         englishNode.classList.add('gita-no-source');
