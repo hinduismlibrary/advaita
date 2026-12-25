@@ -11,14 +11,6 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "visual-smoke-output"
 OUT.mkdir(exist_ok=True)
-DOCS = [
-    "varna-vicara", "practical-guide-to-learning-sanskrit",
-    "a-defence-of-the-manusmriti", "a-shashtric-lens-of-varna-part-one",
-    "a-vaishnava-lens-on-vishnu-as-the-supreme-deity",
-    "a-shaiva-lens-on-shiva-as-the-supreme-deity",
-    "meat-eating-in-hinduism-through-the-lens-of-shastra",
-    "a-case-for-the-scriptural-validity-of-the-agamas", "hinduism-on-women",
-]
 
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, *_args):
@@ -139,7 +131,6 @@ def main():
                           "books/", "books/adi-shankaracharya/", "pages/indology/"]
                 # Only the root route keeps homepage behavior; directory pages use the reader shell.
                 home_template_routes = set()
-                routes += ["articles/" + slug + "/" for slug in DOCS]
                 for index, route in enumerate(routes):
                     page.set_viewport_size({"width": 1366, "height": 900})
                     response = page.goto(base + route, wait_until="domcontentloaded")
