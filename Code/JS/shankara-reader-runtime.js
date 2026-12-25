@@ -209,6 +209,9 @@
     translationParagraphs.forEach(function (paragraph) { card.append(paragraph); });
     if (gloss) card.append(controls, gloss.reveal);
 
+    var extraContent = document.createElement("div");
+    extraContent.className = "gita-reveal reader-extra-content";
+
     if (unit.editionTranslation) {
       var editionTranslation = document.createElement("p");
       editionTranslation.className = "reader-edition-translation";
@@ -216,7 +219,7 @@
       editionLabel.className = "reader-note-label";
       editionLabel.textContent = "Alternate edition translation";
       editionTranslation.append(editionLabel, document.createTextNode(String(unit.editionTranslation)));
-      card.append(editionTranslation);
+      extraContent.append(editionTranslation);
     }
 
     var sourceReferences = sourceReferencesFor(unit);
@@ -227,7 +230,7 @@
       sourceReferenceLabel.className = "reader-note-label";
       sourceReferenceLabel.textContent = "Source reference";
       sourceReferenceNode.append(sourceReferenceLabel, document.createTextNode(sourceReferences));
-      card.append(sourceReferenceNode);
+      extraContent.append(sourceReferenceNode);
     }
 
     [
@@ -241,8 +244,18 @@
       noteLabel.className = "reader-note-label";
       noteLabel.textContent = entry[0];
       noteNode.append(noteLabel, document.createTextNode(String(entry[1])));
-      card.append(noteNode);
+      extraContent.append(noteNode);
     });
+
+    if (extraContent.childElementCount) {
+      var extraDetails = document.createElement("details");
+      extraDetails.className = "gita-details reader-extra-details";
+      extraDetails.setAttribute("aria-label", "Commentary and notes");
+      var extraSummary = document.createElement("summary");
+      extraSummary.textContent = "Commentary and notes";
+      extraDetails.append(extraSummary, extraContent);
+      card.append(extraDetails);
+    }
     return card;
   }
 
