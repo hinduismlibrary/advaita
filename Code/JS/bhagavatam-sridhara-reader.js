@@ -711,7 +711,7 @@
     const sridharaSanskritDetails = makeDetails('Śrīdhara Sanskrit', [sridharaScriptPair]);
     controls.appendChild(sridharaSanskritDetails);
 
-    section.append(heading, rule, originalPair, ...translationNodes, controls);
+    section.append(heading, rule, originalPair, ...translationNodes);
 
     const commentaryText = commentaryForRange(commentaryEntries, entry.start, entry.end) ||
       commentaryForRange(localCommentaryEntries, entry.start, entry.end);
@@ -722,13 +722,17 @@
         : sridharaSanskrit
           ? 'The Śrīdhara Sanskrit is retained, but its English commentary translation is not yet available.'
           : 'No Śrīdhara source block is available for this verse, so there is no English commentary translation to display.';
-    const commentaryDetails = makeDetails('Śrīdhara’s Commentary', [
-      makeParagraph(commentaryText || commentaryNote, {
-        className: commentaryText ? 'gita-commentary-text' : 'gita-commentary-note'
-      })
-    ]);
-    commentaryDetails.classList.add('gita-commentary-details');
-    controls.appendChild(commentaryDetails);
+    const commentarySection = document.createElement('section');
+    commentarySection.className = 'gita-sridhara-commentary';
+    commentarySection.setAttribute('aria-label', 'Śrīdhara’s Commentary');
+    const commentaryLabel = document.createElement('h3');
+    commentaryLabel.className = 'gita-sridhara-commentary-label';
+    commentaryLabel.textContent = 'Śrīdhara';
+    const commentaryBody = document.createElement('p');
+    commentaryBody.className = commentaryText ? 'gita-commentary-text' : 'gita-commentary-note';
+    commentaryBody.textContent = commentaryText || commentaryNote;
+    commentarySection.append(commentaryLabel, commentaryBody);
+    section.append(commentarySection, controls);
 
     return section;
   }

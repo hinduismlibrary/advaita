@@ -64,6 +64,7 @@ SUPPORTED_THEME_VERSIONS = (
     "20261224-firehymn-reader-5",
     "20261224-firehymn-reader-6",
     "20261225-script-pairs-1",
+    "20261225-bhagavatam-reader-layout-2",
 )
 SUPPORTED_THEME_PATTERN = "|".join(re.escape(version) for version in SUPPORTED_THEME_VERSIONS)
 LOADER = re.compile(
