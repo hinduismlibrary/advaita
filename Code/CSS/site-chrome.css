@@ -4960,7 +4960,7 @@ html body.vd-chrome-page.vd-chrome-page.gita-page .gita-chapter-nav {
 }
 
 
-/* Firehymn post typography for Bhāgavatam verses and their source disclosures. */
+/* Firehymn post typography and chapter rail for Bhāgavatam readers. */
 html body.vd-chrome-page.vd-chrome-page.gita-page main.site-main > .article-shell,
 html body.vd-chrome-page.vd-chrome-page.gita-page .article-body {
   box-sizing:border-box!important;
@@ -4982,6 +4982,100 @@ html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-
   background:var(--fh-bg)!important;
   color:var(--fh-fg)!important;
   font:15px/1.45 var(--fh-sans)!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .bhagavatam-reader-layout {
+  display:grid!important;
+  grid-template-columns:minmax(180px,220px) minmax(0,1fr)!important;
+  align-items:start!important;
+  gap:28px!important;
+  width:100%!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .bhagavatam-reader-sidebar {
+  position:sticky!important;
+  top:70px!important;
+  align-self:start!important;
+  box-sizing:border-box!important;
+  max-height:calc(100vh - 88px)!important;
+  overflow:auto!important;
+  padding:0 12px 8px 0!important;
+  border-right:1px solid var(--fh-rule)!important;
+  background:var(--fh-bg)!important;
+  scrollbar-width:thin!important;
+  scrollbar-color:var(--fh-faint) transparent!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .bhagavatam-reader-main {
+  min-width:0!important;
+  max-width:100%!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .bhagavatam-chapter-nav {
+  display:block!important;
+  width:100%!important;
+  margin:0!important;
+  padding:0!important;
+  color:var(--fh-fg)!important;
+  font:13px/1.35 var(--fh-sans)!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .bhagavatam-chapter-nav[hidden],
+html body.vd-chrome-page.vd-chrome-page.gita-page .bhagavatam-reader-layout.is-canto-index .bhagavatam-reader-sidebar {
+  display:none!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .bhagavatam-chapter-nav-title {
+  margin:0 0 .45rem!important;
+  padding:0!important;
+  border:0!important;
+  color:var(--fh-muted)!important;
+  font:600 12px/1.35 var(--fh-sans)!important;
+  letter-spacing:.04em!important;
+  text-transform:uppercase!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .bhagavatam-chapter-list {
+  display:block!important;
+  columns:1!important;
+  margin:0!important;
+  padding:0!important;
+  list-style:none!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .bhagavatam-chapter-list li {
+  margin:0!important;
+  padding:0!important;
+  list-style:none!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .bhagavatam-chapter-list a {
+  display:block!important;
+  margin:0!important;
+  padding:3px 7px!important;
+  border-left:2px solid transparent!important;
+  border-radius:0 3px 3px 0!important;
+  background:transparent!important;
+  color:var(--fh-accent)!important;
+  font:400 13px/1.35 var(--fh-sans)!important;
+  text-decoration:none!important;
+  overflow-wrap:anywhere!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .bhagavatam-chapter-list a:hover {
+  background:var(--fh-hover)!important;
+  text-decoration:underline!important;
+  text-underline-offset:2px!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .bhagavatam-chapter-list a[aria-current="page"] {
+  border-left-color:var(--fh-accent)!important;
+  background:var(--fh-hover)!important;
+  color:var(--fh-fg)!important;
+  font-weight:600!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .bhagavatam-chapter-nav-footer {
+  margin:12px 0 0!important;
+  padding:8px 7px 0!important;
+  border-top:1px solid var(--fh-rule)!important;
+  font:12px/1.4 var(--fh-sans)!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .bhagavatam-chapter-nav-footer a {
+  color:var(--fh-muted)!important;
+  text-decoration:none!important;
+}
+html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .bhagavatam-chapter-nav-footer a:hover {
+  color:var(--fh-fg)!important;
+  text-decoration:underline!important;
 }
 html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .gita-verse {
   margin:0 0 1rem!important;
@@ -5014,47 +5108,49 @@ html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-
   background:transparent!important;
 }
 html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .gita-script-pair {
-  display:grid!important;
-  grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  align-items:start!important;
-  gap:clamp(12px,2vw,24px)!important;
+  display:flex!important;
+  align-items:flex-start!important;
+  justify-content:flex-start!important;
+  flex-wrap:nowrap!important;
+  gap:12px!important;
   width:100%!important;
   max-width:100%!important;
-  margin:0 0 .7em!important;
+  margin:0 0 .55em!important;
 }
 html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .gita-script-pair > .gita-sanskrit,
 html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .gita-script-pair > .gita-transliteration {
   display:block!important;
   box-sizing:border-box!important;
-  width:100%!important;
+  flex:0 1 auto!important;
+  width:auto!important;
   min-width:0!important;
-  max-width:none!important;
+  max-width:calc((100% - 12px)/2)!important;
   margin:0!important;
   padding:0!important;
   background:transparent!important;
+  color:var(--fh-muted)!important;
   text-align:left!important;
   white-space:pre-wrap!important;
   overflow-wrap:anywhere!important;
+  font:400 14px/1.45 var(--fh-sans)!important;
 }
 html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .gita-script-pair > .gita-sanskrit {
-  color:var(--fh-fg)!important;
-  font:400 1.12em/1.6 "Kohinoor Devanagari","Nirmala UI","Noto Sans Devanagari","Mangal",var(--fh-sans)!important;
+  font-family:"Kohinoor Devanagari","Nirmala UI","Noto Sans Devanagari","Mangal",var(--fh-sans)!important;
 }
 html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .gita-script-pair > .gita-transliteration {
-  color:var(--fh-muted)!important;
-  font:italic 400 15px/1.45 var(--fh-sans)!important;
+  font-style:italic!important;
 }
 html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .gita-translation-group,
 html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .gita-sridhara-commentary {
   max-width:100%!important;
-  margin:.65em 0 .85em!important;
+  margin:.55em 0 .7em!important;
   padding:0!important;
   border:0!important;
   background:transparent!important;
   color:var(--fh-fg)!important;
 }
 html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] :is(.gita-section-label,.gita-sridhara-commentary-label) {
-  margin:0 0 .28em!important;
+  margin:0 0 .25em!important;
   padding:0!important;
   border:0!important;
   background:transparent!important;
@@ -5067,7 +5163,7 @@ html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-
 html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .gita-commentary-text,
 html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .gita-commentary-note {
   max-width:72ch!important;
-  margin:0 0 .45em!important;
+  margin:0 0 .4em!important;
   padding:0!important;
   border:0!important;
   background:transparent!important;
@@ -5078,7 +5174,7 @@ html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-
   overflow-wrap:anywhere!important;
 }
 html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .gita-sridhara-commentary {
-  margin-top:.85em!important;
+  margin-top:.75em!important;
   padding-left:.8em!important;
   border-left:2px solid var(--fh-rule)!important;
 }
@@ -5165,10 +5261,35 @@ html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-
   color:var(--fh-fg)!important;
   font:400 14px/1.45 var(--fh-sans)!important;
 }
+@media(max-width:760px){
+  html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .bhagavatam-reader-layout {
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:0!important;
+  }
+  html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .bhagavatam-reader-sidebar {
+    top:58px!important;
+    z-index:8!important;
+    max-height:32vh!important;
+    margin:0 0 14px!important;
+    padding:6px 0 8px!important;
+    border-right:0!important;
+    border-bottom:1px solid var(--fh-rule)!important;
+  }
+  html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .bhagavatam-chapter-list {
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:0 6px!important;
+  }
+}
 @media(max-width:560px){
   html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .gita-script-pair {
-    grid-template-columns:minmax(0,1fr)!important;
-    gap:4px!important;
-    margin-bottom:.65em!important;
+    flex-direction:column!important;
+    gap:2px!important;
+    margin-bottom:.45em!important;
+  }
+  html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .gita-script-pair > .gita-sanskrit,
+  html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader] .gita-script-pair > .gita-transliteration {
+    max-width:100%!important;
+    width:100%!important;
   }
 }
