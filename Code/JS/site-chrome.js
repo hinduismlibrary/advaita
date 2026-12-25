@@ -805,21 +805,23 @@ function constrainReaderMain(){
   const body=document.body;
   const main=document.querySelector("main.site-main")||document.querySelector("main");
   if(!main)return false;
+  const wideScripture=body.matches("body.gita-page, body.article-standard-page.advaita-standard-reader")
+    ||!!body.querySelector(".bp-reader,.mmk-content,.sutra-unit,.sb-chapter-shell");
   body.style.setProperty("display","block","important");
   body.style.setProperty("box-sizing","border-box","important");
   body.style.setProperty("width","100%","important");
-  body.style.setProperty("max-width","64rem","important");
+  body.style.setProperty("max-width",wideScripture?"none":"64rem","important");
   body.style.setProperty("min-width","0","important");
   body.style.setProperty("margin","0 auto","important");
   body.style.setProperty("padding","0 1.25rem 2.5rem","important");
   main.style.setProperty("box-sizing","border-box","important");
-  main.style.setProperty("width","calc(100% + 2.5rem)","important");
-  main.style.setProperty("max-width","64rem","important");
+  main.style.setProperty("width",wideScripture?"100%":"calc(100% + 2.5rem)","important");
+  main.style.setProperty("max-width",wideScripture?"1320px":"64rem","important");
   main.style.setProperty("min-width","0","important");
   main.style.setProperty("padding-left","1.25rem","important");
   main.style.setProperty("padding-right","1.25rem","important");
-  main.style.setProperty("margin-left","-1.25rem","important");
-  main.style.setProperty("margin-right","-1.25rem","important");
+  main.style.setProperty("margin-left",wideScripture?"auto":"-1.25rem","important");
+  main.style.setProperty("margin-right",wideScripture?"auto":"-1.25rem","important");
   return true;
 }
 function docsTocLinks(root){return root?[...root.querySelectorAll("a[href]")]:[]}
