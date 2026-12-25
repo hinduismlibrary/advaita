@@ -905,3 +905,32 @@ body.gita-page .gita-contents a { color: #8aa9ff !important; }
   body.gita-page .gita-sanskrit { font-size: 18px !important; }
   body.gita-page .gita-translation { font-size: 15px !important; }
 }
+
+
+/* Place Purāṇa Devanāgarī and IAST side by side in each verse. */
+body.gita-page.vp-book-1 article.gita-verse>.scripture-script-pair,
+body.gita-page article.gita-verse>.scripture-script-pair{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ align-items:start!important;
+ gap:clamp(16px,2.5vw,34px)!important;
+ width:100%!important;
+ max-width:1180px!important;
+ margin:14px auto 18px!important;
+}
+body.gita-page.vp-book-1 article.gita-verse>.scripture-script-pair>.gita-sanskrit,
+body.gita-page.vp-book-1 article.gita-verse>.scripture-script-pair>.gita-transliteration,
+body.gita-page article.gita-verse>.scripture-script-pair>.gita-sanskrit,
+body.gita-page article.gita-verse>.scripture-script-pair>.gita-transliteration{
+ display:block!important;
+ width:100%!important;
+ max-width:none!important;
+ min-width:0!important;
+ margin:0!important;
+ text-align:left!important;
+ overflow-wrap:anywhere!important;
+}
+@media(max-width:760px){
+ body.gita-page.vp-book-1 article.gita-verse>.scripture-script-pair,
+ body.gita-page article.gita-verse>.scripture-script-pair{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+}

@@ -122,3 +122,36 @@ body.gita-page .mmk-original-sanskrit,
 body.gita-page .mmk-sanskrit-original .mmk-original-sanskrit {
   color: #e7e7e9 !important;
 }
+
+
+/* Devanāgarī and IAST are displayed as a paired source block. */
+body.gita-page .mmk-verse .mmk-script-pair{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ align-items:start!important;
+ gap:clamp(16px,2.5vw,34px)!important;
+ width:100%!important;
+ max-width:1180px!important;
+ margin:14px auto 18px!important;
+}
+body.gita-page .mmk-verse .mmk-script-pair>.mmk-root-devanagari,
+body.gita-page .mmk-verse .mmk-script-pair>.mmk-root-iast{
+ display:block!important;
+ width:100%!important;
+ max-width:none!important;
+ min-width:0!important;
+ margin:0!important;
+ text-align:left!important;
+ white-space:pre-line!important;
+ overflow-wrap:anywhere!important;
+}
+body.gita-page .mmk-verse .mmk-script-pair>.mmk-root-devanagari{
+ color:#e7e7e9!important;
+ font:500 18px/1.7 "Noto Serif Devanagari","Noto Serif",serif!important;
+}
+body.gita-page .mmk-verse .mmk-script-pair>.mmk-root-iast{
+ color:#a7a8ad!important;
+ font:italic 15px/1.65 "Noto Serif",Georgia,serif!important;
+}
+@media(max-width:760px){body.gita-page .mmk-verse .mmk-script-pair{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}}
+

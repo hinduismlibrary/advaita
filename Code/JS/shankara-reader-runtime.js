@@ -184,25 +184,10 @@
     devanagariText.textContent = String(unit.deva || "");
     sanskrit.append(devanagariText);
 
-    var transliterationButton = document.createElement("button");
-    transliterationButton.className = "reader-transliteration-toggle";
-    transliterationButton.type = "button";
-    transliterationButton.textContent = "Show transliteration";
-    transliterationButton.setAttribute("aria-expanded", "false");
-
     var iast = document.createElement("p");
     iast.className = "reader-inline-iast";
     iast.lang = "sa-Latn";
-    iast.id = card.id + "-transliteration";
-    iast.hidden = true;
     iast.textContent = String(unit.iast || "");
-    transliterationButton.setAttribute("aria-controls", iast.id);
-    transliterationButton.addEventListener("click", function () {
-      var expanded = transliterationButton.getAttribute("aria-expanded") !== "true";
-      transliterationButton.setAttribute("aria-expanded", String(expanded));
-      transliterationButton.textContent = expanded ? "Hide transliteration" : "Show transliteration";
-      iast.hidden = !expanded;
-    });
 
     var translationParagraphs = String(unit.translation || "").split(/\n\s*\n+/).map(function (text) {
       var paragraph = document.createElement("p");
@@ -211,16 +196,18 @@
       return paragraph;
     }).filter(function (paragraph) { return paragraph.textContent; });
 
+    var originalPair = document.createElement("div");
+    originalPair.className = "scripture-script-pair shankara-script-pair";
+    originalPair.append(sanskrit, iast);
+
     var controls = document.createElement("div");
     controls.className = "reader-disclosure-actions";
-    controls.append(transliterationButton);
     var gloss = makeGloss(unit.gloss, card.id);
     if (gloss) controls.append(gloss.toggle);
 
-    card.append(reference, sanskrit, iast);
+    card.append(reference, originalPair);
     translationParagraphs.forEach(function (paragraph) { card.append(paragraph); });
-    card.append(controls);
-    if (gloss) card.append(gloss.reveal);
+    if (gloss) card.append(controls, gloss.reveal);
 
     if (unit.editionTranslation) {
       var editionTranslation = document.createElement("p");

@@ -1174,3 +1174,28 @@ body.post-page:has(.sutra-unit) .sutra-unit h3 {
   color: #56aeb0 !important;
 }
 body.post-page:has(.sutra-unit) .sutra-unit a { color: #8aa9ff !important; }
+
+
+/* Original Sanskrit appears in Devanāgarī and IAST together across scripture readers. */
+.scripture-script-pair{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-items:start!important;
+  gap:clamp(16px,2.5vw,34px)!important;
+  width:100%!important;
+  max-width:1180px!important;
+  margin:14px auto 18px!important;
+}
+.scripture-script-pair>*{
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+  text-align:left!important;
+  overflow-wrap:anywhere!important;
+}
+.scripture-script-pair [lang="sa-Latn"]{font-style:italic!important}
+@media(max-width:760px){
+  .scripture-script-pair{grid-template-columns:minmax(0,1fr)!important;gap:8px!important;margin:10px auto 15px!important}
+}

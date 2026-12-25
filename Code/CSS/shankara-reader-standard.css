@@ -291,3 +291,28 @@ body.article-standard-page.advaita-standard-reader #chapter-reader details summa
   color: #d7d8dc !important;
 }
 body.article-standard-page.advaita-standard-reader #chapter-reader a { color: #8aa9ff !important; }
+
+
+/* Keep each root-text block beside its IAST transcription. */
+body.article-standard-page.advaita-standard-reader #chapter-reader #chapter-content>.shankara-verse>.shankara-script-pair{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-items:start!important;
+  gap:clamp(16px,2.5vw,34px)!important;
+  width:100%!important;
+  margin:0 0 12px!important;
+}
+body.article-standard-page.advaita-standard-reader #chapter-reader #chapter-content>.shankara-verse>.shankara-script-pair>.gita-sanskrit,
+body.article-standard-page.advaita-standard-reader #chapter-reader #chapter-content>.shankara-verse>.shankara-script-pair>.reader-inline-iast{
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+  text-align:left!important;
+  overflow-wrap:anywhere!important;
+}
+body.article-standard-page.advaita-standard-reader #chapter-reader #chapter-content>.shankara-verse>.shankara-script-pair>.reader-inline-iast{font:italic 400 15px/1.6 Merriweather,Georgia,serif!important;color:#68635d!important}
+@media(max-width:760px){body.article-standard-page.advaita-standard-reader #chapter-reader #chapter-content>.shankara-verse>.shankara-script-pair{grid-template-columns:minmax(0,1fr)!important;gap:7px!important}}
+

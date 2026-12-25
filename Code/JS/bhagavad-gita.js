@@ -1220,23 +1220,20 @@
       renderWordMeaningRows(wordMeaning, 'No word-for-word meaning is supplied separately in the pinned source record.') +
       '</div></details>';
     const hasTransliteration = !!transliteration && !/unavailable in the source/i.test(transliteration);
-    const transliterationPanelId = verseId + '-transliteration-panel';
-    const transliterationMarkup = '<details class="gita-details gita-transliteration-details" data-transliteration-source="' +
-      esc(d.transliterationSourceUrl || '') + '" data-transliteration-loaded="' + (hasTransliteration ? 'true' : 'false') + '">' +
-      '<summary aria-controls="' + transliterationPanelId + '" aria-expanded="false">Transliteration</summary>' +
-      '<div class="gita-reveal" id="' + transliterationPanelId + '"><p class="gita-transliteration" lang="sa-Latn">' +
-      (hasTransliteration ? '<em>' + transliteration + '</em>' : '') + '</p></div></details>';
+    const transliterationMarkup = '<p class="gita-transliteration" lang="sa-Latn"><em>' +
+      (hasTransliteration ? transliteration : (rootText ? lines(devanagariToIast(rootText)) : '')) +
+      '</em></p>';
 
     return '<article class="gita-verse" id="' + verseId + '">' +
       '<h2><span>BG</span> ' + chapter + '.' + n + '</h2><hr class="gita-verse-rule">' +
-      '<div class="gita-sanskrit" lang="sa-Deva">' + rootLines + '</div>' +
-      transliterationMarkup +
+      '<div class="scripture-script-pair gita-script-pair"><div class="gita-sanskrit" lang="sa-Deva">' + rootLines + '</div>' +
+      transliterationMarkup + '</div>' +
       translationPanel +
       '<div class="gita-controls">' +
       wordMeaningPanel +
       (sridhara ? '<details class="gita-details"><summary aria-controls="' + sridharaPanelId + '" aria-expanded="false">Śrīdhara Sanskrit' +
         (sridhara.start !== sridhara.end ? ' (' + chapter + '.' + sridhara.start + '–' + sridhara.end + ')' : '') +
-        '</summary><div class="gita-reveal" id="' + sridharaPanelId + '"><p lang="sa">' + commentary + '</p></div></details>' : '') +
+        '</summary><div class="gita-reveal" id="' + sridharaPanelId + '"><div class="scripture-script-pair gita-script-pair"><p lang="sa-Deva">' + commentary + '</p><p class="gita-transliteration" lang="sa-Latn"><em>' + lines(devanagariToIast(sridhara.sc)) + '</em></p></div></div></details>' : '') +
       '</div>' +
       (sridhara ? '<details class="gita-details gita-commentary-details"><summary>Śrīdhara’s Commentary</summary><div class="gita-reveal"><p>' + translatedCommentary + '</p></div></details>' : '') +
       '</article>';
@@ -1247,29 +1244,6 @@
       '<nav class="gita-chapter-nav" aria-label="Chapter navigation"><a class="gita-nav-all" href="/advaita/pages/bhagavad-gita/">All chapters</a>' + (chapter > 1 ? '<a class="gita-nav-prev" href="/advaita/articles/bhagavad-gita-chapter-' + (chapter - 1) + '/">← Previous</a>' : '') + (chapter < 18 ? '<a class="gita-nav-next" href="/advaita/articles/bhagavad-gita-chapter-' + (chapter + 1) + '/">Next chapter →</a>' : '') + '</nav>' +
       '<details class="gita-contents"><summary>Verse index</summary><ol>' + data.map((d) => '<li><a href="#gita-' + chapter + '-' + d.verse + '">Verse ' + d.verse + '</a></li>').join('') + '</ol></details>' +
       data.map((d) => makeVerse(d, meanings, sourceMode)).join('');
-    root.querySelectorAll('details.gita-transliteration-details').forEach((details) => {
-      const summary = details.querySelector('summary');
-      if (details.dataset.transliterationLoaded === 'true') return;
-      details.addEventListener('toggle', async () => {
-        if (summary) summary.setAttribute('aria-expanded', String(details.open));
-        if (!details.open || details.dataset.transliterationLoaded === 'true' || details.dataset.transliterationLoading === 'true') return;
-        const output = details.querySelector('.gita-transliteration');
-        const sourceUrl = details.dataset.transliterationSource;
-        if (!output || !sourceUrl) return;
-        details.dataset.transliterationLoading = 'true';
-        output.textContent = 'Loading transliteration…';
-        try {
-          const source = await fetchJson(sourceUrl);
-          const value = cleanApiTransliteration(source.transliteration);
-          output.innerHTML = value ? '<em>' + lines(value) + '</em>' : 'Transliteration unavailable in this source record.';
-          details.dataset.transliterationLoaded = 'true';
-        } catch (_error) {
-          output.textContent = 'Could not load transliteration. Close and reopen to retry.';
-        } finally {
-          delete details.dataset.transliterationLoading;
-        }
-      });
-    });
     window.VDInitDocsToc?.();
   };
 

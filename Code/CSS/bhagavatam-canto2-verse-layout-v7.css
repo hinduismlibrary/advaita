@@ -28,3 +28,37 @@
 .canto-2-verse-layout .sb-commentary>strong:first-child,.canto-2-verse-layout .sb-commentary-label{display:block!important;margin-bottom:6px!important;color:#65516f!important;font-family:Vollkorn,Georgia,serif!important;font-size:18px!important;font-weight:500!important}
 .canto-2-verse-layout .sb-sridhara-legacy-sense{display:none!important}
 @media(max-width:780px){.canto-2-verse-layout .article-body{width:100%!important}.canto-2-verse-layout .empyrean-bhagavatam-rebuild>div>div,.canto-2-verse-layout .empyrean-bhagavatam-rebuild-part>div,.canto-2-verse-layout .empyrean-bhagavatam-rebuild-part>.sb-panel,.canto-2-verse-layout .empyrean-bhagavatam-rebuild-part .sb-inner,.canto-2-verse-layout .sb-verse-section,.canto-2-verse-layout section[aria-labelledby^="sb-"]{width:100%!important;max-width:100%!important;padding-left:0!important;padding-right:0!important}.canto-2-verse-layout .empyrean-bhagavatam-rebuild h1{font-size:38px!important;line-height:1.1!important}.canto-2-verse-layout h2[id^="chapter-"],.canto-2-verse-layout .sb-chapter{margin-top:46px!important;font-size:25px!important}.canto-2-verse-layout h3[id^="sb-"],.canto-2-verse-layout .sb-verse{font-size:21px!important}.canto-2-verse-layout .sb-verse-section,.canto-2-verse-layout section[aria-labelledby^="sb-"]{padding:30px 0 34px!important}.canto-2-verse-layout .sb-devanagari,.canto-2-verse-layout .sb-dev,.canto-2-verse-layout .sb-verse-section>div[lang="sa-Deva"],.canto-2-verse-layout .sb-verse-section>div[lang="sa"]{font-size:18.5px!important;line-height:1.7!important}.canto-2-verse-layout .sb-translation{padding-left:13px!important;font-size:15.8px!important;line-height:1.72!important}.canto-2-verse-layout .sb-details{width:100%!important}.canto-2-verse-layout .sb-details>summary{display:flex!important;width:100%!important;min-height:42px!important;justify-content:space-between!important;padding:9px 11px!important;font-size:13px!important}.canto-2-verse-layout .sb-commentary{padding-left:13px!important;font-size:15.5px!important;line-height:1.72!important}}
+
+
+/* Keep the Bhāgavatam verse and its IAST aligned as two original-script columns. */
+.canto-2-verse-layout .sb-script-pair{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-items:start!important;
+  gap:clamp(16px,2.5vw,34px)!important;
+  width:100%!important;
+  max-width:652px!important;
+  margin:14px auto 18px!important;
+}
+.canto-2-verse-layout .sb-script-pair>.sb-devanagari,
+.canto-2-verse-layout .sb-script-pair>.sb-dev,
+.canto-2-verse-layout .sb-script-pair>.sb-transliteration,
+.canto-2-verse-layout .sb-script-pair>.sb-bhagavatam-transliteration-content,
+.canto-2-verse-layout .sb-script-column{
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+  text-align:left!important;
+  overflow-wrap:anywhere!important;
+}
+.canto-2-verse-layout .sb-script-pair .sb-devanagari,
+.canto-2-verse-layout .sb-script-pair .sb-dev{font-size:18px!important;line-height:1.7!important}
+.canto-2-verse-layout .sb-script-pair .sb-transliteration,
+.canto-2-verse-layout .sb-script-pair .sb-bhagavatam-transliteration-content,
+.canto-2-verse-layout .sb-script-column-iast{color:#a7a8ad!important;font-style:italic!important;font-size:14px!important;line-height:1.68!important}
+.canto-2-verse-layout .sb-sridhara-script-pair{margin-top:12px!important}
+@media(max-width:760px){.canto-2-verse-layout .sb-script-pair{grid-template-columns:minmax(0,1fr)!important;gap:8px!important;margin:10px auto 14px!important}}
+

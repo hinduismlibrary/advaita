@@ -70,25 +70,24 @@
     let transliteration=verse.querySelector('.bp-reader-panel[data-bp-panel="transliteration"],.bp-transliteration-panel');
     const sa=verse.querySelector('.bp-sa');
     const text=sa?devToIast(sourceText(sa)):'';
-    if(!transliteration&&text){
-      transliteration=document.createElement('div');
-      transliteration.className='bp-reader-panel bp-transliteration-panel';
-      transliteration.dataset.bpPanel='transliteration';
-      const paragraph=document.createElement('p');
-      paragraph.className='bp-transliteration';
-      paragraph.lang='sa-Latn';
-      paragraph.textContent=text;
-      transliteration.append(paragraph);
-      const controls=verse.querySelector('.bp-reader-controls');
-      const wordPanel=verse.querySelector('.bp-reader-panel[data-bp-panel="word-for-word"]');
-      if(controls)controls.after(transliteration);
-      else if(wordPanel)wordPanel.before(transliteration);
-      else verse.append(transliteration);
+    let iast=verse.querySelector('.bp-transliteration');
+    if(!iast&&text){
+      iast=document.createElement('p');
+      iast.className='bp-transliteration';
+      iast.lang='sa-Latn';
+      iast.textContent=text;
     }
-    if(transliteration){
-      transliteration.dataset.bpPanel='transliteration';
-      transliteration.classList.add('bp-reader-panel','bp-transliteration-panel');
-      if(!transliteration.id&&verse.id)transliteration.id=verse.id+'-transliteration';
+    if(iast&&sa){
+      iast.lang='sa-Latn';
+      let pair=verse.querySelector(':scope > .bp-script-pair');
+      if(!pair){
+        pair=document.createElement('div');
+        pair.className='scripture-script-pair bp-script-pair';
+        sa.before(pair);
+      }
+      pair.append(sa,iast);
+      transliteration?.remove();
+      transliteration=null;
     }
     let wordPanel=verse.querySelector('.bp-reader-panel[data-bp-panel="word-for-word"],.bp-wfw-panel');
     if(wordPanel){
@@ -98,7 +97,7 @@
     }
     const hasWords=Boolean(wordPanel&&wordPanel.textContent.trim());
     let controls=verse.querySelector('.bp-reader-controls');
-    if(!controls&&((transliteration&&text)||hasWords)){
+    if(!controls&&hasWords){
       controls=document.createElement('div');
       controls.className='bp-reader-controls';
       controls.setAttribute('role','group');
@@ -107,15 +106,8 @@
       else if(sa)sa.after(controls);
       else verse.prepend(controls);
     }
-    let transliterationButton=verse.querySelector('.bp-reader-toggle[data-bp-view="transliteration"],.bp-reader-toggle[data-bp-view="translation"]');
-    if(!transliterationButton&&controls&&(transliteration&&text)){
-      transliterationButton=document.createElement('button');
-      transliterationButton.className='bp-reader-toggle';
-      transliterationButton.type='button';
-      transliterationButton.dataset.bpView='transliteration';
-      transliterationButton.textContent='Transliteration';
-      controls.insertBefore(transliterationButton,controls.firstChild);
-    }
+    const transliterationButton=verse.querySelector('.bp-reader-toggle[data-bp-view="transliteration"],.bp-reader-toggle[data-bp-view="translation"]');
+    transliterationButton?.remove();
     let wordButton=verse.querySelector('.bp-reader-toggle[data-bp-view="word-for-word"]');
     if(!wordButton&&controls&&hasWords){
       wordButton=document.createElement('button');
@@ -125,20 +117,13 @@
       wordButton.textContent='Word for Word';
       controls.append(wordButton);
     }
-    if(transliterationButton){
-      transliterationButton.dataset.bpView='transliteration';
-      if(transliterationButton.textContent!=='Transliteration')transliterationButton.textContent='Transliteration';
-      transliterationButton.disabled=!(transliteration&&text);
-      if(transliteration&&transliteration.id)transliterationButton.setAttribute('aria-controls',transliteration.id);
-      transliterationButton.setAttribute('aria-disabled',String(transliterationButton.disabled));
-    }
     if(wordButton){
       if(wordButton.textContent!=='Word for Word')wordButton.textContent='Word for Word';
       wordButton.disabled=!hasWords;
       if(wordPanel&&wordPanel.id)wordButton.setAttribute('aria-controls',wordPanel.id);
       wordButton.setAttribute('aria-disabled',String(wordButton.disabled));
     }
-    [transliterationButton,wordButton].filter(Boolean).forEach(button=>{
+    [wordButton].filter(Boolean).forEach(button=>{
       if(button.__bpControlBound)return;
       button.__bpControlBound=true;
       button.addEventListener('click',event=>{

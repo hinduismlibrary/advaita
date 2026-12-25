@@ -96,11 +96,12 @@ window.renderBhavishyaLiveChapter=async function(config,translations){
         const id='bp-1-'+config.chapter+'-'+v.n;
         const defaultView='';
         const sanskrit=sa?'<div class="bp-sa" lang="sa"><strong>'+br(sa)+'</strong></div>':'';
-        const controls='<div class="bp-reader-controls" role="group" aria-label="Verse view"><button class="bp-reader-toggle'+(defaultView==='transliteration'?' is-active':'')+'" type="button" data-bp-view="transliteration" aria-pressed="'+String(defaultView==='transliteration')+'"'+(sa?'':' disabled aria-disabled="true"')+'>Transliteration</button><button class="bp-reader-toggle'+(defaultView==='word-for-word'?' is-active':'')+'" type="button" data-bp-view="word-for-word" aria-pressed="'+String(defaultView==='word-for-word')+'"'+(wfw?'':' disabled aria-disabled="true"')+'>Word for Word</button></div>';
+        const transliteration=sa?'<p class="bp-transliteration" lang="sa-Latn">'+br(devToIast(sa))+'</p>':'';
+        const originalPair=sa?'<div class="scripture-script-pair bp-script-pair">'+sanskrit+transliteration+'</div>':'';
+        const controls='<div class="bp-reader-controls" role="group" aria-label="Verse view"><button class="bp-reader-toggle'+(defaultView==='word-for-word'?' is-active':'')+'" type="button" data-bp-view="word-for-word" aria-pressed="'+String(defaultView==='word-for-word')+'"'+(wfw?'':' disabled aria-disabled="true"')+'>Word for Word</button></div>';
         const translationPanel=en?'<div class="bp-reader-panel bp-english-panel" id="'+id+'-english" data-bp-panel="english"><p class="bp-en" lang="en">'+esc(en)+'</p></div>':'';
-        const transliterationPanel=sa?'<div class="bp-reader-panel bp-transliteration-panel" id="'+id+'-transliteration" data-bp-panel="transliteration"'+(defaultView==='transliteration'?'':' hidden')+'><p class="bp-transliteration" lang="sa-Latn">'+br(devToIast(sa))+'</p></div>':'';
         const wfwPanel='<div class="bp-reader-panel bp-wfw-panel" id="'+id+'-word-for-word" data-bp-panel="word-for-word"'+(defaultView==='word-for-word'?'':' hidden')+'>'+(wfw?'<div class="wfw-map" lang="en">'+br(wfw)+'</div>':'')+'</div>';
-        return '<section class="bp-verse" id="'+id+'"><h3>BP 1.'+config.chapter+'.'+v.n+'</h3><hr>'+sanskrit+translationPanel+controls+transliterationPanel+wfwPanel+'</section>';
+        return '<section class="bp-verse" id="'+id+'"><h3>BP 1.'+config.chapter+'.'+v.n+'</h3><hr>'+originalPair+translationPanel+controls+wfwPanel+'</section>';
       }).join('');
       mount.querySelector('.bp-reader').innerHTML=cards;
     };

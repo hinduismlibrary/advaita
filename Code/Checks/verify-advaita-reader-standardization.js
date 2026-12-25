@@ -107,11 +107,11 @@ if (!chapterPage.includes("reader-jump-form") || !runtime.includes("jumpInput.ma
 if (chapterPage.includes("chapter-list") || chapterPage.includes("work-author") || runtime.includes("Text source, authorship, and translation credit")) fail("The reader still includes the old contents list or metadata boilerplate.");
 const brahmaLegacyPage = read(path.join(site, "books/adi-shankaracharya/brahma-siddhi/index.html"));
 if (!brahmaLegacyPage.includes("book-contents.html") || brahmaLegacyPage.includes("book-chapter.html?work=brahma-siddhi&amp;full=1")) fail("Brahmasiddhi's default route still opens the entire work at once.");
-if (!runtime.includes('translationParagraphs.forEach(function (paragraph) { card.append(paragraph); })') || !runtime.includes('reference.textContent = readerNumber') || !runtime.includes('transliterationButton.textContent = "Show transliteration"') || !runtime.includes('toggle.textContent = "Word for Word"') || !runtime.includes('controls.append(gloss.toggle)')) fail("Reader verse order, visible references, or paired disclosures have changed.");
+if (!runtime.includes('translationParagraphs.forEach(function (paragraph) { card.append(paragraph); })') || !runtime.includes('reference.textContent = readerNumber') || !runtime.includes('originalPair.className = "scripture-script-pair shankara-script-pair"') || !runtime.includes('originalPair.append(sanskrit, iast)') || !runtime.includes('toggle.textContent = "Word for Word"') || !runtime.includes('controls.append(gloss.toggle)')) fail("Reader verse order, visible references, or paired Sanskrit scripts have changed.");
 for (const preserved of ["editionTranslation", "editorialNote", "sourceNote", "sourceNumbers"]) {
   if (!runtime.includes(preserved)) fail(`Reader no longer preserves the ${preserved} source-data field.`);
 }
-if (!styles.includes("display:block!important;width:100%!important;max-width:none!important")) fail("The reader does not use the full available width.");
+if (!styles.includes("display:block!important;width:100%!important;max-width:none!important") || !styles.includes(".shankara-script-pair")) fail("The reader does not use the full available width or paired script layout.");
 if (styles.includes("border-left:2px solid #a5a9aa") || !styles.includes(".reader-disclosure-actions>button")) fail("The translation rule or matched disclosure controls have returned.");
 if (styles.includes(".side-toc") || styles.includes(".advaita-mobile-contents-toggle") || styles.includes(".reader-citation-details")) fail("The reader still contains sidebar or citation boilerplate styling.");
 if (!styles.includes(".reader-edition-translation")) fail("Alternate edition translations have no shared reader styling.");

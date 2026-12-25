@@ -101,7 +101,7 @@ function sanskritPair(value){
   if(!devanagari)return empty();
   const details=make('details','sanskrit-reveal');
   const summary=make('summary',null,'Show Sanskrit');
-  const pair=make('div','sanskrit-pair');
+  const pair=make('div','scripture-script-pair sanskrit-pair');
   const source=make('p','sanskrit-text',cleanSanskrit(devanagari));
   source.lang='sa-Deva';
   pair.append(source);

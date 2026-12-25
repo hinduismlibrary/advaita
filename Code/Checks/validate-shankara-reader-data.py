@@ -15,11 +15,12 @@ ROOT = Path(__file__).resolve().parents[3]
 DATA_DIR = ROOT / "site/assets/data/shankara"
 BOOK_DIR = ROOT / "site/books/adi-shankaracharya"
 READER_JS = ROOT / "site/assets/js/shankara-reader.js"
+READER_RUNTIME_JS = ROOT / "site/assets/js/shankara-reader-runtime.js"
 NAVIGATION_JS = ROOT / "site/assets/js/shankara-reader-navigation.js"
 CONTENTS_HTML = BOOK_DIR / "book-contents.html"
 ROOT_INDEX = BOOK_DIR / "index.html"
 STOTRAM_INDEX = BOOK_DIR / "stotrams/index.html"
-STYLE_CSS = ROOT / "site/assets/css/shankara-books.css"
+STYLE_CSS = ROOT / "site/assets/css/shankara-reader-standard.css"
 DEVANAGARI = re.compile(r"[\u0900-\u097f]")
 LATIN = re.compile(r"[A-Za-z]")
 GENERIC_SECTION = re.compile(r"^(?:chapter|section|part|verses?)\s+\S+$", re.I)
@@ -93,6 +94,7 @@ def inventory_links(markup: str) -> tuple[dict[str, list[str]], set[str]]:
 
 def main() -> int:
     reader_js = text(READER_JS)
+    runtime_js = text(READER_RUNTIME_JS)
     navigation_js = text(NAVIGATION_JS)
     contents_html = text(CONTENTS_HTML)
     css = text(STYLE_CSS)
@@ -335,12 +337,14 @@ def main() -> int:
     if "window.location.replace(readerUrl)" in contents_html:
         error("the contents page still redirects short works past their contents list")
 
+    if 'originalPair.className = "scripture-script-pair shankara-script-pair"' not in runtime_js or "originalPair.append(sanskrit, iast)" not in runtime_js:
+        error("the shared reader does not render Devanāgarī and IAST together")
     if not re.search(
-        r"\.shankara-study-button-row[^{]*\{[^}]*gap\s*:\s*0!important",
+        r"\.shankara-script-pair[^{]*\{[^}]*grid-template-columns\s*:\s*repeat\(2,minmax\(0,1fr\)\)!important",
         css,
         re.S,
     ):
-        error("the shared transliteration/word-gloss button row lacks the zero-gap rule")
+        error("the shared reader does not style both original scripts side by side")
 
     if errors:
         for message in errors:
@@ -358,7 +362,7 @@ def main() -> int:
     print("PASS: all units satisfy the reader loader and have Sanskrit, English, IAST, and word glosses.")
     print("PASS: verse texts use one source verse per card; numbered prose passage groups remain explicit.")
     print("PASS: named numeric contents ranges have no gaps or overlaps where directly comparable.")
-    print("PASS: shared transliteration and word-gloss buttons have zero gap.")
+    print("PASS: Devanāgarī and IAST appear together; word gloss controls remain available.")
     return 0
 
 
