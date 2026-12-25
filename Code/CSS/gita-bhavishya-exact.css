@@ -556,7 +556,7 @@ body.gita-page .scripture-script-pair>.gita-transliteration{font-size:15px!impor
 
 
 /* Keep the main Bhāgavatam scripts together, then show the English text and Śrīdhara below. */
-body.gita-page .gita-script-pair {
+body.gita-page .gita-content[data-bhagavatam-reader] .gita-script-pair {
   display:grid!important;
   grid-template-columns:repeat(2,minmax(0,1fr))!important;
   gap:clamp(16px,2.5vw,34px)!important;
@@ -565,8 +565,8 @@ body.gita-page .gita-script-pair {
   max-width:1180px!important;
   margin:14px auto 18px!important;
 }
-body.gita-page .gita-script-pair>.gita-sanskrit,
-body.gita-page .gita-script-pair>.gita-transliteration {
+body.gita-page .gita-content[data-bhagavatam-reader] .gita-script-pair>.gita-sanskrit,
+body.gita-page .gita-content[data-bhagavatam-reader] .gita-script-pair>.gita-transliteration {
   display:block!important;
   width:100%!important;
   min-width:0!important;
@@ -574,7 +574,7 @@ body.gita-page .gita-script-pair>.gita-transliteration {
   margin:0!important;
   text-align:left!important;
 }
-body.gita-page .gita-sridhara-commentary {
+body.gita-page .gita-content[data-bhagavatam-reader] .gita-sridhara-commentary {
   box-sizing:border-box!important;
   width:100%!important;
   max-width:1180px!important;
@@ -583,21 +583,21 @@ body.gita-page .gita-sridhara-commentary {
   border-left:1px solid #3a3b40!important;
   color:#d9dade!important;
 }
-body.gita-page .gita-sridhara-commentary-label {
+body.gita-page .gita-content[data-bhagavatam-reader] .gita-sridhara-commentary-label {
   margin:0 0 6px!important;
   color:#e4e4e7!important;
   font:600 16px/1.35 "Noto Serif",Georgia,serif!important;
 }
-body.gita-page .gita-sridhara-commentary p {
+body.gita-page .gita-content[data-bhagavatam-reader] .gita-sridhara-commentary p {
   margin:0!important;
   color:#a7a8ad!important;
   font:400 15px/1.65 "Noto Serif",Georgia,serif!important;
 }
 @media(max-width:760px){
-  body.gita-page .gita-script-pair {
+  body.gita-page .gita-content[data-bhagavatam-reader] .gita-script-pair {
     grid-template-columns:minmax(0,1fr)!important;
     gap:8px!important;
     margin:10px auto 14px!important;
   }
-  body.gita-page .gita-sridhara-commentary { padding-left:12px!important; }
+  body.gita-page .gita-content[data-bhagavatam-reader] .gita-sridhara-commentary { padding-left:12px!important; }
 }
