@@ -1,6 +1,9 @@
 (() => {
-  // Gītā chapters render their own verse cards and use the Gītā stylesheet. The legacy Purāṇa observer would restyle every inserted verse and override that reader presentation.
-  if (document.querySelector('[data-gita-chapter]')) return;
+  // Firehymn scripture readers own their verse palette and layout. Keep the legacy Purāṇa inline-styling observer off those routes.
+  const body = document.body;
+  const hasVishnuChapterClass = body && Array.from(body.classList).some((className) => /^vp-book-\d+$/.test(className));
+  if (document.querySelector('[data-gita-chapter], [data-bhagavatam-reader]') ||
+      body?.classList.contains('bhagavatam-page') || hasVishnuChapterClass) return;
 
   const root = document.querySelector('.gita-content') || document.querySelector('.article-body');
   if (!root) return;
