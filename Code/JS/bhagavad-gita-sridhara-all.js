@@ -289,6 +289,11 @@
   }).catch((error) => {
     chapterData = null;
     hideFallbacks();
+    root.querySelectorAll('.gita-commentary p').forEach((paragraph) => {
+      if (!/^Śrīdhara commentary is loading\\.?$/i.test(String(paragraph.textContent || '').trim())) return;
+      paragraph.textContent = 'Śrīdhara English commentary unavailable.';
+      paragraph.classList.add('gita-no-source');
+    });
     console.warn('Reviewed Śrīdhara English unavailable for chapter ' + chapter + ':', error);
   });
 })();
