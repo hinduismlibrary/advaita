@@ -260,7 +260,7 @@ def main():
                         assert page.locator("#source-content").is_visible(), route
                     report.append({"route":route or "/", "desktop":"pass", "mobile":"pass"})
                 # Exercise the largest async Gītā chapter, including its reader styling and mobile layout.
-                page.set_viewport_size({"width":1366,"height":900})
+                page.set_viewport_size({"width":1680,"height":900})
                 page.goto(base+"articles/bhagavad-gita-chapter-18/",wait_until="domcontentloaded")
                 page.wait_for_function("""() => document.querySelectorAll('.gita-verse').length === 78 || document.querySelector('.gita-no-source')""",timeout=90000)
                 gita_verses=page.locator(".gita-verse")
