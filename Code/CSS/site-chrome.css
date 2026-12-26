@@ -6128,3 +6128,45 @@ html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse .fh-b
   font-family:var(--fh-sans)!important;
   font-weight:400!important;
 }
+
+
+/* Let the focused Bhagavatam reader use the viewport, with Firehymn's
+   reading measure applied to the article column rather than the body. */
+html body.vd-chrome-page.gita-page.fh-bhagavatam-reader-page.fh-bhagavatam-firehymn-demo {
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0 0 2.5rem!important;
+}
+html body.vd-chrome-page.gita-page.fh-bhagavatam-reader-page.fh-bhagavatam-firehymn-demo > header.site-header.vd-global-header {
+  box-sizing:border-box!important;
+  width:calc(100% - 20rem)!important;
+  max-width:none!important;
+  margin:0 2rem 1rem 18rem!important;
+}
+html body.vd-chrome-page.gita-page.fh-bhagavatam-reader-page.fh-bhagavatam-firehymn-demo > main.site-main {
+  box-sizing:border-box!important;
+  width:min(calc(100% - 20rem),64rem)!important;
+  max-width:64rem!important;
+  margin:0 2rem 0 18rem!important;
+}
+@media(max-width:760px) {
+  html body.vd-chrome-page.gita-page.fh-bhagavatam-reader-page.fh-bhagavatam-firehymn-demo {
+    width:100%!important;
+    max-width:none!important;
+    margin:0!important;
+    padding:0 0 2rem!important;
+  }
+  html body.vd-chrome-page.gita-page.fh-bhagavatam-reader-page.fh-bhagavatam-firehymn-demo > header.site-header.vd-global-header {
+    width:100%!important;
+    max-width:none!important;
+    margin:0 0 1rem!important;
+  }
+  html body.vd-chrome-page.gita-page.fh-bhagavatam-reader-page.fh-bhagavatam-firehymn-demo > main.site-main {
+    width:100%!important;
+    max-width:none!important;
+    margin:0!important;
+  }
+}
