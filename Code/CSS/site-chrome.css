@@ -5293,3 +5293,363 @@ html body.vd-chrome-page.vd-chrome-page.gita-page .gita-content[data-bhagavatam-
     width:100%!important;
   }
 }
+
+
+/* Firehymn's compact post and verse layout, used by the Bhāgavatam Canto pages. */
+html body.vd-chrome-page.gita-page main.site-main > article.hp-home,
+html body.vd-chrome-page.gita-page main.site-main > article.article-shell {
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0 auto!important;
+  padding:0 1.25rem 2.5rem!important;
+  background:var(--fh-bg)!important;
+  color:var(--fh-fg)!important;
+}
+html body.vd-chrome-page.gita-page main.site-main > article.article-shell > .article-body {
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+  background:transparent!important;
+}
+html body.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader].fh-firehymn-reader {
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+  background:var(--fh-bg)!important;
+  color:var(--fh-fg)!important;
+  font:15px/1.45 var(--fh-sans)!important;
+  font-feature-settings:"tnum" 1!important;
+}
+html body.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader].fh-firehymn-reader .gita-hero {
+  margin:0 0 1rem!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+}
+html body.vd-chrome-page.gita-page .gita-content[data-bhagavatam-reader].fh-firehymn-reader .gita-hero h1 {
+  margin:0 0 4px!important;
+  padding:0!important;
+  border:0!important;
+  color:var(--fh-fg)!important;
+  font:600 1.45rem/1.2 var(--fh-sans)!important;
+  letter-spacing:-.01em!important;
+  text-align:left!important;
+}
+html body.vd-chrome-page.gita-page .fh-toc {
+  display:block!important;
+  width:auto!important;
+  max-width:76ch!important;
+  margin:.2rem 0 1.4rem!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  color:var(--fh-fg)!important;
+  font:13px/1.35 var(--fh-sans)!important;
+}
+html body.vd-chrome-page.gita-page .fh-toc .fh-toc-title {
+  margin:0 0 .35em!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  color:var(--fh-muted)!important;
+  font:600 12px/1.35 var(--fh-sans)!important;
+  letter-spacing:.04em!important;
+  text-transform:uppercase!important;
+}
+html body.vd-chrome-page.gita-page .fh-toc ul {
+  display:block!important;
+  margin:0!important;
+  padding:0!important;
+  list-style:none!important;
+}
+html body.vd-chrome-page.gita-page .fh-toc li {
+  margin:.12em 0!important;
+  padding:0!important;
+  list-style:none!important;
+}
+html body.vd-chrome-page.gita-page .fh-toc a {
+  display:inline!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:var(--fh-accent)!important;
+  font:inherit!important;
+  text-decoration:none!important;
+}
+html body.vd-chrome-page.gita-page .fh-toc a:hover {
+  background:transparent!important;
+  text-decoration:underline!important;
+  text-underline-offset:2px!important;
+}
+html body.vd-chrome-page.gita-page .fh-toc-float {
+  position:fixed!important;
+  top:1.25rem!important;
+  z-index:20!important;
+  width:0;
+  max-width:280px!important;
+  max-height:calc(100vh - 2.5rem)!important;
+  overflow-y:auto!important;
+  margin:0!important;
+  padding:2px 0!important;
+  scrollbar-width:thin!important;
+  opacity:0!important;
+  visibility:hidden!important;
+  transition:opacity .15s,visibility .15s!important;
+}
+html body.vd-chrome-page.gita-page .fh-toc-float.shown {
+  opacity:1!important;
+  visibility:visible!important;
+}
+html body.vd-chrome-page.gita-page .fh-toc-float li {
+  margin:0!important;
+}
+html body.vd-chrome-page.gita-page .fh-toc-float a {
+  display:block!important;
+  padding:2px 0 2px 9px!important;
+  border-left:2px solid var(--fh-rule)!important;
+  color:var(--fh-accent)!important;
+  overflow-wrap:anywhere!important;
+}
+html body.vd-chrome-page.gita-page .fh-toc-float a.active {
+  border-left-color:var(--fh-accent)!important;
+  color:var(--fh-fg)!important;
+  font-weight:600!important;
+}
+html body.vd-chrome-page.gita-page .fh-chapter-shell {
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  min-height:7rem!important;
+  margin:0!important;
+  padding:1px 0 0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:var(--fh-fg)!important;
+  font:15px/1.45 var(--fh-sans)!important;
+  box-shadow:none!important;
+  scroll-margin-top:3.5rem!important;
+}
+html body.vd-chrome-page.gita-page .fh-chapter-shell > h2 {
+  margin:1.4em 0 .4em!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  color:var(--fh-fg)!important;
+  font:600 1.1rem/1.25 var(--fh-sans)!important;
+  letter-spacing:normal!important;
+  text-align:left!important;
+}
+html body.vd-chrome-page.gita-page .fh-chapter-placeholder {
+  min-height:3.5rem!important;
+}
+html body.vd-chrome-page.gita-page .fh-loading {
+  margin:0 0 .8em!important;
+  color:var(--fh-muted)!important;
+  font:12px/1.4 var(--fh-sans)!important;
+}
+html body.vd-chrome-page.gita-page .fh-verse-block {
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin:0 0 1rem!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  color:var(--fh-fg)!important;
+  font:15px/1.45 var(--fh-sans)!important;
+  box-shadow:none!important;
+}
+html body.vd-chrome-page.gita-page .fh-verse-block figure.quote {
+  display:block!important;
+  width:auto!important;
+  max-width:100%!important;
+  margin:.2em 0 .65em!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  color:var(--fh-fg)!important;
+}
+html body.vd-chrome-page.gita-page .fh-verse-block figure.quote blockquote {
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  color:var(--fh-fg)!important;
+}
+html body.vd-chrome-page.gita-page .fh-verse-block figure.quote blockquote p {
+  margin:0 0 .25em!important;
+  padding:0!important;
+  border:0!important;
+  color:inherit!important;
+  font:inherit!important;
+  text-align:left!important;
+}
+html body.vd-chrome-page.gita-page .fh-verse-block figure.quote blockquote > div + div {
+  margin-top:.18em!important;
+}
+html body.vd-chrome-page.gita-page .fh-verse-block .q-original,
+html body.vd-chrome-page.gita-page .fh-verse-block .q-translit {
+  display:block!important;
+  max-width:100%!important;
+  color:var(--fh-muted)!important;
+  font:400 14px/1.45 var(--fh-sans)!important;
+  text-align:left!important;
+  overflow-wrap:anywhere!important;
+}
+html body.vd-chrome-page.gita-page .fh-verse-block .q-original {
+  font-family:"Kohinoor Devanagari","Nirmala UI","Noto Sans Devanagari","Mangal",var(--fh-sans)!important;
+}
+html body.vd-chrome-page.gita-page .fh-verse-block .q-translit {
+  font-style:italic!important;
+}
+html body.vd-chrome-page.gita-page .fh-verse-block .q-translation {
+  margin:.45em 0 0!important;
+  color:var(--fh-fg)!important;
+  font:400 15px/1.45 var(--fh-sans)!important;
+}
+html body.vd-chrome-page.gita-page .fh-section-label {
+  margin:0 0 .25em!important;
+  padding:0!important;
+  border:0!important;
+  color:var(--fh-muted)!important;
+  font:500 12px/1.35 var(--fh-sans)!important;
+  letter-spacing:0!important;
+  text-transform:none!important;
+}
+html body.vd-chrome-page.gita-page .fh-verse-block figure.quote figcaption {
+  margin:4px 0 0!important;
+  padding:0!important;
+  color:var(--fh-muted)!important;
+  font:12px/1.35 var(--fh-sans)!important;
+  text-align:left!important;
+}
+html body.vd-chrome-page.gita-page .fh-verse-block figure.quote cite {
+  color:inherit!important;
+  font-style:italic!important;
+}
+html body.vd-chrome-page.gita-page .fh-bhasya {
+  max-width:100ch!important;
+  margin:.65em 0 .55em!important;
+  padding:0 0 0 .8em!important;
+  border:0!important;
+  border-left:2px solid var(--fh-rule)!important;
+  background:transparent!important;
+  color:var(--fh-fg)!important;
+  font:14px/1.45 var(--fh-sans)!important;
+}
+html body.vd-chrome-page.gita-page .fh-bhasya .fh-section-label {
+  color:var(--fh-fg)!important;
+  font-weight:600!important;
+}
+html body.vd-chrome-page.gita-page .fh-bhasya-text {
+  max-width:100%!important;
+  margin:0 0 .35em!important;
+  padding:0!important;
+  color:var(--fh-fg)!important;
+  font:400 14px/1.45 var(--fh-sans)!important;
+}
+html body.vd-chrome-page.gita-page .fh-source-note {
+  margin:0 0 .35em!important;
+  padding:0!important;
+  color:var(--fh-muted)!important;
+  font:400 13px/1.45 var(--fh-sans)!important;
+}
+html body.vd-chrome-page.gita-page .fh-controls {
+  display:flex!important;
+  align-items:flex-start!important;
+  flex-wrap:wrap!important;
+  gap:6px!important;
+  margin:.6rem 0 1.05rem!important;
+}
+html body.vd-chrome-page.gita-page details.fh-spoiler {
+  flex:0 1 auto!important;
+  width:auto!important;
+  max-width:100%!important;
+  margin:.3em 0!important;
+  padding:0!important;
+  border:1px solid var(--fh-rule)!important;
+  border-radius:4px!important;
+  background:transparent!important;
+  color:var(--fh-fg)!important;
+  box-shadow:none!important;
+}
+html body.vd-chrome-page.gita-page details.fh-spoiler > summary {
+  display:block!important;
+  padding:5px 10px!important;
+  color:var(--fh-muted)!important;
+  font:500 13px/1.35 var(--fh-sans)!important;
+  cursor:pointer!important;
+  list-style:none!important;
+}
+html body.vd-chrome-page.gita-page details.fh-spoiler > summary::-webkit-details-marker {
+  display:none!important;
+}
+html body.vd-chrome-page.gita-page details.fh-spoiler > summary::before {
+  content:"▸"!important;
+  display:inline-block!important;
+  width:.9em!important;
+  margin-right:.3em!important;
+  color:var(--fh-muted)!important;
+  transition:transform .15s ease!important;
+}
+html body.vd-chrome-page.gita-page details.fh-spoiler[open] > summary::before {
+  transform:rotate(90deg)!important;
+}
+html body.vd-chrome-page.gita-page details.fh-spoiler > summary:hover {
+  background:var(--fh-hover)!important;
+  color:var(--fh-fg)!important;
+}
+html body.vd-chrome-page.gita-page details.fh-spoiler > summary:focus-visible {
+  outline:2px solid var(--fh-accent)!important;
+  outline-offset:1px!important;
+}
+html body.vd-chrome-page.gita-page .fh-spoiler-body {
+  max-width:100ch!important;
+  margin:0!important;
+  padding:7px 10px 9px!important;
+  border-top:1px solid var(--fh-rule)!important;
+  color:var(--fh-fg)!important;
+  font:400 13px/1.45 var(--fh-sans)!important;
+}
+html body.vd-chrome-page.gita-page .fh-spoiler-body .gita-dual-section {
+  margin:0 0 .5em!important;
+}
+html body.vd-chrome-page.gita-page .fh-spoiler-body .gita-dual-label {
+  margin:0 0 .2em!important;
+  color:var(--fh-muted)!important;
+  font:500 12px/1.35 var(--fh-sans)!important;
+}
+html body.vd-chrome-page.gita-page .fh-spoiler-body :is(p,li) {
+  margin:0 0 .3em!important;
+  color:var(--fh-fg)!important;
+  font:400 13px/1.45 var(--fh-sans)!important;
+}
+html body.vd-chrome-page.gita-page .fh-scripture-source :is(p,.q-translit) {
+  margin:0 0 .4em!important;
+  color:var(--fh-muted)!important;
+  font:400 14px/1.5 var(--fh-sans)!important;
+}
+html body.vd-chrome-page.gita-page .fh-scripture-source p[lang="sa-Deva"] {
+  font-family:"Kohinoor Devanagari","Nirmala UI","Noto Sans Devanagari","Mangal",var(--fh-sans)!important;
+}
+html body.vd-chrome-page.gita-page .fh-scripture-source .q-translit {
+  font-style:italic!important;
+}
+@media(max-width:760px) {
+  html body.vd-chrome-page.gita-page main.site-main > article.hp-home,
+  html body.vd-chrome-page.gita-page main.site-main > article.article-shell {
+    padding:0 .9rem 2rem!important;
+  }
+  html body.vd-chrome-page.gita-page .fh-toc-float {
+    display:none!important;
+  }
+}

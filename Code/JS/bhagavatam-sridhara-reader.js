@@ -10,22 +10,13 @@
     root.closest('article')?.querySelector('[data-bhagavatam-chapter-title]');
   const heroTitle = root.querySelector('.gita-hero h1') ||
     root.closest('article')?.querySelector('.gita-hero h1');
-  const chapterNav = root.querySelector('[data-bhagavatam-chapters]') || document.createElement('nav');
-  if (!chapterNav.hasAttribute('data-bhagavatam-chapters')) {
-    chapterNav.setAttribute('data-bhagavatam-chapters', '');
-  }
-  if (!root.querySelector('.bhagavatam-reader-layout')) {
-    const layout = document.createElement('div');
-    layout.className = 'bhagavatam-reader-layout';
-    const sidebar = document.createElement('aside');
-    sidebar.className = 'bhagavatam-reader-sidebar';
-    const main = document.createElement('div');
-    main.className = 'bhagavatam-reader-main';
-    sidebar.appendChild(chapterNav);
-    layout.append(sidebar, main);
-    host.parentNode.insertBefore(layout, host);
-    main.appendChild(host);
-  }
+  root.querySelector('[data-bhagavatam-chapters]')?.remove();
+  const chapterShells = new Map();
+  const chapterLoadStates = new Map();
+  let chapterObserver = null;
+  let chapterPumpFrame = 0;
+  let readerManifest = null;
+  let readerConfig = null;
   const textCache = new Map();
   const jsonCache = new Map();
   const devanagariDigits = new Map(Object.entries({
@@ -628,11 +619,11 @@
 
   function makeDetails(label, sections) {
     const details = document.createElement('details');
-    details.className = 'gita-details';
+    details.className = 'spoiler fh-spoiler';
     const summary = document.createElement('summary');
     summary.textContent = label;
     const reveal = document.createElement('div');
-    reveal.className = 'gita-reveal';
+    reveal.className = 'spoiler-body fh-spoiler-body';
     (sections || []).forEach((section) => reveal.appendChild(section));
     details.append(summary, reveal);
     return details;
@@ -657,76 +648,102 @@
   }
 
   function renderVerse(chapter, entry, sridharaEntries, commentaryEntries, wordForWordEntries, localCommentaryEntries) {
-    const section = document.createElement('article');
-    section.className = 'gita-verse sb-verse-section';
+    const wrapper = document.createElement('div');
+    wrapper.className = 'fh-verse-block';
+
     const range = entry.start === entry.end ? String(entry.start) : entry.start + '–' + entry.end;
     const id = verseId(chapter, entry);
-    section.id = id;
-    section.setAttribute('aria-labelledby', id + '-heading');
-
-    const heading = document.createElement('h2');
-    heading.id = id + '-heading';
-    const prefix = document.createElement('span');
-    prefix.textContent = 'ŚB';
-    heading.append(prefix, document.createTextNode(' ' + canto + '.' + chapter + '.' + range));
-
-    const rule = document.createElement('hr');
-    rule.className = 'gita-verse-rule';
-
     const sourceIast = entry.transliteration.join('\n');
-    const devanagariText = entry.devanagari.join('\n') || devanagariOverrides[canto + '.' + chapter + '.' + entry.start] || iastToDevanagari(sourceIast);
-    const devanagari = document.createElement('div');
-    devanagari.className = 'gita-sanskrit';
-    devanagari.lang = 'sa-Deva';
-    appendLines(devanagari, devanagariText, false);
+    const devanagariText = entry.devanagari.join('\n') ||
+      devanagariOverrides[canto + '.' + chapter + '.' + entry.start] ||
+      iastToDevanagari(sourceIast);
 
-    const translationTexts = Array.isArray(entry.translations) && entry.translations.length
-      ? entry.translations.map((value) => String(value || '').trim()).filter(Boolean)
-      : [String(entry.translation || '').trim()].filter(Boolean);
-    const translationNodes = translationTexts.map((text) => {
-      const translation = document.createElement('p');
-      translation.className = 'gita-translation';
-      translation.textContent = text;
-      return translation;
-    });
-    if (!translationNodes.length) {
-      const translation = document.createElement('p');
-      translation.className = 'gita-translation';
-      translation.textContent = 'Translation not present in the source record.';
-      translationNodes.push(translation);
+    const figure = document.createElement('figure');
+    figure.className = 'quote quote-scripture fh-verse';
+    figure.id = id;
+    figure.setAttribute('aria-label', 'Śrīmad Bhāgavatam ' + canto + '.' + chapter + '.' + range);
+
+    const blockquote = document.createElement('blockquote');
+
+    const original = document.createElement('div');
+    original.className = 'q-original';
+    original.lang = 'sa';
+    const originalText = document.createElement('p');
+    appendLines(originalText, devanagariText, false);
+    original.appendChild(originalText);
+
+    const transliterationText = sourceIast || (devanagariText ? devanagariToIast(devanagariText) : '');
+    const transliteration = document.createElement('div');
+    transliteration.className = 'q-translit';
+    transliteration.lang = 'sa-Latn';
+    const transliterationParagraph = document.createElement('p');
+    appendLines(transliterationParagraph, transliterationText, false);
+    transliteration.appendChild(transliterationParagraph);
+
+    const translation = document.createElement('div');
+    translation.className = 'q-translation';
+    const translationLabel = document.createElement('p');
+    translationLabel.className = 'fh-section-label';
+    translationLabel.textContent = 'Translation';
+    translation.appendChild(translationLabel);
+    const translations = translationParagraphs(entry);
+    if (translations.length) {
+      translations.forEach((text) => {
+        const paragraph = document.createElement('p');
+        paragraph.textContent = text;
+        translation.appendChild(paragraph);
+      });
+    } else {
+      const paragraph = document.createElement('p');
+      paragraph.className = 'fh-source-note';
+      paragraph.textContent = 'Translation not present in the source record.';
+      translation.appendChild(paragraph);
     }
 
-    const translationGroup = document.createElement('section');
-    translationGroup.className = 'gita-translation-group';
-    translationGroup.setAttribute('aria-label', 'English translation of the śloka');
-    const translationLabel = document.createElement('h3');
-    translationLabel.className = 'gita-section-label';
-    translationLabel.textContent = 'Translation';
-    translationGroup.append(translationLabel, ...translationNodes);
+    blockquote.append(original, transliteration, translation);
+    figure.appendChild(blockquote);
+    const caption = document.createElement('figcaption');
+    caption.append('— ');
+    const citation = document.createElement('cite');
+    citation.textContent = 'Śrīmad Bhāgavatam ' + canto + '.' + chapter + '.' + range;
+    caption.appendChild(citation);
+    figure.appendChild(caption);
+    wrapper.appendChild(figure);
 
-    const verseTransliteration = sourceIast || (devanagariText ? devanagariToIast(devanagariText) : '');
-    const transliteration = verseTransliteration
-      ? makeParagraph(verseTransliteration, { italic: true, lang: 'sa-Latn', className: 'gita-transliteration' })
-      : null;
-    const originalPair = document.createElement('div');
-    originalPair.className = 'scripture-script-pair gita-script-pair';
-    originalPair.appendChild(devanagari);
-    if (transliteration) originalPair.appendChild(transliteration);
     const sridharaSanskrit = sridharaForRange(sridharaEntries, entry.start, entry.end, chapter);
     const commentaryStatus = commentaryStatusForRange(localCommentaryEntries, entry.start, entry.end);
+    const commentaryText = commentaryForRange(commentaryEntries, entry.start, entry.end) ||
+      commentaryForRange(localCommentaryEntries, entry.start, entry.end);
+    const commentaryNote = commentaryStatus === 'no-commentary'
+      ? 'The pinned Śrīdhara source marks this verse as having no separate commentary.'
+      : commentaryStatus === 'source-gap'
+        ? 'The pinned Śrīdhara source has a gap here.'
+        : sridharaSanskrit
+          ? 'The English translation of Śrīdhara Bhāṣya is not available for this passage yet.'
+          : 'No Śrīdhara source block is available for this passage yet.';
+
+    const bhasya = document.createElement('section');
+    bhasya.className = 'fh-bhasya';
+    bhasya.setAttribute('aria-label', 'Śrīdhara Bhāṣya');
+    const bhasyaLabel = document.createElement('p');
+    bhasyaLabel.className = 'fh-section-label';
+    bhasyaLabel.textContent = 'Śrīdhara Bhāṣya';
+    const bhasyaText = document.createElement('p');
+    bhasyaText.className = commentaryText ? 'fh-bhasya-text' : 'fh-source-note';
+    bhasyaText.textContent = commentaryText || commentaryNote;
+    bhasya.append(bhasyaLabel, bhasyaText);
+    wrapper.appendChild(bhasya);
 
     const controls = document.createElement('div');
-    controls.className = 'gita-controls';
-
+    controls.className = 'fh-controls';
     const wordSections = [];
     if (entry.synonyms) {
       const synonyms = document.createElement('p');
-      synonyms.className = 'gita-wfw-list';
+      synonyms.className = 'fh-wfw-list';
       appendSynonyms(synonyms, entry.synonyms);
       wordSections.push(makeDualSection('Bhāgavatam', 'gita-dual-gita', synonyms));
     } else {
-      wordSections.push(makeDualSection('Bhāgavatam', 'gita-dual-gita',
-        makeEmptyParagraph('No source text')));
+      wordSections.push(makeDualSection('Bhāgavatam', 'gita-dual-gita', makeEmptyParagraph('No source text')));
     }
     const sridharaPairs = wordForWordForRange(wordForWordEntries, entry.start, entry.end);
     const sridharaWordNote = sridharaPairs.length
@@ -743,48 +760,28 @@
     wordSections.push(makeDualSection('Śrīdhara', 'gita-dual-sridhara', sridharaWordNote));
     controls.appendChild(makeDetails('Word for Word', wordSections));
 
-    const sridharaScriptPair = document.createElement('div');
-    sridharaScriptPair.className = 'scripture-script-pair gita-script-pair';
+    const sridharaScript = document.createElement('div');
+    sridharaScript.className = 'fh-scripture-source';
     if (sridharaSanskrit) {
-      sridharaScriptPair.append(
+      sridharaScript.append(
         makeParagraph(sridharaSanskrit, { lang: 'sa-Deva' }),
-        makeParagraph(devanagariToIast(sridharaSanskrit), { italic: true, lang: 'sa-Latn', className: 'gita-transliteration' })
+        makeParagraph(devanagariToIast(sridharaSanskrit), {
+          italic: true,
+          lang: 'sa-Latn',
+          className: 'q-translit'
+        })
       );
     } else {
-      sridharaScriptPair.appendChild(makeParagraph(
+      sridharaScript.appendChild(makeParagraph(
         commentaryStatus === 'source-gap' ? 'Source gap.' :
           commentaryStatus === 'no-commentary' ? 'No commentary.' :
             'Śrīdhara source record unavailable.',
-        { className: 'gita-no-source' }
+        { className: 'fh-source-note' }
       ));
     }
-    const sridharaSanskritDetails = makeDetails('Śrīdhara Sanskrit', [sridharaScriptPair]);
-    controls.appendChild(sridharaSanskritDetails);
-
-    section.append(heading, rule, originalPair, translationGroup);
-
-    const commentaryText = commentaryForRange(commentaryEntries, entry.start, entry.end) ||
-      commentaryForRange(localCommentaryEntries, entry.start, entry.end);
-    const commentaryNote = commentaryStatus === 'no-commentary'
-      ? 'The pinned Śrīdhara source explicitly has no separate commentary for this verse.'
-      : commentaryStatus === 'source-gap'
-        ? 'The pinned Śrīdhara source has a gap here; no commentary text is available for this verse.'
-        : sridharaSanskrit
-          ? 'The Śrīdhara Sanskrit is retained, but its English commentary translation is not yet available.'
-          : 'No Śrīdhara source block is available for this verse, so there is no English commentary translation to display.';
-    const commentarySection = document.createElement('section');
-    commentarySection.className = 'gita-sridhara-commentary';
-    commentarySection.setAttribute('aria-label', 'English translation of Śrīdhara Bhāṣya');
-    const commentaryLabel = document.createElement('h3');
-    commentaryLabel.className = 'gita-sridhara-commentary-label';
-    commentaryLabel.textContent = 'Śrīdhara Bhāṣya';
-    const commentaryBody = document.createElement('p');
-    commentaryBody.className = commentaryText ? 'gita-commentary-text' : 'gita-commentary-note';
-    commentaryBody.textContent = commentaryText || commentaryNote;
-    commentarySection.append(commentaryLabel, commentaryBody);
-    section.append(commentarySection, controls);
-
-    return section;
+    controls.appendChild(makeDetails('Śrīdhara Sanskrit', [sridharaScript]));
+    wrapper.appendChild(controls);
+    return wrapper;
   }
 
   function chapterTitleMap(config) {
@@ -797,90 +794,227 @@
     return titles;
   }
 
+  function chapterAnchorId(chapter) {
+    return 'ch-' + canto + '-' + chapter;
+  }
+
   function chapterReaderUrl(chapter) {
     return '/advaita/articles/srimad-bhagavatam-canto-' + pad(canto) +
-      '-chapter-' + pad(chapter) + '-sridhara-svami/';
+      '-sridhara-svami/#' + chapterAnchorId(chapter);
   }
 
   function selectedChapter(config) {
-    const match = String(location.hash || '').match(/^#chapter-(\d{1,3})$/i);
+    const hash = String(location.hash || '');
+    const cantoHash = hash.match(new RegExp('^#ch-' + canto + '-(\\d{1,3})$', 'i'));
+    const legacyHash = hash.match(/^#chapter-(\d{1,3})$/i);
     const fallback = Number(root.dataset.chapter || 1);
-    const requested = match ? Number(match[1]) : fallback;
+    const requested = cantoHash ? Number(cantoHash[1]) :
+      legacyHash ? Number(legacyHash[1]) : fallback;
     return requested >= 1 && requested <= config.chapter_count ? requested : 1;
   }
 
-  function buildChapterNav(config) {
-    chapterNav.className = 'gita-chapter-nav bhagavatam-chapter-nav';
-    chapterNav.hidden = false;
-    chapterNav.replaceChildren();
-    const chapter = selectedChapter(config);
-    const titles = chapterTitleMap(config);
-    const title = document.createElement('h2');
-    title.id = 'bhagavatam-chapter-nav-title';
-    title.className = 'bhagavatam-chapter-nav-title';
-    title.textContent = 'Contents';
-    chapterNav.setAttribute('aria-labelledby', title.id);
-    const list = document.createElement('ol');
-    list.className = 'bhagavatam-chapter-list';
-    for (let number = 1; number <= config.chapter_count; number += 1) {
-      const item = document.createElement('li');
-      const link = document.createElement('a');
-      link.href = chapterReaderUrl(number);
-      link.textContent = String(canto) + '.' + number +
-        (titles[String(number)] ? ' ' + titles[String(number)] : '');
-      link.dataset.chapter = String(number);
-      if (number === chapter) link.setAttribute('aria-current', 'page');
-      item.appendChild(link);
-      list.appendChild(item);
-    }
-    const footer = document.createElement('div');
-    footer.className = 'bhagavatam-chapter-nav-footer';
-    const allCantos = document.createElement('a');
-    allCantos.href = '/advaita/pages/bhagavatam-with-sridhara-bhasya/';
-    allCantos.textContent = 'All cantos';
-    footer.appendChild(allCantos);
-    chapterNav.append(title, list, footer);
-  }
-
   function renderCantoContents(config) {
-    chapterNav.hidden = true;
-    root.querySelector('.bhagavatam-reader-layout')?.classList.add('is-canto-index');
     const titles = chapterTitleMap(config);
-    const directory = document.createElement('div');
-    directory.className = 'hp-directory';
-    const column = document.createElement('div');
-    column.className = 'hp-column';
-    const section = document.createElement('section');
-    section.className = 'hp-panel';
-    section.id = 'canto-' + canto;
-    const heading = document.createElement('h2');
-    heading.className = 'hp-section-title';
-    heading.textContent = 'Chapters';
+    const toc = document.createElement('nav');
+    toc.className = 'fh-toc';
+    toc.setAttribute('aria-label', 'Contents');
+    const tocTitle = document.createElement('p');
+    tocTitle.className = 'fh-toc-title';
+    tocTitle.textContent = 'Contents';
     const list = document.createElement('ul');
-    list.className = 'hp-link-list';
+    const fragment = document.createDocumentFragment();
+
     for (let chapter = 1; chapter <= config.chapter_count; chapter += 1) {
       const item = document.createElement('li');
       const link = document.createElement('a');
-      link.href = chapterReaderUrl(chapter);
-      link.textContent = 'Chapter ' + chapter;
+      link.href = '#' + chapterAnchorId(chapter);
+      link.dataset.chapter = String(chapter);
+      link.textContent = String(canto) + '.' + chapter +
+        (titles[String(chapter)] ? ' ' + titles[String(chapter)] : '');
       item.appendChild(link);
-      const title = titles[String(chapter)];
-      if (title) {
-        const description = document.createElement('span');
-        description.className = 'hp-link-desc';
-        description.textContent = ' — ' + title;
-        item.appendChild(description);
-      }
       list.appendChild(item);
+
+      const shell = document.createElement('section');
+      shell.className = 'fh-chapter-shell';
+      shell.id = chapterAnchorId(chapter);
+      shell.dataset.chapter = String(chapter);
+      shell.setAttribute('aria-labelledby', shell.id + '-title');
+      const heading = document.createElement('h2');
+      heading.id = shell.id + '-title';
+      heading.textContent = String(canto) + '.' + chapter +
+        (titles[String(chapter)] ? ' ' + titles[String(chapter)] : '');
+      const placeholder = document.createElement('div');
+      placeholder.className = 'fh-chapter-placeholder';
+      placeholder.setAttribute('aria-hidden', 'true');
+      shell.append(heading, placeholder);
+      chapterShells.set(chapter, shell);
+      chapterLoadStates.set(chapter, 'idle');
+      fragment.appendChild(shell);
     }
-    section.append(heading, list);
-    column.appendChild(section);
-    directory.appendChild(column);
-    host.replaceChildren(directory);
-    if (heroTitle) heroTitle.textContent = 'Canto ' + canto;
-    if (titleNode) titleNode.textContent = 'Contents';
-    setStatus('Canto ' + canto + ' contents');
-    buildChapterNav(config);
+
+    toc.append(tocTitle, list);
+    host.replaceChildren(fragment);
+    root.insertBefore(toc, host);
+    root.classList.add('fh-firehymn-reader');
+    if (heroTitle) {
+      heroTitle.textContent = 'Canto ' + canto;
+      const hero = heroTitle.closest('.gita-hero');
+      hero?.querySelectorAll('.eyebrow, .subtitle, [data-bhagavatam-chapter-title]')
+        .forEach((node) => node.remove());
+    }
+    titleNode?.remove();
+
+    toc.addEventListener('click', (event) => {
+      const link = event.target.closest('a[data-chapter]');
+      if (!link) return;
+      const chapter = Number(link.dataset.chapter);
+      const shell = chapterShells.get(chapter);
+      if (shell) scheduleChapterLoad(chapter);
+    });
+
+    initFirehymnToc(toc);
+    if ('IntersectionObserver' in window) {
+      chapterObserver = new IntersectionObserver(() => scheduleChapterPump(), {
+        rootMargin: '350px 0px',
+        threshold: 0
+      });
+      chapterShells.forEach((shell) => chapterObserver.observe(shell));
+    } else {
+      chapterShells.forEach((shell, chapter) => {
+        if (chapter <= 2) scheduleChapterLoad(chapter);
+      });
+    }
+  }
+
+  function initFirehymnToc(toc) {
+    const main = document.querySelector('main');
+    if (!toc || !main || !window.requestAnimationFrame) return;
+    if (document.querySelector('.fh-toc-float')) return;
+    const float = toc.cloneNode(true);
+    float.className = 'fh-toc fh-toc-float';
+    float.setAttribute('aria-label', 'Contents (follows the page)');
+    document.body.appendChild(float);
+    const links = float.querySelectorAll('a[href^="#"]');
+    const heads = [];
+    for (let i = 0; i < links.length; i += 1) {
+      const id = links[i].getAttribute('href').slice(1);
+      heads.push(document.getElementById(id));
+    }
+    const GAP = 24;
+    const MIN = 160;
+    const MAX = 280;
+    const LINE = 90;
+    let fits = false;
+    let active = -1;
+    let queued = false;
+
+    function layout() {
+      const room = main.getBoundingClientRect().left - GAP - 16;
+      fits = room >= MIN;
+      if (fits) {
+        const width = Math.min(room, MAX);
+        float.style.width = width + 'px';
+        float.style.left = (main.getBoundingClientRect().left - GAP - width) + 'px';
+      }
+    }
+
+    function update() {
+      queued = false;
+      const shown = fits && toc.getBoundingClientRect().bottom < 0;
+      float.classList.toggle('shown', shown);
+      let now = -1;
+      for (let i = 0; i < heads.length; i += 1) {
+        if (heads[i] && heads[i].getBoundingClientRect().top <= LINE) now = i;
+      }
+      if (now === active) return;
+      if (active >= 0) {
+        links[active].classList.remove('active');
+        links[active].removeAttribute('aria-current');
+      }
+      active = now;
+      if (active < 0) return;
+      const link = links[active];
+      link.classList.add('active');
+      link.setAttribute('aria-current', 'location');
+      const top = link.offsetTop;
+      const bottom = top + link.offsetHeight;
+      if (top < float.scrollTop + 8) float.scrollTop = top - 8;
+      else if (bottom > float.scrollTop + float.clientHeight - 8) {
+        float.scrollTop = bottom - float.clientHeight + 8;
+      }
+    }
+
+    function schedule() {
+      if (!queued) {
+        queued = true;
+        window.requestAnimationFrame(update);
+      }
+    }
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', () => {
+      layout();
+      schedule();
+    });
+    layout();
+    update();
+  }
+
+  function currentVisibleChapter() {
+    let current = 0;
+    chapterShells.forEach((shell, chapter) => {
+      const heading = shell.querySelector('h2');
+      if (heading && heading.getBoundingClientRect().top <= 90) current = chapter;
+    });
+    return current || 1;
+  }
+
+  function scheduleChapterPump() {
+    if (chapterPumpFrame) return;
+    chapterPumpFrame = window.requestAnimationFrame(() => {
+      chapterPumpFrame = 0;
+      pumpVisibleChapters();
+    });
+  }
+
+  function pumpVisibleChapters() {
+    const activeChapter = currentVisibleChapter();
+    const maxAhead = activeChapter + 2;
+    const nearBottom = window.innerHeight + 350;
+    let activeLoads = Array.from(chapterLoadStates.values())
+      .filter((state) => state === 'loading').length;
+    if (activeLoads >= 2) return;
+
+    for (let chapter = 1; chapter <= chapterShells.size; chapter += 1) {
+      if (activeLoads >= 2 || chapter > maxAhead) break;
+      if (chapterLoadStates.get(chapter) !== 'idle') continue;
+      const shell = chapterShells.get(chapter);
+      const rect = shell?.getBoundingClientRect();
+      if (!rect || rect.top > nearBottom || rect.bottom < -160) continue;
+      chapterLoadStates.set(chapter, 'loading');
+      activeLoads += 1;
+      loadChapter(readerManifest, readerConfig, chapter, shell)
+        .finally(() => {
+          chapterLoadStates.set(chapter, shell?.querySelector('.sb-load-error') ? 'error' : 'loaded');
+          scheduleChapterPump();
+        });
+    }
+  }
+
+  function scheduleChapterLoad(chapter) {
+    const shell = chapterShells.get(chapter);
+    if (!shell) return;
+    const state = chapterLoadStates.get(chapter);
+    if (state === 'loading' || state === 'queued' || state === 'loaded' || state === 'error') return;
+    chapterLoadStates.set(chapter, 'loading');
+    loadChapter(readerManifest, readerConfig, chapter, shell)
+      .finally(() => {
+        chapterLoadStates.set(chapter, shell.querySelector('.sb-load-error') ? 'error' : 'loaded');
+        scheduleChapterPump();
+      });
+  }
+
+  function handleChapterScroll() {
+    scheduleChapterPump();
   }
 
   function chapterEnglishPath(config, chapter) {
@@ -916,23 +1050,31 @@
     return versionedPath.charAt(0) === '/' ? versionedPath : '/advaita/' + versionedPath;
   }
 
-  async function loadChapter(manifest, config, chapter) {
-    const shell = document.createElement('section');
-    shell.className = 'sb-chapter-shell';
-    shell.id = 'chapter-' + chapter;
-    shell.dataset.chapter = String(chapter);
+  async function loadChapter(manifest, config, chapter, targetShell) {
+    const shell = targetShell || document.createElement('section');
+    const placeholder = shell.querySelector('.fh-chapter-placeholder');
     const loading = document.createElement('p');
-    loading.className = 'gita-loading';
-    loading.textContent = 'Loading Canto ' + canto + ', Chapter ' + chapter + '…';
-    shell.append(loading);
-    host.replaceChildren(shell);
-    window.VDInitDocsToc?.();
-    const chapterTitle = root.dataset.chapterTitle || chapterTitleMap(config)[String(chapter)] || '';
-    if (heroTitle) {
-      heroTitle.textContent = 'Canto ' + canto + ', Chapter ' + chapter +
-        (chapterTitle ? ': ' + chapterTitle : '');
+    loading.className = 'gita-loading fh-loading';
+    loading.textContent = 'Loading verses…';
+    if (placeholder) {
+      placeholder.replaceWith(loading);
+    } else if (!targetShell) {
+      shell.className = 'fh-chapter-shell';
+      shell.id = chapterAnchorId(chapter);
+      shell.dataset.chapter = String(chapter);
+      const heading = document.createElement('h2');
+      heading.id = shell.id + '-title';
+      heading.textContent = String(canto) + '.' + chapter;
+      shell.append(heading, loading);
+      host.replaceChildren(shell);
+    } else {
+      shell.appendChild(loading);
     }
-    if (titleNode) titleNode.textContent = chapterTitle || 'Chapter ' + chapter;
+
+    if (!targetShell) {
+      if (heroTitle) heroTitle.textContent = 'Canto ' + canto + ', Chapter ' + chapter;
+      if (titleNode) titleNode.textContent = 'Chapter ' + chapter;
+    }
     setStatus('Loading Canto ' + canto + ', Chapter ' + chapter + '…');
 
     try {
@@ -987,13 +1129,22 @@
       if (!english.entries.length) throw new Error('No verse records found in the English source file.');
 
       loading.remove();
-      if (heroTitle) heroTitle.textContent = 'Canto ' + canto + ', Chapter ' + chapter;
-       if (titleNode) titleNode.textContent = english.title || 'Chapter ' + chapter;
-      english.entries.forEach((entry) => shell.appendChild(renderVerse(chapter, entry, sridharaEntries, commentaryEntries, wordForWordEntries, localCommentaryEntries)));
-      const annotated = english.entries.filter((entry) => sridharaForRange(sridharaEntries, entry.start, entry.end, chapter)).length;
+      english.entries.forEach((entry) => {
+        shell.appendChild(renderVerse(
+          chapter,
+          entry,
+          sridharaEntries,
+          commentaryEntries,
+          wordForWordEntries,
+          localCommentaryEntries
+        ));
+      });
+      const annotated = english.entries.filter((entry) =>
+        sridharaForRange(sridharaEntries, entry.start, entry.end, chapter)).length;
       const sourceMessage = annotated + ' of ' + english.entries.length + ' displayed verse records have Śrīdhara text.';
       setStatus('Canto ' + canto + ', Chapter ' + chapter + ' loaded · ' + sourceMessage);
-      requestAnimationFrame(() => shell.scrollIntoView({ block: 'start' }));
+      if (!targetShell) requestAnimationFrame(() => shell.scrollIntoView({ block: 'start' }));
+      return true;
     } catch (error) {
       loading.replaceChildren(document.createTextNode('This chapter could not load: ' + error.message + ' '));
       const fallback = document.createElement('a');
@@ -1004,6 +1155,7 @@
       loading.appendChild(fallback);
       loading.classList.add('sb-load-error');
       setStatus('Canto ' + canto + ', Chapter ' + chapter + ' could not be loaded.', true);
+      return false;
     }
   }
 
@@ -1014,24 +1166,27 @@
       const manifest = await response.json();
       const config = manifest.cantos[String(canto)];
       if (!config) throw new Error('No canto configuration found.');
-      buildChapterNav(config);
-      if ((root.dataset.cantoIndex === 'true' || config.landing_contents) &&
-          !root.dataset.chapter && !location.hash) {
-        renderCantoContents(config);
+      readerManifest = manifest;
+      readerConfig = config;
+
+      renderCantoContents(config);
+      window.addEventListener('scroll', handleChapterScroll, { passive: true });
+      const selected = selectedChapter(config);
+      const target = chapterShells.get(selected);
+      if (root.dataset.chapter || location.hash) {
+        requestAnimationFrame(() => target?.scrollIntoView({ block: 'start' }));
+        scheduleChapterLoad(selected);
       } else {
-        await loadChapter(manifest, config, selectedChapter(config));
+        scheduleChapterLoad(1);
       }
       window.addEventListener('hashchange', () => {
-        if ((root.dataset.cantoIndex === 'true' || config.landing_contents) &&
-            !root.dataset.chapter && !location.hash) {
-          renderCantoContents(config);
-          return;
-        }
         const chapter = selectedChapter(config);
-        if (host.querySelector('.sb-chapter-shell[data-chapter="' + chapter + '"]')) return;
-        buildChapterNav(config);
-        loadChapter(manifest, config, chapter);
+        const shell = chapterShells.get(chapter);
+        if (!shell) return;
+        scheduleChapterLoad(chapter);
+        scheduleChapterPump();
       });
+      scheduleChapterPump();
     } catch (error) {
       setStatus('The reader could not start: ' + error.message, true);
     }

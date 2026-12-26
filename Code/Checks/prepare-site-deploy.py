@@ -11,7 +11,7 @@ from site_seo import base_url_for, prepare_site_seo, url_for_page
 from generate_advaita_editions import generate_editions
 import json
 
-CACHE_VERSION = "20261225-firehymn-bhagavatam-2"
+CACHE_VERSION = "20261225-firehymn-bhagavatam-3"
 ARTICLE_STANDARD_ASSET_VERSION = "20261121-joined-quote-rail-1"
 DEFAULT_REPOSITORY = "hinduismlibrary/advaita"
 ROOT_HOME_PATHS = frozenset({"index.html", "Website/index.html"})
@@ -61,6 +61,11 @@ SITE_CHROME_JS_URL = re.compile(
 )
 BHAGAVATAM_READER_URL = re.compile(
     r"""/advaita/assets/js/bhagavatam-sridhara-reader\.js(?:\?[^"'\s>]*)?""",
+    re.IGNORECASE,
+)
+
+BHAGAVATAM_CLARITY_SCRIPT = re.compile(
+    r"""\s*<script\b(?=[^>]*\bsrc=["'][^"']*/assets/js/bhagavatam-sridhara-clarity\.js(?:\?[^"']*)?["'])[^>]*>\s*</script>""",
     re.IGNORECASE,
 )
 ARTICLE_STANDARD_JS_URL = re.compile(
@@ -283,6 +288,8 @@ def prepare(site: Path) -> tuple[int, int]:
         updated = SITE_JS_URL.sub(f"/advaita/assets/js/site.js?v={CACHE_VERSION}", updated)
         updated = SITE_CHROME_JS_URL.sub(f"/advaita/assets/js/site-chrome.js?v={CACHE_VERSION}", updated)
         updated = BHAGAVATAM_READER_URL.sub(f"/advaita/assets/js/bhagavatam-sridhara-reader.js?v={CACHE_VERSION}", updated)
+        if 'data-bhagavatam-reader' in updated:
+            updated = BHAGAVATAM_CLARITY_SCRIPT.sub('', updated)
         updated = ARTICLE_STANDARD_JS_URL.sub(f"/advaita/assets/js/article-standard.js?v={ARTICLE_STANDARD_ASSET_VERSION}", updated)
         updated = ARTICLE_STANDARD_CSS_URL.sub(f"/advaita/assets/css/article-standard.css?v={ARTICLE_STANDARD_ASSET_VERSION}", updated)
         updated = re.sub(r'/advaita/assets/css/varna-vicara-editorial\.css(?:\?[^"\'\s>]*)?', '/advaita/assets/css/varna-vicara-editorial.css?v=20261213-grouped-contents-3', updated)
