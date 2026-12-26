@@ -5655,45 +5655,52 @@ html body.vd-chrome-page.gita-page .fh-scripture-source .q-translit {
 }
 
 
-/* Bhāgavatam chapter routes use Firehymn's wide reading column and left Contents rail. */
-html body.vd-chrome-page.gita-page.fh-bhagavatam-reader-page {
-  box-sizing:border-box!important;
-  width:100%!important;
-  max-width:none!important;
-  margin:0!important;
-  padding:0 0 2.5rem!important;
-}
+/* Bhāgavatam chapter one follows Firehymn's compact reading column and verse rhythm. */
 html body.vd-chrome-page.gita-page.fh-bhagavatam-reader-page > header.site-header .nav-wrap,
 html body.vd-chrome-page.gita-page.fh-bhagavatam-reader-page > main.site-main {
   box-sizing:border-box!important;
-  width:calc(100% - 22rem)!important;
-  max-width:80rem!important;
-  margin-left:20rem!important;
+  width:min(64rem,100%)!important;
+  max-width:64rem!important;
+  margin-left:auto!important;
   margin-right:auto!important;
 }
 html body.vd-chrome-page.gita-page.fh-bhagavatam-reader-page > main.site-main {
   padding:0!important;
 }
+html body.vd-chrome-page.gita-page.fh-bhagavatam-reader-page > main.site-main > article:is(.hp-home,.article-shell) {
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0 1.25rem 2.5rem!important;
+}
+html body.vd-chrome-page.gita-page.fh-bhagavatam-focused-chapter .fh-toc:not(.fh-toc-float) {
+  display:none!important;
+}
 html body.vd-chrome-page.gita-page.fh-bhagavatam-reader-page .fh-chapter-shell.fh-selected-chapter > h2 {
-  margin:0 0 1.05rem!important;
-  font:600 clamp(2rem,3vw,2.65rem)/1.12 var(--fh-sans)!important;
-  letter-spacing:-.025em!important;
+  margin:1.35rem 0 1rem!important;
+  padding:0 0 .7rem!important;
+  border:0!important;
+  border-bottom:1px solid var(--fh-rule)!important;
+  color:var(--fh-fg)!important;
+  font:600 1.45rem/1.2 var(--fh-sans)!important;
+  letter-spacing:-.01em!important;
 }
-html body.vd-chrome-page.gita-page .fh-verse-demo {
-  max-width:76rem!important;
-  margin:0 0 1.2rem!important;
+html body.vd-chrome-page.gita-page .fh-chapter-one-verse {
+  max-width:100%!important;
+  margin:0 0 1.15rem!important;
 }
-html body.vd-chrome-page.gita-page .fh-verse-demo .fh-verse-title {
-  margin:0 0 .75rem!important;
+html body.vd-chrome-page.gita-page .fh-chapter-one-verse .fh-verse-title {
+  margin:0 0 .45rem!important;
   padding:0!important;
   border:0!important;
   background:transparent!important;
   color:var(--fh-fg)!important;
-  font:600 1.25rem/1.25 var(--fh-sans)!important;
+  font:600 1.05rem/1.3 var(--fh-sans)!important;
   letter-spacing:-.01em!important;
 }
-html body.vd-chrome-page.gita-page .fh-verse-demo figure.quote,
-html body.vd-chrome-page.gita-page .fh-verse-demo figure.quote blockquote {
+html body.vd-chrome-page.gita-page .fh-chapter-one-verse figure.quote,
+html body.vd-chrome-page.gita-page .fh-chapter-one-verse figure.quote blockquote {
   display:block!important;
   margin:0!important;
   padding:0!important;
@@ -5702,72 +5709,72 @@ html body.vd-chrome-page.gita-page .fh-verse-demo figure.quote blockquote {
   background:transparent!important;
   box-shadow:none!important;
 }
-html body.vd-chrome-page.gita-page .fh-verse-demo .fh-scripture-pair {
+html body.vd-chrome-page.gita-page .fh-chapter-one-verse .fh-scripture-pair {
   display:grid!important;
   grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
   align-items:start!important;
-  gap:1.6rem!important;
+  gap:1rem!important;
+  margin:0!important;
 }
-html body.vd-chrome-page.gita-page .fh-verse-demo .fh-scripture-pair > :is(.q-original,.q-translit) {
+html body.vd-chrome-page.gita-page .fh-chapter-one-verse .fh-scripture-pair > :is(.q-original,.q-translit) {
   display:block!important;
   min-width:0!important;
   max-width:100%!important;
   margin:0!important;
   color:var(--fh-muted)!important;
-  font:400 14px/1.48 var(--fh-sans)!important;
+  font:400 14px/1.5 var(--fh-sans)!important;
   text-align:left!important;
   overflow-wrap:anywhere!important;
 }
-html body.vd-chrome-page.gita-page .fh-verse-demo .fh-scripture-pair .q-original {
-  font-family:"Noto Serif Devanagari","Kohinoor Devanagari","Nirmala UI","Mangal",serif!important;
+html body.vd-chrome-page.gita-page .fh-chapter-one-verse .fh-scripture-pair .q-original {
+  font-family:"Kohinoor Devanagari","Nirmala UI","Noto Sans Devanagari","Mangal",var(--fh-sans)!important;
 }
-html body.vd-chrome-page.gita-page .fh-verse-demo .fh-scripture-pair .q-translit {
-  font-family:"Vollkorn","Merriweather",Georgia,serif!important;
+html body.vd-chrome-page.gita-page .fh-chapter-one-verse .fh-scripture-pair .q-translit {
   font-style:italic!important;
 }
-html body.vd-chrome-page.gita-page .fh-verse-demo .fh-scripture-pair p {
+html body.vd-chrome-page.gita-page .fh-chapter-one-verse .fh-scripture-pair p {
   margin:0!important;
   padding:0!important;
   color:inherit!important;
   font:inherit!important;
   white-space:normal!important;
 }
-html body.vd-chrome-page.gita-page .fh-verse-demo .q-translation {
-  margin:1rem 0 0!important;
-  max-width:86ch!important;
+html body.vd-chrome-page.gita-page .fh-chapter-one-verse .q-translation {
+  margin:.72rem 0 0!important;
+  max-width:72ch!important;
   color:var(--fh-fg)!important;
-  font:400 15px/1.5 var(--fh-sans)!important;
+  font:400 15px/1.45 var(--fh-sans)!important;
 }
-html body.vd-chrome-page.gita-page .fh-verse-demo .q-translation > p:not(.fh-section-label) {
-  margin:.25rem 0 0!important;
+html body.vd-chrome-page.gita-page .fh-chapter-one-verse .q-translation > p:not(.fh-section-label) {
+  margin:0!important;
   color:var(--fh-fg)!important;
-  font:400 15px/1.5 var(--fh-sans)!important;
+  font:400 15px/1.45 var(--fh-sans)!important;
 }
-html body.vd-chrome-page.gita-page .fh-verse-demo :is(.q-translation,.fh-bhasya) .fh-section-label {
-  margin:0 0 .28rem!important;
-  color:var(--fh-fg)!important;
-  font:600 13px/1.35 var(--fh-sans)!important;
+html body.vd-chrome-page.gita-page .fh-chapter-one-verse :is(.q-translation,.fh-bhasya) .fh-section-label {
+  margin:0 0 .25rem!important;
+  color:var(--fh-muted)!important;
+  font:500 12px/1.35 var(--fh-sans)!important;
 }
-html body.vd-chrome-page.gita-page .fh-verse-demo .fh-bhasya {
-  max-width:86ch!important;
-  margin:.7rem 0 .65rem!important;
+html body.vd-chrome-page.gita-page .fh-chapter-one-verse .fh-bhasya {
+  max-width:72ch!important;
+  margin:.72rem 0 .62rem!important;
   padding:0 0 0 .75rem!important;
   border-left:2px solid var(--fh-rule)!important;
   background:transparent!important;
 }
-html body.vd-chrome-page.gita-page .fh-verse-demo .fh-bhasya-text {
+html body.vd-chrome-page.gita-page .fh-chapter-one-verse .fh-bhasya-text {
   margin:0!important;
   color:var(--fh-fg)!important;
-  font:400 15px/1.5 var(--fh-sans)!important;
+  font:400 15px/1.45 var(--fh-sans)!important;
 }
-html body.vd-chrome-page.gita-page .fh-verse-demo .fh-controls {
+html body.vd-chrome-page.gita-page .fh-chapter-one-verse .fh-controls {
   display:flex!important;
   flex-wrap:wrap!important;
   align-items:center!important;
   gap:.45rem!important;
-  margin:.7rem 0 1rem!important;
+  margin:.55rem 0 1rem!important;
 }
-html body.vd-chrome-page.gita-page .fh-verse-demo details.fh-spoiler {
+html body.vd-chrome-page.gita-page .fh-chapter-one-verse details.fh-spoiler {
   display:inline-flex!important;
   width:auto!important;
   flex:0 1 auto!important;
@@ -5777,7 +5784,7 @@ html body.vd-chrome-page.gita-page .fh-verse-demo details.fh-spoiler {
   background:transparent!important;
   box-shadow:none!important;
 }
-html body.vd-chrome-page.gita-page .fh-verse-demo details.fh-spoiler > summary {
+html body.vd-chrome-page.gita-page .fh-chapter-one-verse details.fh-spoiler > summary {
   padding:5px 9px!important;
   color:var(--fh-muted)!important;
   font:400 13px/1.35 var(--fh-sans)!important;
@@ -5787,13 +5794,13 @@ html body.vd-chrome-page.gita-page .fh-verse-demo details.fh-spoiler > summary {
   html body.vd-chrome-page.gita-page.fh-bhagavatam-reader-page > main.site-main {
     width:100%!important;
     max-width:none!important;
-    margin:0!important;
   }
-  html body.vd-chrome-page.gita-page.fh-bhagavatam-reader-page > main.site-main > article.article-shell {
+  html body.vd-chrome-page.gita-page.fh-bhagavatam-reader-page > main.site-main > article.hp-home {
     padding:0 .9rem 2rem!important;
   }
-  html body.vd-chrome-page.gita-page .fh-verse-demo .fh-scripture-pair {
+  html body.vd-chrome-page.gita-page .fh-chapter-one-verse .fh-scripture-pair {
     grid-template-columns:minmax(0,1fr)!important;
     gap:.4rem!important;
   }
 }
+
