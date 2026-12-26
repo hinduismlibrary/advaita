@@ -4217,7 +4217,7 @@ body.vd-chrome-page.scripture-index-page .chapter-grid>a::after{
 }
 
 /* Keep legacy page-family rules from restoring Devanagari labels. */
-html body.vd-chrome-page.vd-chrome-page.vd-chrome-page.vd-chrome-page.vd-chrome-page :is(
+html body.vd-chrome-page.vd-chrome-page.vd-chrome-page.vd-chrome-page.vd-chrome-page:not(.fh-bhagavatam-firehymn-demo) :is(
 [lang$="-Deva"],
 [lang*="-Deva-"],
 .devanagari-hidden-text,
@@ -5804,3 +5804,251 @@ html body.vd-chrome-page.gita-page .fh-chapter-one-verse details.fh-spoiler > su
   }
 }
 
+
+/* Firehymn chapter 1.1 layout: a reserved Contents rail and paired Sanskrit columns. */
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo {
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+  background:var(--fh-bg)!important;
+  color:var(--fh-fg)!important;
+  font:14px/1.45 var(--fh-sans)!important;
+}
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo > header.site-header.vd-global-header {
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0 2rem 0 18rem!important;
+  border-bottom:1px solid var(--fh-rule)!important;
+  background:var(--fh-bg)!important;
+  color:var(--fh-fg)!important;
+  box-shadow:none!important;
+}
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo > header.site-header.vd-global-header > .vd-nav-wrap {
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+  min-height:3.5rem!important;
+  margin:0!important;
+  padding:0 1.5rem!important;
+  border:0!important;
+  background:transparent!important;
+  color:var(--fh-fg)!important;
+  font:14px/1.35 var(--fh-sans)!important;
+}
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo > header.site-header.vd-global-header :is(.brand,.site-nav a,.vd-reader-search-open,.vd-reader-theme-toggle) {
+  color:var(--fh-fg)!important;
+  font-family:var(--fh-sans)!important;
+}
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo > main.site-main {
+  box-sizing:border-box!important;
+  width:calc(100% - 20rem)!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0 2rem 0 18rem!important;
+  padding:0!important;
+  background:transparent!important;
+}
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo > main.site-main > article.article-shell {
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:1.5rem 1.5rem 3rem!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo > main.site-main > article.article-shell .article-body {
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+  color:var(--fh-fg)!important;
+  font:14px/1.45 var(--fh-sans)!important;
+}
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-shell.fh-selected-chapter > h2 {
+  margin:0 0 1.15rem!important;
+  padding:0 0 .85rem!important;
+  border:0!important;
+  border-bottom:1px solid var(--fh-rule)!important;
+  color:var(--fh-fg)!important;
+  font:600 1.6rem/1.25 var(--fh-sans)!important;
+  letter-spacing:-.025em!important;
+}
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-toc:not(.fh-toc-float) {
+  display:none!important;
+}
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-toc.fh-toc-float {
+  position:fixed!important;
+  top:1.25rem!important;
+  left:0;
+  z-index:30!important;
+  box-sizing:border-box!important;
+  max-width:280px!important;
+  max-height:calc(100vh - 2.5rem)!important;
+  overflow:auto!important;
+  padding:0!important;
+  background:transparent!important;
+  color:var(--fh-fg)!important;
+  opacity:0!important;
+  visibility:hidden!important;
+  transition:opacity .15s ease,visibility .15s ease!important;
+}
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-toc.fh-toc-float.shown {
+  opacity:1!important;
+  visibility:visible!important;
+}
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-toc-title {
+  color:var(--fh-muted)!important;
+  font:600 12px/1.35 var(--fh-sans)!important;
+  letter-spacing:.06em!important;
+  text-transform:uppercase!important;
+}
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-toc a {
+  color:var(--fh-accent)!important;
+  font:13px/1.45 var(--fh-sans)!important;
+}
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-toc a.active {
+  color:var(--fh-fg)!important;
+  font-weight:600!important;
+}
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse {
+  box-sizing:border-box!important;
+  max-width:none!important;
+  margin:0 0 1.3rem!important;
+  padding:0 0 1.2rem!important;
+  border-bottom:1px solid var(--fh-rule)!important;
+}
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse .fh-verse-title {
+  margin:0 0 .65rem!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  color:var(--fh-fg)!important;
+  font:600 1.1rem/1.3 var(--fh-sans)!important;
+  letter-spacing:-.015em!important;
+}
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse figure.quote,
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse figure.quote blockquote {
+  display:block!important;
+  width:100%!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse .fh-scripture-pair {
+  display:grid!important;
+  grid-template-columns:minmax(0,30rem) minmax(0,30rem)!important;
+  align-items:start!important;
+  justify-content:start!important;
+  gap:1.25rem!important;
+  margin:0!important;
+  padding:0!important;
+}
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse .fh-scripture-pair > :is(.q-original,.q-translit) {
+  display:block!important;
+  min-width:0!important;
+  max-width:100%!important;
+  margin:0!important;
+  color:var(--fh-muted)!important;
+  font:400 14px/1.5 var(--fh-sans)!important;
+  text-align:left!important;
+  overflow-wrap:anywhere!important;
+  white-space:normal!important;
+}
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse .fh-scripture-pair > .fh-devanagari-source,
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse .fh-scripture-pair > .fh-devanagari-source[lang$="-Deva"] {
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  color:var(--fh-muted)!important;
+}
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse .fh-scripture-pair .q-translit {
+  font-style:italic!important;
+}
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse .fh-scripture-pair p {
+  margin:0!important;
+  padding:0!important;
+  color:inherit!important;
+  font:inherit!important;
+  white-space:normal!important;
+}
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse .q-translation {
+  margin:.72rem 0 0!important;
+  max-width:75ch!important;
+  color:var(--fh-fg)!important;
+  font:400 15px/1.5 var(--fh-sans)!important;
+}
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse .q-translation > p:not(.fh-section-label) {
+  margin:0!important;
+  color:var(--fh-fg)!important;
+  font:400 15px/1.5 var(--fh-sans)!important;
+}
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse :is(.q-translation,.fh-bhasya) .fh-section-label {
+  margin:0 0 .3rem!important;
+  color:var(--fh-muted)!important;
+  font:500 12px/1.35 var(--fh-sans)!important;
+  letter-spacing:.01em!important;
+}
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse .fh-bhasya {
+  max-width:75ch!important;
+  margin:.75rem 0 .7rem!important;
+  padding:0 0 0 .75rem!important;
+  border-left:2px solid var(--fh-rule)!important;
+  background:transparent!important;
+}
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse .fh-bhasya-text {
+  margin:0!important;
+  color:var(--fh-fg)!important;
+  font:400 15px/1.5 var(--fh-sans)!important;
+}
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse .fh-controls {
+  display:flex!important;
+  flex-wrap:wrap!important;
+  align-items:center!important;
+  gap:.45rem!important;
+  margin:.55rem 0 0!important;
+}
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo details.fh-spoiler {
+  display:inline-flex!important;
+  width:auto!important;
+  flex:0 1 auto!important;
+  margin:0!important;
+  border:1px solid var(--fh-rule)!important;
+  border-radius:4px!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo details.fh-spoiler > summary {
+  padding:5px 9px!important;
+  color:var(--fh-muted)!important;
+  font:400 13px/1.35 var(--fh-sans)!important;
+}
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo details.fh-spoiler > summary:hover {
+  color:var(--fh-fg)!important;
+}
+@media(max-width:760px) {
+  html body.vd-chrome-page.fh-bhagavatam-firehymn-demo > header.site-header.vd-global-header {
+    padding:0 .5rem!important;
+  }
+  html body.vd-chrome-page.fh-bhagavatam-firehymn-demo > header.site-header.vd-global-header > .vd-nav-wrap {
+    padding:0 .5rem!important;
+  }
+  html body.vd-chrome-page.fh-bhagavatam-firehymn-demo > main.site-main > article.article-shell {
+    padding:1.2rem .9rem 2rem!important;
+  }
+  html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-toc:not(.fh-toc-float) {
+    display:block!important;
+    margin:0 0 1.3rem!important;
+  }
+  html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse .fh-scripture-pair {
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:.4rem!important;
+  }
+}

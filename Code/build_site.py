@@ -101,22 +101,34 @@ def generate_bhagavatam_chapter_pages(site: Path) -> int:
                 f"{topic}. Sanskrit verses, English translation and Śrīdhara Svāmī's commentary.",
                 quote=True,
             )
+            firehymn_reference_page = canto_number == 1 and chapter_number == 1
+            color_scheme = "light dark" if firehymn_reference_page else "light"
+            body_class = "post-page gita-page"
+            legacy_head_assets = ""
+            legacy_reader_styles = ""
+            legacy_reader_script = ""
+            if firehymn_reference_page:
+                body_class += " fh-bhagavatam-firehymn-demo"
+            else:
+                legacy_head_assets = """  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Noto+Serif+Devanagari:wght@400;600&family=Noto+Serif:wght@400;600;700&family=Vollkorn:wght@400;500&display=swap" rel="stylesheet">"""
+                legacy_reader_styles = """  <link rel="stylesheet" href="/advaita/assets/css/bhagavad-gita.css?v=20261014-c10-reader-sizing-1">
+  <link rel="stylesheet" href="/advaita/assets/css/gita-bhavishya-exact.css?v=20261014-c10-reader-sizing-1">"""
+                legacy_reader_script = '  <script src="/advaita/assets/js/gita-bhavishya-exact.js?v=20261014-c10-reader-sizing-1"></script>'
             page = f'''<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="{description}">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="{color_scheme}">
   <title>Śrīmad-Bhāgavatam Canto {canto_number}, Chapter {chapter_number}: {escaped_topic} | Viveka Dṛṣṭi</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Noto+Serif+Devanagari:wght@400;600&family=Noto+Serif:wght@400;600;700&family=Vollkorn:wght@400;500&display=swap" rel="stylesheet">
+{legacy_head_assets}
   <link rel="stylesheet" href="/advaita/assets/css/site.css">
-  <link rel="stylesheet" href="/advaita/assets/css/bhagavad-gita.css?v=20261014-c10-reader-sizing-1">
-  <link rel="stylesheet" href="/advaita/assets/css/gita-bhavishya-exact.css?v=20261014-c10-reader-sizing-1">
+{legacy_reader_styles}
 </head>
-<body class="post-page gita-page">
+<body class="{body_class}">
   <header class="site-header"><div class="nav-wrap"><a class="brand" href="/advaita/">Viveka Dṛṣṭi</a><nav class="site-nav" aria-label="Primary navigation"><a href="/advaita/">Home</a><a href="/advaita/pages/bhagavatam-with-sridhara-bhasya/">Śrīmad Bhāgavatam</a></nav></div></header>
   <main class="site-main"><article class="article-shell"><div class="article-body"><div class="gita-content" data-bhagavatam-reader data-canto="{canto_number}" data-chapter="{chapter_number}" data-chapter-title="{escaped_attribute}" data-canto-index="true" data-chapter-titles="{title_json}" data-manifest="/advaita/assets/data/bhagavatam-sridhara-reader-manifest.json?v=20261003-direct-translation-2">
     <header class="gita-hero"><p class="eyebrow">Śrīmad Bhāgavatam — Śrīdhara Bhāṣya</p><h1>Canto {canto_number}, Chapter {chapter_number}: {escaped_topic}</h1><p class="subtitle" data-bhagavatam-chapter-title>{escaped_topic}</p></header>
@@ -126,7 +138,7 @@ def generate_bhagavatam_chapter_pages(site: Path) -> int:
   <footer class="site-footer"><p>Viveka Dṛṣṭi</p></footer>
   <script src="/advaita/assets/js/site.js?v=20261120-hide-devanagari-1"></script>
   <script src="/advaita/assets/js/bhagavatam-sridhara-reader.js?v=20261104-coverage-status-1"></script>
-  <script src="/advaita/assets/js/gita-bhavishya-exact.js?v=20261014-c10-reader-sizing-1"></script>
+{legacy_reader_script}
 </body>
 </html>
 '''

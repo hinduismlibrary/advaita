@@ -674,7 +674,9 @@
     const blockquote = document.createElement('blockquote');
 
     const original = document.createElement('div');
-    original.className = 'q-original';
+    original.className = chapterOneVerse
+      ? 'q-original fh-devanagari-source'
+      : 'q-original';
     original.lang = 'sa-Deva';
     const originalText = document.createElement('p');
     appendLines(originalText, devanagariText, false);
@@ -692,7 +694,7 @@
     translation.className = 'q-translation';
     const translationLabel = document.createElement('p');
     translationLabel.className = 'fh-section-label';
-    translationLabel.textContent = 'Translation';
+    translationLabel.textContent = chapterOneVerse ? 'Śloka · English' : 'Translation';
     translation.appendChild(translationLabel);
     const translations = translationParagraphs(entry);
     if (translations.length) {
@@ -744,7 +746,9 @@
     bhasya.setAttribute('aria-label', 'Śrīdhara Bhāṣya');
     const bhasyaLabel = document.createElement('p');
     bhasyaLabel.className = 'fh-section-label';
-    bhasyaLabel.textContent = 'Śrīdhara Bhāṣya';
+    bhasyaLabel.textContent = chapterOneVerse
+      ? 'Śrīdhara Bhāṣya · English'
+      : 'Śrīdhara Bhāṣya';
     const bhasyaText = document.createElement('p');
     bhasyaText.className = commentaryText ? 'fh-bhasya-text' : 'fh-source-note';
     bhasyaText.textContent = commentaryText || commentaryNote;
@@ -835,6 +839,9 @@
     const titles = chapterTitleMap(config);
     const selectedChapterPage = root.dataset.chapter ? Number(root.dataset.chapter) : null;
     if (selectedChapterPage) document.body?.classList.add('fh-bhagavatam-focused-chapter');
+    if (canto === 1 && selectedChapterPage === 1) {
+      document.body?.classList.add('fh-bhagavatam-firehymn-demo');
+    }
     const toc = document.createElement('nav');
     toc.className = 'fh-toc';
     toc.setAttribute('aria-label', 'Contents');

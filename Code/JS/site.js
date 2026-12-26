@@ -1,7 +1,7 @@
 (()=>{
 const hideDevanagariRuns=()=>{
  const devanagari=/[\u0900-\u097f\u200c\u200d]+/u;
- const skipDevanagariText='script,style,noscript,template,textarea,title,svg,[lang$="-Deva"],[lang*="-Deva-"],.devanagari-hidden-text,.bp-sa,.gita-word-dev,.sb-devanagari,.sanskrit-source-only,.book-sanskrit,.sa-text,.sanskrit-text';
+ const skipDevanagariText='script,style,noscript,template,textarea,title,svg,[lang$="-Deva"],[lang*="-Deva-"],.devanagari-hidden-text,.bp-sa,.gita-word-dev,.sb-devanagari,.sanskrit-source-only,.book-sanskrit,.sa-text,.sanskrit-text,.fh-devanagari-source';
  const hideTextNode=node=>{
   const value=node.nodeValue||'';
   if(!devanagari.test(value)||!node.parentNode)return;
@@ -226,7 +226,7 @@ if(vishnuPuranaRoute){
 const citation=/\/articles\/compilation-of-peer-reviewed-citations-against-aryan-migration-theory\/?$/.test(p),meat=/\/articles\/meat-eating-in-hinduism-through-the-lens-of-shastra\/?$/.test(p);
 const css=(key,href)=>{if(document.querySelector(`link[data-${key}]`))return;const l=document.createElement('link');l.rel='stylesheet';l.href=href;l.dataset[key]='1';document.head.append(l)};
 const js=(key,src)=>{if(document.querySelector(`script[data-${key}]`))return;const s=document.createElement('script');s.src=src;s.async=false;s.dataset[key]='1';document.body.append(s)};
-js('siteChrome','/advaita/assets/js/site-chrome.js?v=20261226-firehymn-chapter-1-1-2');
+js('siteChrome','/advaita/assets/js/site-chrome.js?v=20261226-firehymn-chapter-1-1-3');
 if(article){
  document.querySelectorAll('link[href*="/assets/css/hindupedia-site.css"]').forEach(n=>n.remove());
  if(mmkChapter){
