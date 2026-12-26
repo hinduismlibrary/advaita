@@ -649,7 +649,8 @@
 
   function renderVerse(chapter, entry, sridharaEntries, commentaryEntries, wordForWordEntries, localCommentaryEntries) {
     const wrapper = document.createElement('div');
-    wrapper.className = 'fh-verse-block';
+    const demoVerse = canto === 1 && chapter === 1 && entry.start === 1 && entry.end === 1;
+    wrapper.className = 'fh-verse-block' + (demoVerse ? ' fh-verse-demo' : '');
 
     const range = entry.start === entry.end ? String(entry.start) : entry.start + '–' + entry.end;
     const id = verseId(chapter, entry);
@@ -657,6 +658,13 @@
     const devanagariText = entry.devanagari.join('\n') ||
       devanagariOverrides[canto + '.' + chapter + '.' + entry.start] ||
       iastToDevanagari(sourceIast);
+
+    if (demoVerse) {
+      const verseTitle = document.createElement('h3');
+      verseTitle.className = 'fh-verse-title';
+      verseTitle.textContent = 'ŚB ' + canto + '.' + chapter + '.' + range;
+      wrapper.appendChild(verseTitle);
+    }
 
     const figure = document.createElement('figure');
     figure.className = 'quote quote-scripture fh-verse';
@@ -667,7 +675,7 @@
 
     const original = document.createElement('div');
     original.className = 'q-original';
-    original.lang = 'sa';
+    original.lang = 'sa-Deva';
     const originalText = document.createElement('p');
     appendLines(originalText, devanagariText, false);
     original.appendChild(originalText);
@@ -700,7 +708,14 @@
       translation.appendChild(paragraph);
     }
 
-    blockquote.append(original, transliteration, translation);
+    if (demoVerse) {
+      const scriptPair = document.createElement('div');
+      scriptPair.className = 'fh-scripture-pair';
+      scriptPair.append(original, transliteration);
+      blockquote.append(scriptPair, translation);
+    } else {
+      blockquote.append(original, transliteration, translation);
+    }
     figure.appendChild(blockquote);
     const caption = document.createElement('figcaption');
     caption.append('— ');
@@ -814,7 +829,9 @@
   }
 
   function renderCantoContents(config) {
+    document.body?.classList.add('fh-bhagavatam-reader-page');
     const titles = chapterTitleMap(config);
+    const selectedChapterPage = root.dataset.chapter ? Number(root.dataset.chapter) : null;
     const toc = document.createElement('nav');
     toc.className = 'fh-toc';
     toc.setAttribute('aria-label', 'Contents');
@@ -836,13 +853,16 @@
 
       const shell = document.createElement('section');
       shell.className = 'fh-chapter-shell';
+      if (selectedChapterPage === chapter) shell.classList.add('fh-selected-chapter');
       shell.id = chapterAnchorId(chapter);
       shell.dataset.chapter = String(chapter);
       shell.setAttribute('aria-labelledby', shell.id + '-title');
       const heading = document.createElement('h2');
       heading.id = shell.id + '-title';
-      heading.textContent = String(canto) + '.' + chapter +
-        (titles[String(chapter)] ? ' ' + titles[String(chapter)] : '');
+      heading.textContent = selectedChapterPage === chapter
+        ? 'Canto ' + canto + ', Chapter ' + chapter
+        : String(canto) + '.' + chapter +
+          (titles[String(chapter)] ? ' ' + titles[String(chapter)] : '');
       const placeholder = document.createElement('div');
       placeholder.className = 'fh-chapter-placeholder';
       placeholder.setAttribute('aria-hidden', 'true');
@@ -857,7 +877,9 @@
     root.insertBefore(toc, host);
     root.classList.add('fh-firehymn-reader');
     if (heroTitle) {
-      heroTitle.textContent = 'Canto ' + canto;
+      heroTitle.textContent = root.dataset.chapter
+        ? 'Canto ' + canto + ', Chapter ' + Number(root.dataset.chapter)
+        : 'Canto ' + canto;
       const hero = heroTitle.closest('.gita-hero');
       hero?.querySelectorAll('.eyebrow, .subtitle, [data-bhagavatam-chapter-title]')
         .forEach((node) => node.remove());
@@ -920,12 +942,12 @@
 
     function update() {
       queued = false;
-      const shown = fits && toc.getBoundingClientRect().bottom < 0;
-      float.classList.toggle('shown', shown);
       let now = -1;
       for (let i = 0; i < heads.length; i += 1) {
         if (heads[i] && heads[i].getBoundingClientRect().top <= LINE) now = i;
       }
+      const shown = fits && now >= 0 && toc.getBoundingClientRect().bottom < 0;
+      float.classList.toggle('shown', shown);
       if (now === active) return;
       if (active >= 0) {
         links[active].classList.remove('active');
