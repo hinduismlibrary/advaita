@@ -963,6 +963,15 @@
       }
       const focusedChapter = document.body?.classList.contains('fh-bhagavatam-focused-chapter') ||
         document.body?.classList.contains('fh-bhagavatam-firehymn-demo');
+      if (now < 0 && focusedChapter) {
+        const selectedChapter = Number(root.dataset.chapter || 0);
+        for (let i = 0; i < links.length; i += 1) {
+          if (Number(links[i].dataset.chapter) === selectedChapter) {
+            now = i;
+            break;
+          }
+        }
+      }
       const shown = fits && now >= 0 && (focusedChapter || toc.getBoundingClientRect().bottom < 0);
       float.classList.toggle('shown', shown);
       if (now === active) return;
