@@ -654,12 +654,6 @@
 
     const range = entry.start === entry.end ? String(entry.start) : entry.start + '–' + entry.end;
     const id = verseId(chapter, entry);
-    if (chapterOneVerse) {
-      const verseTitle = document.createElement('h3');
-      verseTitle.className = 'fh-verse-title';
-      verseTitle.textContent = 'ŚB ' + canto + '.' + chapter + '.' + range;
-      wrapper.appendChild(verseTitle);
-    }
     const sourceIast = entry.transliteration.join('\n');
     const devanagariText = entry.devanagari.join('\n') ||
       devanagariOverrides[canto + '.' + chapter + '.' + entry.start] ||
@@ -718,14 +712,12 @@
       blockquote.append(original, transliteration, translation);
     }
     figure.appendChild(blockquote);
-    if (!chapterOneVerse) {
-      const caption = document.createElement('figcaption');
-      caption.append('— ');
-      const citation = document.createElement('cite');
-      citation.textContent = 'Śrīmad Bhāgavatam ' + canto + '.' + chapter + '.' + range;
-      caption.appendChild(citation);
-      figure.appendChild(caption);
-    }
+    const caption = document.createElement('figcaption');
+    caption.append('— ');
+    const citation = document.createElement('cite');
+    citation.textContent = 'Śrīmad Bhāgavatam ' + canto + '.' + chapter + '.' + range;
+    caption.appendChild(citation);
+    figure.appendChild(caption);
     wrapper.appendChild(figure);
 
     const sridharaSanskrit = sridharaForRange(sridharaEntries, entry.start, entry.end, chapter);
@@ -972,7 +964,9 @@
           }
         }
       }
-      const shown = fits && now >= 0 && (focusedChapter || toc.getBoundingClientRect().bottom < 0);
+      const contentsPassed = toc.getBoundingClientRect().bottom < 0;
+      const focusedChapterScrolled = focusedChapter && window.scrollY > 150;
+      const shown = fits && now >= 0 && (contentsPassed || focusedChapterScrolled);
       float.classList.toggle('shown', shown);
       if (now === active) return;
       if (active >= 0) {

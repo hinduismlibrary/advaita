@@ -44,7 +44,7 @@ if(!window.__vivekaHideDevanagariRuns){
 }
 const SITE="/advaita/";
 const FAVICON=SITE+"favicon.svg";
-const CSS=SITE+"assets/css/site-chrome.css?v=20261226-firehymn-chapter-1-1-12";
+const CSS=SITE+"assets/css/site-chrome.css?v=20261226-firehymn-chapter-1-1-13";
 
 function addFavicon(){
   let icons=[...document.querySelectorAll('link[rel~="icon"]')];
@@ -806,6 +806,31 @@ function constrainReaderMain(){
   const body=document.body;
   const main=document.querySelector("main.site-main")||document.querySelector("main");
   if(!main)return false;
+  if(body.classList.contains("bhagavatam-page")&&body.querySelector("[data-bhagavatam-reader]")){
+    body.style.setProperty("display","block","important");
+    body.style.setProperty("box-sizing","border-box","important");
+    body.style.setProperty("width","100%","important");
+    body.style.setProperty("max-width","64rem","important");
+    body.style.setProperty("min-width","0","important");
+    body.style.setProperty("margin","0 auto","important");
+    body.style.setProperty("padding","0 1.25rem 2.5rem","important");
+    main.style.setProperty("box-sizing","border-box","important");
+    main.style.setProperty("width","100%","important");
+    main.style.setProperty("max-width","none","important");
+    main.style.setProperty("min-width","0","important");
+    main.style.setProperty("margin","0","important");
+    main.style.setProperty("padding","0","important");
+    const article=main.querySelector(":scope > article.hp-home, :scope > article.article-shell");
+    if(article){
+      article.style.setProperty("box-sizing","border-box","important");
+      article.style.setProperty("width","100%","important");
+      article.style.setProperty("max-width","none","important");
+      article.style.setProperty("min-width","0","important");
+      article.style.setProperty("margin","0","important");
+      article.style.setProperty("padding","0","important");
+    }
+    return true;
+  }
   if(body.classList.contains("fh-bhagavatam-firehymn-demo")){
     body.style.setProperty("display","block","important");
     body.style.setProperty("box-sizing","border-box","important");
