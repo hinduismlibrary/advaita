@@ -44,7 +44,7 @@ if(!window.__vivekaHideDevanagariRuns){
 }
 const SITE="/advaita/";
 const FAVICON=SITE+"favicon.svg";
-const CSS=SITE+"assets/css/site-chrome.css?v=20261226-firehymn-chapter-1-1-7";
+const CSS=SITE+"assets/css/site-chrome.css?v=20261226-firehymn-chapter-1-1-8";
 
 function addFavicon(){
   let icons=[...document.querySelectorAll('link[rel~="icon"]')];
