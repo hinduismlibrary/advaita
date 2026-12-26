@@ -5869,6 +5869,16 @@ html body.vd-chrome-page.fh-bhagavatam-firehymn-demo > main.site-main > article.
   color:var(--fh-fg)!important;
   font:14px/1.45 var(--fh-sans)!important;
 }
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-shell,
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-shell > h2,
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse,
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse > .fh-verse-title,
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse :is(figure.quote,blockquote,.fh-scripture-pair,.q-translation,.fh-bhasya,.fh-controls) {
+  position:static!important;
+  inset:auto!important;
+  float:none!important;
+  transform:none!important;
+}
 html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-shell.fh-selected-chapter > h2 {
   margin:0 0 1.15rem!important;
   padding:0 0 .85rem!important;

@@ -821,16 +821,17 @@
 
   function chapterReaderUrl(chapter) {
     return '/advaita/articles/srimad-bhagavatam-canto-' + pad(canto) +
-      '-sridhara-svami/#' + chapterAnchorId(chapter);
+      '-chapter-' + pad(chapter) + '-sridhara-svami/';
   }
 
   function selectedChapter(config) {
+    const routeChapter = Number(root.dataset.chapter || 0);
+    if (routeChapter >= 1 && routeChapter <= config.chapter_count) return routeChapter;
     const hash = String(location.hash || '');
     const cantoHash = hash.match(new RegExp('^#ch-' + canto + '-(\\d{1,3})$', 'i'));
     const legacyHash = hash.match(/^#chapter-(\d{1,3})$/i);
-    const fallback = Number(root.dataset.chapter || 1);
     const requested = cantoHash ? Number(cantoHash[1]) :
-      legacyHash ? Number(legacyHash[1]) : fallback;
+      legacyHash ? Number(legacyHash[1]) : 1;
     return requested >= 1 && requested <= config.chapter_count ? requested : 1;
   }
 
@@ -854,11 +855,17 @@
     for (let chapter = 1; chapter <= config.chapter_count; chapter += 1) {
       const item = document.createElement('li');
       const link = document.createElement('a');
-      link.href = '#' + chapterAnchorId(chapter);
+      link.href = selectedChapterPage
+        ? chapterReaderUrl(chapter)
+        : '#' + chapterAnchorId(chapter);
       link.dataset.chapter = String(chapter);
       link.textContent = String(canto) + '.' + chapter;
       item.appendChild(link);
       list.appendChild(item);
+
+      // Chapter routes render only their selected chapter. The Contents rail
+      // still links to every sibling chapter through its dedicated route.
+      if (selectedChapterPage && chapter !== selectedChapterPage) continue;
 
       const shell = document.createElement('section');
       shell.className = 'fh-chapter-shell';
@@ -897,7 +904,7 @@
 
     toc.addEventListener('click', (event) => {
       const link = event.target.closest('a[data-chapter]');
-      if (!link) return;
+      if (!link || !link.getAttribute('href')?.startsWith('#')) return;
       const chapter = Number(link.dataset.chapter);
       const shell = chapterShells.get(chapter);
       if (shell) scheduleChapterLoad(chapter);
@@ -925,11 +932,13 @@
     float.className = 'fh-toc fh-toc-float';
     float.setAttribute('aria-label', 'Contents (follows the page)');
     document.body.appendChild(float);
-    const links = float.querySelectorAll('a[href^="#"]');
+    const links = float.querySelectorAll('a[data-chapter]');
     const heads = [];
     for (let i = 0; i < links.length; i += 1) {
-      const id = links[i].getAttribute('href').slice(1);
-      heads.push(document.getElementById(id));
+      const href = links[i].getAttribute('href');
+      const id = href.startsWith('#') ? href.slice(1) : '';
+      const chapter = Number(links[i].dataset.chapter);
+      heads.push(chapterShells.get(chapter) || (id ? document.getElementById(id) : null));
     }
     const GAP = 24;
     const MIN = 160;
@@ -955,7 +964,8 @@
       for (let i = 0; i < heads.length; i += 1) {
         if (heads[i] && heads[i].getBoundingClientRect().top <= LINE) now = i;
       }
-      const focusedChapter = document.body?.classList.contains('fh-bhagavatam-focused-chapter');
+      const focusedChapter = document.body?.classList.contains('fh-bhagavatam-focused-chapter') ||
+        document.body?.classList.contains('fh-bhagavatam-firehymn-demo');
       const shown = fits && now >= 0 && (focusedChapter || toc.getBoundingClientRect().bottom < 0);
       float.classList.toggle('shown', shown);
       if (now === active) return;
@@ -976,6 +986,17 @@
       }
     }
 
+    const isFirehymnDemo = document.body?.classList.contains('fh-bhagavatam-firehymn-demo');
+    function syncSourceContents() {
+      if (!isFirehymnDemo) return;
+      if (window.matchMedia('(min-width: 761px)').matches) {
+        toc.style.setProperty('display', 'none', 'important');
+        toc.setAttribute('aria-hidden', 'true');
+      } else {
+        toc.style.removeProperty('display');
+        toc.removeAttribute('aria-hidden');
+      }
+    }
     function schedule() {
       if (!queued) {
         queued = true;
@@ -985,9 +1006,11 @@
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', () => {
       layout();
+      syncSourceContents();
       schedule();
     });
     layout();
+    syncSourceContents();
     update();
   }
 
