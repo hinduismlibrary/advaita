@@ -856,8 +856,7 @@
       const link = document.createElement('a');
       link.href = '#' + chapterAnchorId(chapter);
       link.dataset.chapter = String(chapter);
-      link.textContent = String(canto) + '.' + chapter +
-        (titles[String(chapter)] ? ' ' + titles[String(chapter)] : '');
+      link.textContent = String(canto) + '.' + chapter;
       item.appendChild(link);
       list.appendChild(item);
 
