@@ -929,7 +929,12 @@
     const links = float.querySelectorAll('a[href^="#"]');
     const heads = [];
     for (let i = 0; i < links.length; i += 1) {
-      const id = links[i].getAttribute('href').slice(1);
+      const link = links[i];
+      const fullLabel = link.textContent;
+      link.textContent = String(canto) + '.' + link.dataset.chapter;
+      link.setAttribute('aria-label', fullLabel);
+      link.title = fullLabel;
+      const id = link.getAttribute('href').slice(1);
       heads.push(document.getElementById(id));
     }
     const GAP = 24;
