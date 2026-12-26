@@ -118,7 +118,7 @@ def generate_bhagavatam_chapter_pages(site: Path) -> int:
 </head>
 <body class="post-page gita-page">
   <header class="site-header"><div class="nav-wrap"><a class="brand" href="/advaita/">Viveka Dṛṣṭi</a><nav class="site-nav" aria-label="Primary navigation"><a href="/advaita/">Home</a><a href="/advaita/pages/bhagavatam-with-sridhara-bhasya/">Śrīmad Bhāgavatam</a></nav></div></header>
-  <main class="site-main"><article class="article-shell"><div class="article-body"><div class="gita-content" data-bhagavatam-reader data-canto="{canto_number}" data-chapter="{chapter_number}" data-chapter-title="{escaped_attribute}" data-manifest="/advaita/assets/data/bhagavatam-sridhara-reader-manifest.json?v=20261003-direct-translation-2">
+  <main class="site-main"><article class="article-shell"><div class="article-body"><div class="gita-content" data-bhagavatam-reader data-canto="{canto_number}" data-chapter="{chapter_number}" data-chapter-title="{escaped_attribute}" data-canto-index="true" data-chapter-titles="{title_json}" data-manifest="/advaita/assets/data/bhagavatam-sridhara-reader-manifest.json?v=20261003-direct-translation-2">
     <header class="gita-hero"><p class="eyebrow">Śrīmad Bhāgavatam — Śrīdhara Bhāṣya</p><h1>Canto {canto_number}, Chapter {chapter_number}: {escaped_topic}</h1><p class="subtitle" data-bhagavatam-chapter-title>{escaped_topic}</p></header>
     <nav data-bhagavatam-chapters aria-label="Chapter navigation"></nav>
     <div data-bhagavatam-host></div>
@@ -126,7 +126,6 @@ def generate_bhagavatam_chapter_pages(site: Path) -> int:
   <footer class="site-footer"><p>Viveka Dṛṣṭi</p></footer>
   <script src="/advaita/assets/js/site.js?v=20261120-hide-devanagari-1"></script>
   <script src="/advaita/assets/js/bhagavatam-sridhara-reader.js?v=20261104-coverage-status-1"></script>
-  <script src="/advaita/assets/js/bhagavatam-sridhara-clarity.js?v=20261014-c10-word-for-word-audit-1"></script>
   <script src="/advaita/assets/js/gita-bhavishya-exact.js?v=20261014-c10-reader-sizing-1"></script>
 </body>
 </html>
