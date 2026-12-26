@@ -5880,6 +5880,7 @@ html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse :is(f
   transform:none!important;
 }
 html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-shell.fh-selected-chapter > h2 {
+  position:static!important;
   margin:0 0 1.15rem!important;
   padding:0 0 .85rem!important;
   border:0!important;
@@ -5925,8 +5926,20 @@ html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-toc a.active {
   color:var(--fh-fg)!important;
   font-weight:600!important;
 }
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse .fh-verse-title {
+  position:static!important;
+  display:block!important;
+  margin:1.35rem 0 .75rem!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  color:var(--fh-fg)!important;
+  font:600 1.05rem/1.3 var(--fh-sans)!important;
+  letter-spacing:-.01em!important;
+}
 html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse {
   box-sizing:border-box!important;
+  width:100%!important;
   max-width:none!important;
   margin:0 0 1rem!important;
   padding:0!important;
@@ -5945,9 +5958,9 @@ html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse figur
 }
 html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse .fh-scripture-pair {
   display:grid!important;
-  grid-template-columns:minmax(0,30rem) minmax(0,30rem)!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
   align-items:start!important;
-  justify-content:start!important;
+  justify-content:stretch!important;
   gap:1.25rem!important;
   margin:0!important;
   padding:0!important;
@@ -5983,8 +5996,9 @@ html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse .fh-s
   white-space:normal!important;
 }
 html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse .q-translation {
+  width:100%!important;
   margin:.72rem 0 0!important;
-  max-width:75ch!important;
+  max-width:none!important;
   color:var(--fh-fg)!important;
   font:400 15px/1.5 var(--fh-sans)!important;
   font-weight:400!important;
@@ -6001,7 +6015,8 @@ html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse :is(.
   letter-spacing:.01em!important;
 }
 html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse .fh-bhasya {
-  max-width:75ch!important;
+  width:100%!important;
+  max-width:none!important;
   margin:.75rem 0 .7rem!important;
   padding:0 0 0 .75rem!important;
   border-left:2px solid var(--fh-rule)!important;

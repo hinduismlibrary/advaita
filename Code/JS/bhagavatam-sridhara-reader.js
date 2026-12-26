@@ -654,6 +654,12 @@
 
     const range = entry.start === entry.end ? String(entry.start) : entry.start + '–' + entry.end;
     const id = verseId(chapter, entry);
+    if (chapterOneVerse) {
+      const verseTitle = document.createElement('h3');
+      verseTitle.className = 'fh-verse-title';
+      verseTitle.textContent = 'ŚB ' + canto + '.' + chapter + '.' + range;
+      wrapper.appendChild(verseTitle);
+    }
     const sourceIast = entry.transliteration.join('\n');
     const devanagariText = entry.devanagari.join('\n') ||
       devanagariOverrides[canto + '.' + chapter + '.' + entry.start] ||
@@ -712,12 +718,14 @@
       blockquote.append(original, transliteration, translation);
     }
     figure.appendChild(blockquote);
-    const caption = document.createElement('figcaption');
-    caption.append('— ');
-    const citation = document.createElement('cite');
-    citation.textContent = 'Śrīmad Bhāgavatam ' + canto + '.' + chapter + '.' + range;
-    caption.appendChild(citation);
-    figure.appendChild(caption);
+    if (!chapterOneVerse) {
+      const caption = document.createElement('figcaption');
+      caption.append('— ');
+      const citation = document.createElement('cite');
+      citation.textContent = 'Śrīmad Bhāgavatam ' + canto + '.' + chapter + '.' + range;
+      caption.appendChild(citation);
+      figure.appendChild(caption);
+    }
     wrapper.appendChild(figure);
 
     const sridharaSanskrit = sridharaForRange(sridharaEntries, entry.start, entry.end, chapter);
@@ -976,8 +984,10 @@
     }
 
     const isFirehymnDemo = document.body?.classList.contains('fh-bhagavatam-firehymn-demo');
+    const isSelectedChapter = isFirehymnDemo ||
+      document.body?.classList.contains('fh-bhagavatam-focused-chapter');
     function syncSourceContents() {
-      if (!isFirehymnDemo) return;
+      if (!isSelectedChapter) return;
       if (window.matchMedia('(min-width: 761px)').matches) {
         toc.style.setProperty('display', 'none', 'important');
         toc.setAttribute('aria-hidden', 'true');
