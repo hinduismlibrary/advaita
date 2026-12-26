@@ -5934,7 +5934,7 @@ html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-toc.fh-toc-float a {
 }
 html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-toc.fh-toc-float a.active,
 html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-toc.fh-toc-float a[aria-current="location"] {
-  border-left-color:var(--fh-accent)!important;
+  border-left:2px solid var(--fh-accent)!important;
   color:var(--fh-accent)!important;
   font-weight:600!important;
 }
@@ -5983,8 +5983,7 @@ html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse .fh-s
   max-width:100%!important;
   margin:0!important;
   color:var(--fh-muted)!important;
-  color:var(--fh-muted)!important;
-  font:400 13px/1.5 var(--fh-sans)!important;
+  font:400 14px/1.5 var(--fh-sans)!important;
   font-weight:400!important;
   text-align:left!important;
   overflow-wrap:anywhere!important;
@@ -5996,9 +5995,18 @@ html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse .fh-s
   visibility:visible!important;
   opacity:1!important;
   color:var(--fh-muted)!important;
+  font-family:"Kohinoor Devanagari","Nirmala UI","Noto Sans Devanagari","Mangal",var(--fh-sans)!important;
+  font-size:1.12em!important;
+  font-weight:400!important;
+  line-height:1.6!important;
 }
 html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse .fh-scripture-pair .q-translit {
+  color:var(--fh-muted)!important;
+  font-family:var(--fh-sans)!important;
+  font-size:14px!important;
   font-style:italic!important;
+  font-weight:400!important;
+  line-height:1.42!important;
 }
 html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse .fh-scripture-pair p {
   margin:0!important;
@@ -6012,13 +6020,14 @@ html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse .q-tr
   margin:.72rem 0 0!important;
   max-width:none!important;
   color:var(--fh-fg)!important;
-  font:400 15px/1.5 var(--fh-sans)!important;
+  font:400 14px/1.42 var(--fh-sans)!important;
   font-weight:400!important;
 }
 html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse .q-translation > p:not(.fh-section-label) {
   margin:0!important;
   color:var(--fh-fg)!important;
-  font:400 15px/1.5 var(--fh-sans)!important;
+  font:400 14px/1.42 var(--fh-sans)!important;
+  font-weight:400!important;
 }
 html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse :is(.q-translation,.fh-bhasya) .fh-section-label {
   margin:0 0 .3rem!important;
@@ -6037,7 +6046,7 @@ html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse .fh-b
 html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse .fh-bhasya-text {
   margin:0!important;
   color:var(--fh-fg)!important;
-  font:400 15px/1.5 var(--fh-sans)!important;
+  font:400 14px/1.42 var(--fh-sans)!important;
   font-weight:400!important;
 }
 html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse .fh-controls {
@@ -6083,4 +6092,39 @@ html body.vd-chrome-page.fh-bhagavatam-firehymn-demo details.fh-spoiler > summar
     grid-template-columns:minmax(0,1fr)!important;
     gap:.4rem!important;
   }
+}
+
+/* Keep the focused Bhāgavatam reader within Firehymn's 64rem reading measure. */
+html body.vd-chrome-page.gita-page.fh-bhagavatam-reader-page.fh-bhagavatam-firehymn-demo > header.site-header.vd-global-header,
+html body.vd-chrome-page.gita-page.fh-bhagavatam-reader-page.fh-bhagavatam-firehymn-demo > main.site-main {
+  box-sizing:border-box!important;
+  width:min(calc(100% - 20rem),64rem)!important;
+  max-width:64rem!important;
+  margin:0 2rem 0 18rem!important;
+}
+html body.vd-chrome-page.gita-page.fh-bhagavatam-reader-page.fh-bhagavatam-firehymn-demo > header.site-header.vd-global-header {
+  padding:0!important;
+}
+@media(max-width:760px) {
+  html body.vd-chrome-page.gita-page.fh-bhagavatam-reader-page.fh-bhagavatam-firehymn-demo > header.site-header.vd-global-header,
+  html body.vd-chrome-page.gita-page.fh-bhagavatam-reader-page.fh-bhagavatam-firehymn-demo > main.site-main {
+    width:100%!important;
+    max-width:none!important;
+    margin:0!important;
+  }
+}
+
+
+/* Keep Chapter 1's verse scripts and translations at Firehymn's regular text weight. */
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse .fh-scripture-pair > .q-original > p,
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse .fh-scripture-pair > .q-translit > p {
+  color:var(--fh-muted)!important;
+  font-family:inherit!important;
+  font-weight:400!important;
+  line-height:inherit!important;
+}
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse .q-translation > p:not(.fh-section-label),
+html body.vd-chrome-page.fh-bhagavatam-firehymn-demo .fh-chapter-one-verse .fh-bhasya-text {
+  font-family:var(--fh-sans)!important;
+  font-weight:400!important;
 }
