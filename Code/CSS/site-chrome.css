@@ -5667,7 +5667,7 @@ html body.vd-chrome-page.gita-page.fh-bhagavatam-reader-page > main.site-main {
 html body.vd-chrome-page.gita-page.fh-bhagavatam-reader-page > main.site-main {
   padding:0!important;
 }
-html body.vd-chrome-page.gita-page.fh-bhagavatam-reader-page > main.site-main > article.hp-home {
+html body.vd-chrome-page.gita-page.fh-bhagavatam-reader-page > main.site-main > article:is(.hp-home,.article-shell) {
   box-sizing:border-box!important;
   width:100%!important;
   max-width:none!important;
