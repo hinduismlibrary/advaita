@@ -659,13 +659,6 @@
       devanagariOverrides[canto + '.' + chapter + '.' + entry.start] ||
       iastToDevanagari(sourceIast);
 
-    if (chapterOneVerse) {
-      const verseTitle = document.createElement('h3');
-      verseTitle.className = 'fh-verse-title';
-      verseTitle.textContent = 'ŚB ' + canto + '.' + chapter + '.' + range;
-      wrapper.appendChild(verseTitle);
-    }
-
     const figure = document.createElement('figure');
     figure.className = 'quote quote-scripture fh-verse';
     figure.id = id;
@@ -694,7 +687,7 @@
     translation.className = 'q-translation';
     const translationLabel = document.createElement('p');
     translationLabel.className = 'fh-section-label';
-    translationLabel.textContent = chapterOneVerse ? 'Śloka · English' : 'Translation';
+    translationLabel.textContent = 'Translation';
     translation.appendChild(translationLabel);
     const translations = translationParagraphs(entry);
     if (translations.length) {
@@ -719,14 +712,12 @@
       blockquote.append(original, transliteration, translation);
     }
     figure.appendChild(blockquote);
-    if (!chapterOneVerse) {
-      const caption = document.createElement('figcaption');
-      caption.append('— ');
-      const citation = document.createElement('cite');
-      citation.textContent = 'Śrīmad Bhāgavatam ' + canto + '.' + chapter + '.' + range;
-      caption.appendChild(citation);
-      figure.appendChild(caption);
-    }
+    const caption = document.createElement('figcaption');
+    caption.append('— ');
+    const citation = document.createElement('cite');
+    citation.textContent = 'Śrīmad Bhāgavatam ' + canto + '.' + chapter + '.' + range;
+    caption.appendChild(citation);
+    figure.appendChild(caption);
     wrapper.appendChild(figure);
 
     const sridharaSanskrit = sridharaForRange(sridharaEntries, entry.start, entry.end, chapter);
@@ -746,9 +737,7 @@
     bhasya.setAttribute('aria-label', 'Śrīdhara Bhāṣya');
     const bhasyaLabel = document.createElement('p');
     bhasyaLabel.className = 'fh-section-label';
-    bhasyaLabel.textContent = chapterOneVerse
-      ? 'Śrīdhara Bhāṣya · English'
-      : 'Śrīdhara Bhāṣya';
+    bhasyaLabel.textContent = 'Śrīdhara Bhāṣya';
     const bhasyaText = document.createElement('p');
     bhasyaText.className = commentaryText ? 'fh-bhasya-text' : 'fh-source-note';
     bhasyaText.textContent = commentaryText || commentaryNote;
