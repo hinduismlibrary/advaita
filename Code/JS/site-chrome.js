@@ -44,7 +44,7 @@ if(!window.__vivekaHideDevanagariRuns){
 }
 const SITE="/advaita/";
 const FAVICON=SITE+"favicon.svg";
-const CSS=SITE+"assets/css/site-chrome.css?v=20261226-firehymn-chapter-1-1-2";
+const CSS=SITE+"assets/css/site-chrome.css?v=20261226-firehymn-chapter-1-1-3";
 
 function addFavicon(){
   let icons=[...document.querySelectorAll('link[rel~="icon"]')];
@@ -99,6 +99,7 @@ function addFonts(){
   preconnectFonts.crossOrigin="anonymous";
   const link=document.createElement("link");
   link.rel="stylesheet";
+  if(document.body?.classList.contains("fh-bhagavatam-firehymn-demo"))return;
   link.href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@400;500;600&family=Vollkorn:wght@400;500;600;700&display=swap";
   link.dataset.vivekaSiteFonts="true";
   document.head.append(preconnect,preconnectFonts,link);
@@ -805,6 +806,32 @@ function constrainReaderMain(){
   const body=document.body;
   const main=document.querySelector("main.site-main")||document.querySelector("main");
   if(!main)return false;
+  if(body.classList.contains("fh-bhagavatam-firehymn-demo")){
+    body.style.setProperty("display","block","important");
+    body.style.setProperty("box-sizing","border-box","important");
+    body.style.setProperty("width","100%","important");
+    body.style.setProperty("max-width","none","important");
+    body.style.setProperty("min-width","0","important");
+    body.style.setProperty("min-height","100vh","important");
+    body.style.setProperty("margin","0","important");
+    body.style.setProperty("padding","0","important");
+    const setFirehymnReaderWidth=()=>{
+      const compact=window.matchMedia("(max-width: 760px)").matches;
+      main.style.setProperty("box-sizing","border-box","important");
+      main.style.setProperty("width",compact?"calc(100% - 2rem)":"calc(100% - 20rem)","important");
+      main.style.setProperty("max-width","none","important");
+      main.style.setProperty("min-width","0","important");
+      main.style.setProperty("padding","0","important");
+      main.style.setProperty("margin-left",compact?"1rem":"18rem","important");
+      main.style.setProperty("margin-right",compact?"1rem":"2rem","important");
+    };
+    setFirehymnReaderWidth();
+    if(!main.dataset.fhFirehymnLayout){
+      window.addEventListener("resize",setFirehymnReaderWidth,{passive:true});
+      main.dataset.fhFirehymnLayout="true";
+    }
+    return true;
+  }
   const wideScripture=body.matches("body.gita-page, body.article-standard-page.advaita-standard-reader")
     ||!!body.querySelector(".bp-reader,.mmk-content,.sutra-unit,.sb-chapter-shell");
   body.style.setProperty("display","block","important");
